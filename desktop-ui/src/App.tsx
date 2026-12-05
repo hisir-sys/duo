@@ -153,6 +153,22 @@ function WorkspaceScreen({ query }: { query: string }) {
   const [projectId, setProjectId] = useState("desktop");
   const [fileId, setFileId] = useState("app");
   const [taskFilter, setTaskFilter] = useState("All");
+  const [liveRoot,setLiveRoot] = useState("");
+  const [liveFiles,setLiveFiles] = useState<any[]>([]);
+  const [liveSelected,setLiveSelected] = useState("");
+  const [liveContent,setLiveContent] = useState("");
+  const [liveError,setLiveError] = useState("");
+  const [liveBusy,setLiveBusy] = useState(false);
+  const connectLive = async () => {
+    setLiveBusy(true);setLiveError("");
+    try { const data=await window.duoDesktop.backend.invoke("workspace.inspect",{project_root:liveRoot.trim()});setLiveRoot(data.root);setLiveFiles(data.files||[]);setLiveSelected("");setLiveContent(""); }
+    catch(e){setLiveError((e as Error).message);} finally {setLiveBusy(false);}
+  };
+  const openLiveFile = async (path:string) => {
+    setLiveBusy(true);setLiveSelected(path);setLiveError("");
+    try { const data=await window.duoDesktop.backend.invoke("workspace.read",{project_root:liveRoot,path});setLiveContent(data.content); }
+    catch(e){setLiveContent("");setLiveError((e as Error).message);} finally {setLiveBusy(false);}
+  };
   const project = workspaceProjects.find(item => item.id === projectId) ?? workspaceProjects[0];
   const file = workspaceFiles.find(item => item.id === fileId) ?? workspaceFiles[0];
   const filteredFiles = workspaceFiles.filter(item => [item.name, item.path, item.language].join(" ").toLowerCase().includes(query.toLowerCase()));
@@ -160,6 +176,13 @@ function WorkspaceScreen({ query }: { query: string }) {
   const doneCount = workspaceTasks.filter(item => item.status === "Done").length;
   return <div className="content workspace-content">
     <section className="welcome workspace-welcome"><div><label>— PROJECT WORKSPACE</label><h1>Make space for good work.</h1><p>Your project files, tasks and agent hand-offs in one organised view.</p></div><span className="preview">● UI PREVIEW · SAMPLE PROJECT</span></section>
+    <section className="master-console">
+      <div className="master-console-head"><div><span className="section-kicker">LIVE LOCAL FILES</span><h2>Connect your real project</h2><p>Inspect up to 500 local files and open UTF-8 text files in read-only mode.</p></div><span className="master-console-mark"><FolderKanban size={21}/></span></div>
+      <input className="master-path-input" value={liveRoot} onChange={e=>setLiveRoot(e.target.value)} placeholder="Absolute project folder path"/>
+      <div className="master-console-actions"><small><LockKeyhole size={13}/> Read-only file access · symlinks skipped</small><button onClick={connectLive} disabled={liveBusy||!liveRoot.trim()}>{liveBusy?<LoaderCircle size={14} className="spin"/>:<Folder size={14}/>} Connect folder</button></div>
+      {liveError&&<p className="master-error">{liveError}</p>}
+      {liveFiles.length>0&&<div className="workspace-main-grid"><section className="workspace-files-panel"><div className="workspace-panel-heading"><div><label>LIVE FILE INVENTORY</label><h2>Files <span>{liveFiles.length}</span></h2></div></div><div className="workspace-file-list">{liveFiles.filter(file=>file.path.toLowerCase().includes(query.toLowerCase())).map(file=><button key={file.path} className={liveSelected===file.path?"workspace-file active":"workspace-file"} onClick={()=>openLiveFile(file.path)}><span className="workspace-file-icon"><FileCode2 size={15}/></span><span><strong>{file.path}</strong><small>{file.size.toLocaleString()} bytes</small></span><ChevronRight size={14}/></button>)}</div></section><section className="workspace-editor-panel"><div className="workspace-editor-top"><span className="workspace-editor-tab">{liveSelected||"Select a file"}</span><span className="workspace-readonly">READ ONLY</span></div><div className="workspace-code-area"><pre><code>{liveBusy?"Loading…":liveContent||"Choose a file from the live inventory."}</code></pre></div></section></div>}
+    </section>
     <section className="workspace-project-strip">
       <div className="workspace-project-picker"><span className={"workspace-project-mark " + project.color}>{project.initials}</span><div><small>ACTIVE PROJECT</small><strong>{project.name}</strong><em>{project.language}</em></div><ChevronDown size={15}/></div>
       <div className="workspace-project-meta"><span><GitBranch size={14}/>{project.branch}</span><span><CircleDot size={13}/>{project.tasks}</span></div>
