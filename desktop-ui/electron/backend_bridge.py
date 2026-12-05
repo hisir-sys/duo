@@ -58,6 +58,79 @@ def _list_runs(project_id):
     return runs[:30]
 
 
+
+def _apply_proposals(run_id, task_id, project_root):
+    import re
+    import tempfile
+    import shutil
+    if not isinstance(run_id, str) or not re.fullmatch(r"[a-f0-9]{32}", run_id):
+        raise ValueError("Invalid run identifier.")
+    if not isinstance(task_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,32}", task_id):
+        raise ValueError("Invalid task identifier.")
+    if not isinstance(project_root, str) or not project_root.strip():
+        raise ValueError("Choose the target project folder first.")
+    root = Path(project_root).expanduser().resolve(strict=True)
+    if not root.is_dir():
+        raise ValueError("Target project is not a directory.")
+    found = []
+    for project_id in ["adhoc"] + [p["id"] for p in core.list_projects()]:
+        record = core.WORK / project_id / "agents" / run_id / "run.json"
+        if record.is_file():
+            found.append((project_id, record))
+    if len(found) != 1:
+        raise ValueError("Saved worker run was not found.")
+    project_id, record = found[0]
+    run_dir = record.parent.resolve(strict=True)
+    if run_dir.parent != (core.WORK / project_id / "agents").resolve():
+        raise ValueError("Invalid worker run location.")
+    data = json.loads(record.read_text("utf-8"))
+    item = next((r for r in data.get("results", []) if r.get("task_id") == task_id and r.get("role") == "coding"), None)
+    if not item or item.get("status") != "completed" or not item.get("artifacts"):
+        raise ValueError("This task has no completed coding proposals.")
+    task_dir = Path(item.get("workspace", "")).resolve(strict=True)
+    if task_dir.parent != run_dir or task_dir.name != task_id:
+        raise ValueError("Invalid proposal workspace.")
+    applied = []
+    for artifact in item["artifacts"]:
+        if not isinstance(artifact, str) or not artifact.startswith("proposals/"):
+            raise ValueError("Invalid proposal artifact.")
+        rel = Path(artifact[len("proposals/"):])
+        if rel.is_absolute() or rel.drive or not rel.parts or any(p in ("", ".", "..") for p in rel.parts):
+            raise ValueError("Unsafe proposed file path.")
+        proposal = task_dir / "proposals" / rel
+        if proposal.is_symlink() or not proposal.is_file() or proposal.stat().st_size > 1000000:
+            raise ValueError("Proposal file is missing, unsafe, or too large.")
+        target = root / rel
+        current = root
+        for part in rel.parts:
+            current = current / part
+            if current.is_symlink():
+                raise ValueError("Target path contains a symlink.")
+        target = current
+        if root not in target.parent.resolve().parents and target.parent.resolve() != root:
+            raise ValueError("Target path escapes the project.")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if target.exists():
+            backup = task_dir / "backups" / rel
+            backup.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(target, backup)
+        fd, temporary = tempfile.mkstemp(prefix="." + target.name + ".", suffix=".duo-tmp", dir=target.parent)
+        try:
+            with os.fdopen(fd, "wb") as handle:
+                handle.write(proposal.read_bytes())
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(temporary, target)
+        except Exception:
+            try:
+                os.unlink(temporary)
+            except OSError:
+                pass
+            raise
+        applied.append({"path": rel.as_posix(), "overwrote_existing": bool(target.exists())})
+    return {"applied": applied, "backup_folder": str(task_dir / "backups")}
+
+
 def dispatch(method, args):
     if not isinstance(args, dict):
         raise ValueError("Request arguments must be an object.")
@@ -200,6 +273,9 @@ def dispatch(method, args):
             return {"path": relative, "content": target.read_text("utf-8")}
         except UnicodeError as exc:
             raise ValueError("This file is not UTF-8 text.") from exc
+
+    if method == "proposals.apply":
+        return _apply_proposals(args.get("run_id"), args.get("task_id"), args.get("project_root"))
 
     if method == "tests.run":
         value, command = args.get("project_root"), args.get("command")
