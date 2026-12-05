@@ -11,7 +11,10 @@ const pending=new Map();
 const allowedMethods=new Set(["health","providers.list","providers.save","providers.remove","providers.test","projects.list","projects.create","projects.get","projects.update","memory.get","memory.save","master.plan","master.run","runs.list","runs.list_all"]);
 
 function rejectPending(message){
-  for(const item of pending.values()) item.reject(new Error(message));
+  for(const item of pending.values()){
+    clearTimeout(item.timer);
+    item.reject(new Error(message));
+  }
   pending.clear();
 }
 function startBackend(){
@@ -28,7 +31,11 @@ function startBackend(){
   backendReady=new Promise((resolve,reject)=>{
     let settled=false;
     const timer=setTimeout(()=>{
-      if(!settled){settled=true;reject(new Error("Python backend did not start in time."));}
+      if(!settled){
+        settled=true;
+        reject(new Error("Python backend did not start in time."));
+        child.kill();
+      }
     },10000);
     child.once("spawn",()=>{if(!settled){settled=true;clearTimeout(timer);resolve(true);}});
     child.once("error",error=>{
@@ -43,6 +50,7 @@ function startBackend(){
     const item=pending.get(message.id);
     if(!item)return;
     pending.delete(message.id);
+    clearTimeout(item.timer);
     if(message.ok)item.resolve(message.result);
     else item.reject(new Error(message.error||"Backend request failed."));
   });
