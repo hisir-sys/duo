@@ -110,7 +110,10 @@ def _apply_proposals(run_id, task_id, project_root):
         if root not in target.parent.resolve().parents and target.parent.resolve() != root:
             raise ValueError("Target path escapes the project.")
         target.parent.mkdir(parents=True, exist_ok=True)
-        if target.exists():
+        if target.is_symlink():
+            raise ValueError("Target file cannot be a symlink.")
+        existed_before = target.exists()
+        if existed_before:
             backup = task_dir / "backups" / rel
             backup.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(target, backup)
@@ -127,7 +130,7 @@ def _apply_proposals(run_id, task_id, project_root):
             except OSError:
                 pass
             raise
-        applied.append({"path": rel.as_posix(), "overwrote_existing": bool(target.exists())})
+        applied.append({"path": rel.as_posix(), "overwrote_existing": existed_before})
     return {"applied": applied, "backup_folder": str(task_dir / "backups")}
 
 
