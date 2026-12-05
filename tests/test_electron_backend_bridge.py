@@ -132,3 +132,9 @@ def test_proposal_apply_creates_backup_and_writes_only_selected_project(tmp_path
     assert target.read_text(encoding="utf-8") == "print('new')"
     assert (task_dir / "backups" / "src" / "app.py").read_text(encoding="utf-8") == "print('old')"
     assert result["applied"][0]["path"] == "src/app.py"
+    assert result["applied"][0]["overwrote_existing"] is True
+    rollback = bridge.dispatch("proposals.rollback", {
+        "run_id": run_id, "task_id": task_id, "project_root": str(project)
+    })
+    assert rollback["rolled_back"] == ["src/app.py"]
+    assert target.read_text(encoding="utf-8") == "print('old')"
