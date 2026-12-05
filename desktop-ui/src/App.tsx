@@ -21,6 +21,9 @@ const agents = [
 function AgentsScreen({ query }: { query: string }) {
   const [filter, setFilter] = useState("All profiles");
   const [selectedId, setSelectedId] = useState("orchestrator");
+  const [backendHealth,setBackendHealth] = useState<any>(null);
+  const [liveRuns,setLiveRuns] = useState<any[]>([]);
+  useEffect(()=>{Promise.all([window.duoDesktop.backend.invoke("health"),window.duoDesktop.backend.invoke("runs.list_all")]).then(([health,runData])=>{setBackendHealth(health);setLiveRuns(runData.runs||[]);}).catch(()=>setBackendHealth(null));},[]);
   const filters = ["All profiles", "Coordination", "Build", "Quality", "Research"];
   const visibleAgents = useMemo(() => agents.filter(agent => {
     const matchesFilter = filter === "All profiles" || agent.type === filter;
@@ -30,7 +33,7 @@ function AgentsScreen({ query }: { query: string }) {
   const selected = agents.find(agent => agent.id === selectedId) ?? agents[0];
   const SelectedIcon = selected.icon;
   return <div className="content agent-content">
-    <section className="welcome agent-welcome"><div><label>— YOUR TEAM</label><h1>Meet your agents.</h1><p>Specialist roles, coordinated by one central orchestrator.</p></div><span className="preview">● UI PREVIEW · SAMPLE PROFILES</span></section>
+    <section className="welcome agent-welcome"><div><label>— YOUR TEAM</label><h1>Meet your agents.</h1><p>Specialist roles, coordinated by one central orchestrator.</p></div><span className="preview">● PYTHON WORKER ROLES</span></section>
     <section className="agent-summary">
       <article><span className="summary-icon"><Users size={17}/></span><div><strong>05</strong><small>Agent profiles</small></div></article>
       <article><span className="summary-icon"><BrainCircuit size={17}/></span><div><strong>01</strong><small>Orchestrator</small></div></article>
@@ -39,7 +42,7 @@ function AgentsScreen({ query }: { query: string }) {
     </section>
     <div className="agent-layout">
       <section className="agent-list-panel">
-        <div className="agent-list-head"><div><label>AGENT DIRECTORY</label><h2>All profiles <span>{visibleAgents.length}</span></h2></div><span className="profile-note">Designed roles · not live sessions</span></div>
+        <div className="agent-list-head"><div><label>AGENT DIRECTORY</label><h2>All profiles <span>{visibleAgents.length}</span></h2></div><span className="profile-note">{backendHealth?.ok?"Connected to local Python core":"Checking backend connection"}</span></div>
         <div className="agent-filters" role="group" aria-label="Filter agents">
           {filters.map(item => <button key={item} className={filter === item ? "selected" : ""} onClick={() => setFilter(item)}>{item}</button>)}
         </div>
@@ -67,7 +70,7 @@ function AgentsScreen({ query }: { query: string }) {
       </aside>
     </div>
     <section className="agent-flow-note"><span><Workflow size={17}/></span><div><strong>One coordinator. Four specialists.</strong><p>The Orchestrator plans and delegates; worker profiles describe the specialist roles. Live execution, logs, and configuration will appear after the gradual backend connection is implemented.</p></div></section>
-    <footer className="page-foot"><span>DuoAI Studio · Agents UI preview</span><span>Profile descriptions only · No backend actions exposed</span></footer>
+    <footer className="page-foot"><span>DuoAI Studio · Worker directory</span><span>{liveRuns.length} persisted worker runs · Python core {backendHealth?.ok?"connected":"not connected"}</span></footer>
   </div>;
 }
 const controlNodes = [
