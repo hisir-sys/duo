@@ -68,9 +68,16 @@ async function callBackend(method,args={}){
   if(!backend||backend.exitCode!==null)throw new Error("Python backend is not running.");
   const id=nextId++;
   return new Promise((resolve,reject)=>{
-    pending.set(id,{resolve,reject});
+    const timer=setTimeout(()=>{
+      pending.delete(id);
+      reject(new Error("Backend request timed out. The operation may still finish; check its run history before retrying."));
+    },15*60*1000);
+    pending.set(id,{resolve,reject,timer});
     backend.stdin.write(JSON.stringify({id,method,args})+"\n",error=>{
-      if(error){pending.delete(id);reject(error);}
+      if(error){
+        const item=pending.get(id);
+        if(item){clearTimeout(item.timer);pending.delete(id);reject(error);}
+      }
     });
   });
 }
