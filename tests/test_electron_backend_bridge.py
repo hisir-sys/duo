@@ -46,3 +46,89 @@ def test_master_run_requires_a_plan():
 def test_unknown_operations_are_rejected():
     with pytest.raises(ValueError, match="Unsupported backend operation"):
         bridge.dispatch("os.execute", {"command": "not allowed"})
+
+
+def test_workspace_inspect_returns_real_files_and_context(tmp_path, monkeypatch):
+    from orchestrator import context
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "app.py").write_text("print('hello')", encoding="utf-8")
+    monkeypatch.setattr(context, "inspect_project", lambda root: "bounded context")
+    result = bridge.dispatch("workspace.inspect", {"project_root": str(tmp_path)})
+    assert result["root"] == str(tmp_path.resolve())
+    assert {"path": "src/app.py", "size": 14} in result["files"]
+    assert result["context"] == "bounded context"
+
+
+def test_workspace_read_rejects_path_traversal(tmp_path):
+    outside = tmp_path.parent / "outside-duo-test.txt"
+    outside.write_text("secret", encoding="utf-8")
+    with pytest.raises(ValueError, match="Unsafe relative"):
+        bridge.dispatch("workspace.read", {
+            "project_root": str(tmp_path), "path": "../outside-duo-test.txt"
+        })
+    outside.unlink(missing_ok=True)
+
+
+def test_workspace_read_returns_utf8_text(tmp_path):
+    target = tmp_path / "README.md"
+    target.write_text("# Actual project", encoding="utf-8")
+    result = bridge.dispatch("workspace.read", {
+        "project_root": str(tmp_path), "path": "README.md"
+    })
+    assert result == {"path": "README.md", "content": "# Actual project"}
+
+
+def test_test_runner_uses_fixed_argv_and_timeout(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    seen = {}
+    def fake_run(command, **kwargs):
+        seen.update(command=command, kwargs=kwargs)
+        return SimpleNamespace(returncode=0, stdout="2 passed", stderr="")
+    monkeypatch.setattr(bridge.subprocess, "run", fake_run)
+    result = bridge.dispatch("tests.run", {
+        "project_root": str(tmp_path), "command": "pytest"
+    })
+    assert result["passed"] is True
+    assert seen["command"][-3:] == ["pytest", "-q"][-3:] or seen["command"][-2:] == ["pytest", "-q"]
+    assert seen["kwargs"]["shell"] is False
+    assert seen["kwargs"]["timeout"] == 180
+    with pytest.raises(ValueError, match="Unsupported test command"):
+        bridge.dispatch("tests.run", {
+            "project_root": str(tmp_path), "command": "arbitrary-shell"
+        })
+
+
+def test_proposal_apply_creates_backup_and_writes_only_selected_project(tmp_path, monkeypatch):
+    import json
+    import core
+    run_id = "a" * 32
+    task_id = "coding_task"
+    work = tmp_path / "duo-work"
+    run_dir = work / "adhoc" / "agents" / run_id
+    task_dir = run_dir / task_id
+    proposal = task_dir / "proposals" / "src" / "app.py"
+    proposal.parent.mkdir(parents=True)
+    proposal.write_text("print('new')", encoding="utf-8")
+    task_dir.mkdir(exist_ok=True)
+    run_dir.mkdir(parents=True, exist_ok=True)
+    (task_dir / "proposals" / "src" / "app.py").write_text("print('new')", encoding="utf-8")
+    record = {
+        "run_id": run_id,
+        "results": [{
+            "task_id": task_id, "role": "coding", "status": "completed",
+            "workspace": str(task_dir), "artifacts": ["proposals/src/app.py"]
+        }]
+    }
+    (run_dir / "run.json").write_text(json.dumps(record), encoding="utf-8")
+    monkeypatch.setattr(core, "WORK", work)
+    monkeypatch.setattr(core, "list_projects", lambda: [])
+    project = tmp_path / "selected-project"
+    (project / "src").mkdir(parents=True)
+    target = project / "src" / "app.py"
+    target.write_text("print('old')", encoding="utf-8")
+    result = bridge.dispatch("proposals.apply", {
+        "run_id": run_id, "task_id": task_id, "project_root": str(project)
+    })
+    assert target.read_text(encoding="utf-8") == "print('new')"
+    assert (task_dir / "backups" / "src" / "app.py").read_text(encoding="utf-8") == "print('old')"
+    assert result["applied"][0]["path"] == "src/app.py"
