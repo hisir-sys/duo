@@ -8,7 +8,7 @@ let backend=null;
 let backendReady=null;
 let nextId=1;
 const pending=new Map();
-const allowedMethods=new Set(["health","providers.list","providers.save","providers.remove","providers.test","projects.list","projects.create","projects.get","projects.update","memory.get","memory.save","master.plan","master.run","runs.list","runs.list_all","workspace.inspect","workspace.read","proposals.apply","tests.run"]);
+const allowedMethods=new Set(["health","providers.list","providers.save","providers.remove","providers.test","projects.list","projects.create","projects.get","projects.update","memory.get","memory.save","master.plan","master.run","runs.list","runs.list_all","workspace.inspect","workspace.read","proposals.apply","proposals.rollback","tests.run"]);
 
 function rejectPending(message){
   for(const item of pending.values()){
