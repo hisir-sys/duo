@@ -91,6 +91,7 @@ def _apply_proposals(run_id, task_id, project_root):
     if task_dir.parent != run_dir or task_dir.name != task_id:
         raise ValueError("Invalid proposal workspace.")
     applied = []
+    manifest = []
     for artifact in item["artifacts"]:
         if not isinstance(artifact, str) or not artifact.startswith("proposals/"):
             raise ValueError("Invalid proposal artifact.")
@@ -113,10 +114,12 @@ def _apply_proposals(run_id, task_id, project_root):
         if target.is_symlink():
             raise ValueError("Target file cannot be a symlink.")
         existed_before = target.exists()
+        backup_relative = None
         if existed_before:
             backup = task_dir / "backups" / rel
             backup.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(target, backup)
+            backup_relative = backup.relative_to(task_dir).as_posix()
         fd, temporary = tempfile.mkstemp(prefix="." + target.name + ".", suffix=".duo-tmp", dir=target.parent)
         try:
             with os.fdopen(fd, "wb") as handle:
@@ -131,6 +134,8 @@ def _apply_proposals(run_id, task_id, project_root):
                 pass
             raise
         applied.append({"path": rel.as_posix(), "overwrote_existing": existed_before})
+        manifest.append({"path": rel.as_posix(), "existed_before": existed_before, "backup": backup_relative})
+    (task_dir / "applied.json").write_text(json.dumps({"project_root": str(root), "files": manifest}, indent=2), encoding="utf-8")
     return {"applied": applied, "backup_folder": str(task_dir / "backups")}
 
 
@@ -279,6 +284,79 @@ def dispatch(method, args):
 
     if method == "proposals.apply":
         return _apply_proposals(args.get("run_id"), args.get("task_id"), args.get("project_root"))
+
+
+    if method == "proposals.rollback":
+        import re
+        import tempfile
+        run_id, task_id, project_root = args.get("run_id"), args.get("task_id"), args.get("project_root")
+        if not isinstance(run_id, str) or not re.fullmatch(r"[a-f0-9]{32}", run_id):
+            raise ValueError("Invalid run identifier.")
+        if not isinstance(task_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,32}", task_id):
+            raise ValueError("Invalid task identifier.")
+        if not isinstance(project_root, str) or not project_root.strip():
+            raise ValueError("Choose the target project folder first.")
+        root = Path(project_root).expanduser().resolve(strict=True)
+        found = []
+        for project_id in ["adhoc"] + [p["id"] for p in core.list_projects()]:
+            record = core.WORK / project_id / "agents" / run_id / "run.json"
+            if record.is_file():
+                found.append((project_id, record))
+        if len(found) != 1:
+            raise ValueError("Saved worker run was not found.")
+        project_id, record = found[0]
+        run_dir = record.parent.resolve(strict=True)
+        if run_dir.parent != (core.WORK / project_id / "agents").resolve():
+            raise ValueError("Invalid worker run location.")
+        data = json.loads(record.read_text("utf-8"))
+        item = next((r for r in data.get("results", []) if r.get("task_id") == task_id and r.get("role") == "coding"), None)
+        if not item:
+            raise ValueError("Coding task was not found.")
+        task_dir = Path(item.get("workspace", "")).resolve(strict=True)
+        if task_dir.parent != run_dir or task_dir.name != task_id:
+            raise ValueError("Invalid proposal workspace.")
+        manifest_path = task_dir / "applied.json"
+        if not manifest_path.is_file():
+            raise ValueError("No applied change set is available to roll back.")
+        manifest = json.loads(manifest_path.read_text("utf-8"))
+        if manifest.get("project_root") != str(root):
+            raise ValueError("Rollback must target the same project folder used for applying.")
+        restored = []
+        for entry in reversed(manifest.get("files", [])):
+            rel = Path(entry["path"])
+            if rel.is_absolute() or rel.drive or not rel.parts or any(p in ("", ".", "..") for p in rel.parts):
+                raise ValueError("Unsafe rollback path.")
+            current = root
+            for part in rel.parts:
+                current = current / part
+                if current.is_symlink():
+                    raise ValueError("Rollback path contains a symlink.")
+            target = current
+            if root not in target.parent.resolve().parents and target.parent.resolve() != root:
+                raise ValueError("Rollback path escapes the project.")
+            if entry.get("existed_before"):
+                backup = task_dir / entry.get("backup", "")
+                if not backup.is_file() or backup.is_symlink():
+                    raise ValueError("A required backup is missing; rollback stopped.")
+                target.parent.mkdir(parents=True, exist_ok=True)
+                fd, temporary = tempfile.mkstemp(prefix="." + target.name + ".", suffix=".duo-rollback", dir=target.parent)
+                try:
+                    with os.fdopen(fd, "wb") as handle:
+                        handle.write(backup.read_bytes())
+                        handle.flush()
+                        os.fsync(handle.fileno())
+                    os.replace(temporary, target)
+                except Exception:
+                    try:
+                        os.unlink(temporary)
+                    except OSError:
+                        pass
+                    raise
+            elif target.exists():
+                target.unlink()
+            restored.append(rel.as_posix())
+        manifest_path.unlink(missing_ok=True)
+        return {"rolled_back": restored}
 
     if method == "tests.run":
         value, command = args.get("project_root"), args.get("command")
