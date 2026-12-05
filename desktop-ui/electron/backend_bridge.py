@@ -6,6 +6,8 @@ Requests are allow-listed and each response is a single JSON line.
 from __future__ import annotations
 
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -151,6 +153,81 @@ def dispatch(method, args):
         core.set_mem(value)
         return {"memory": core.get_mem()}
 
+
+    if method == "workspace.inspect":
+        from orchestrator.context import inspect_project
+        value = args.get("project_root")
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("Choose a project folder first.")
+        root = Path(value).expanduser().resolve(strict=True)
+        if not root.is_dir():
+            raise ValueError("Project folder is not a directory.")
+        files = []
+        ignored = {".git", ".venv", "venv", "node_modules", "__pycache__", "dist", "build"}
+        for current, dirs, names in os.walk(root, followlinks=False):
+            dirs[:] = sorted(n for n in dirs if n not in ignored and not (Path(current) / n).is_symlink())
+            for name in sorted(names):
+                path = Path(current) / name
+                if path.is_symlink():
+                    continue
+                try:
+                    files.append({"path": path.relative_to(root).as_posix(), "size": path.stat().st_size})
+                except OSError:
+                    continue
+                if len(files) >= 500:
+                    break
+            if len(files) >= 500:
+                break
+        return {"root": str(root), "files": files, "context": inspect_project(str(root))}
+
+    if method == "workspace.read":
+        value, relative = args.get("project_root"), args.get("path")
+        if not isinstance(value, str) or not isinstance(relative, str):
+            raise ValueError("Project folder and relative file path are required.")
+        root = Path(value).expanduser().resolve(strict=True)
+        rel = Path(relative.replace("\\\\", "/"))
+        if rel.is_absolute() or rel.drive or not rel.parts or any(p in ("", ".", "..") for p in rel.parts):
+            raise ValueError("Unsafe relative file path.")
+        current = root
+        for part in rel.parts:
+            current = current / part
+            if current.is_symlink():
+                raise ValueError("Symlinks are not allowed.")
+        target = current.resolve(strict=True)
+        if root not in target.parents or not target.is_file() or target.stat().st_size > 1000000:
+            raise ValueError("File is outside the project, missing, or too large.")
+        try:
+            return {"path": relative, "content": target.read_text("utf-8")}
+        except UnicodeError as exc:
+            raise ValueError("This file is not UTF-8 text.") from exc
+
+    if method == "tests.run":
+        value, command = args.get("project_root"), args.get("command")
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("Choose a project folder first.")
+        root = Path(value).expanduser().resolve(strict=True)
+        if not root.is_dir():
+            raise ValueError("Project folder is not a directory.")
+        allowed = {
+            "pytest": [sys.executable, "-m", "pytest", "-q"],
+            "unittest": [sys.executable, "-m", "unittest", "discover", "-v"],
+            "npm-build": ["npm", "run", "build"],
+            "npm-test": ["npm", "test", "--", "--run"],
+        }
+        if command not in allowed:
+            raise ValueError("Unsupported test command.")
+        try:
+            result = subprocess.run(allowed[command], cwd=root, capture_output=True, text=True,
+                                    timeout=180, shell=False, env={**os.environ, "CI": "1"})
+            return {"command": command, "exit_code": result.returncode,
+                    "passed": result.returncode == 0,
+                    "output": (result.stdout + "\n" + result.stderr)[-24000:]}
+        except subprocess.TimeoutExpired as exc:
+            return {"command": command, "exit_code": None, "passed": False, "timed_out": True,
+                    "output": str(exc)[-24000:] + "\nTimed out after 180 seconds."}
+        except FileNotFoundError as exc:
+            raise ValueError("Required test tool is not installed: " + str(exc.filename)) from exc
+
     if method == "master.plan":
         goal = args.get("goal")
         if not isinstance(goal, str) or not goal.strip() or len(goal) > 12000:
@@ -159,7 +236,13 @@ def dispatch(method, args):
         if project_root is not None and (not isinstance(project_root, str) or len(project_root) > 2048):
             raise ValueError("Invalid project folder.")
         plan = core.create_master_plan(goal.strip(), project_root=project_root)
-        return {"plan": plan.as_dict()}
+        context = ""
+        resolved_root = None
+        if project_root:
+            resolved_root = str(Path(project_root).expanduser().resolve(strict=True))
+            from orchestrator.context import inspect_project
+            context = inspect_project(resolved_root)
+        return {"plan": plan.as_dict(), "project_context": context, "project_root": resolved_root}
 
     if method == "master.run":
         payload = args.get("plan")
