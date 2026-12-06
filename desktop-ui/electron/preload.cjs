@@ -4,5 +4,6 @@ contextBridge.exposeInMainWorld("duoDesktop",Object.freeze({
   shell:"electron",
   backend:Object.freeze({
     invoke:(method,args={})=>ipcRenderer.invoke("duo:backend",method,args)
-  })
+  }),
+  chooseProjectFolder:()=>ipcRenderer.invoke("duo:choose-project-folder")
 }));
