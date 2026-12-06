@@ -1,4 +1,4 @@
-const {app,BrowserWindow,ipcMain}=require("electron");
+const {app,BrowserWindow,ipcMain,dialog}=require("electron");
 const path=require("node:path");
 const {spawn}=require("node:child_process");
 const readline=require("node:readline");
@@ -94,6 +94,12 @@ function createWindow(){
   else win.loadFile(path.join(__dirname,"..","dist","index.html"));
 }
 ipcMain.handle("duo:backend",(_event,method,args)=>callBackend(method,args));
+ipcMain.handle("duo:choose-project-folder",async(event)=>{
+  const win=BrowserWindow.fromWebContents(event.sender);
+  const result=await dialog.showOpenDialog(win,{title:"Choose a project folder",properties:["openDirectory","createDirectory"]});
+  if(result.canceled||!result.filePaths.length)return null;
+  return result.filePaths[0];
+});
 app.whenReady().then(()=>{startBackend().catch(error=>console.warn("[DuoAI] "+error.message));createWindow();});
 app.on("before-quit",()=>{if(backend){backend.stdin.end();backend.kill();backend=null;}});
 app.on("window-all-closed",()=>{if(process.platform!=="darwin")app.quit();});
