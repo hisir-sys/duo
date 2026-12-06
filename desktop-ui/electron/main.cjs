@@ -19,14 +19,13 @@ function rejectPending(message){
 }
 function startBackend(){
   if(backend && backend.exitCode===null) return backendReady;
-  const script=dev
-    ? path.join(__dirname,"backend_bridge.py")
-    : path.join(process.resourcesPath,"backend","backend_bridge.py");
-  const command=process.env.DUO_PYTHON || (process.platform==="win32"?"py":"python3");
-  const args=process.env.DUO_PYTHON
-    ? [script]
-    : process.platform==="win32"?["-3","-u",script]:["-u",script];
-  backend=spawn(command,args,{cwd:path.resolve(__dirname,"..",".."),windowsHide:true,stdio:["pipe","pipe","pipe"]});
+  const packaged=app.isPackaged;
+  const script=path.join(__dirname,"backend_bridge.py");
+  const packagedBackend=path.join(process.resourcesPath,"backend","DuoAIBackend.exe");
+  const command=packaged?packagedBackend:(process.env.DUO_PYTHON||(process.platform==="win32"?"py":"python3"));
+  const args=packaged?[]:(process.env.DUO_PYTHON?[script]:process.platform==="win32"?["-3","-u",script]:["-u",script]);
+  const cwd=packaged?app.getPath("userData"):path.resolve(__dirname,"..","..");
+  backend=spawn(command,args,{cwd,windowsHide:true,stdio:["pipe","pipe","pipe"]});
   const child=backend;
   backendReady=new Promise((resolve,reject)=>{
     let settled=false;
