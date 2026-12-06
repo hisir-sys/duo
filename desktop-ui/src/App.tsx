@@ -85,6 +85,7 @@ function MasterControlRoom({ query }: { query:string }) {
   const [goal,setGoal]=useState("");
   const [projectRoot,setProjectRoot]=useState("");
   const [projects,setProjects]=useState<any[]>([]);
+  const [savedRuns,setSavedRuns]=useState<any[]>([]);
   const [projectId,setProjectId]=useState("adhoc");
   const [plan,setPlan]=useState<any>(null);
   const [run,setRun]=useState<any>(null);
@@ -100,6 +101,7 @@ function MasterControlRoom({ query }: { query:string }) {
     try{const data=await window.duoDesktop.backend.invoke("master.plan",{goal,project_root:projectRoot.trim()||undefined});setPlan(data.plan);setProjectContext(data.project_context||"");if(data.project_root)setProjectRoot(data.project_root);setStatus("Plan created with bounded, read-only project context.");}
     catch(e){setError((e as Error).message);setStatus("");}finally{setBusy("");}
   };
+  const restoreSavedRun=(runId:string)=>{const saved=savedRuns.find(item=>item.run_id===runId);if(saved){setRun(saved);setProjectId(saved.project_id||"adhoc");setStatus("Restored saved run "+saved.run_id.slice(0,8)+". Choose the target folder to inspect or apply its proposals.");setError("");}};
   const runWorkers=async()=>{
     if(!plan)return;
     setBusy("run");setError("");setStatus("Running isolated worker agents. This may take a few minutes…");
@@ -112,13 +114,14 @@ function MasterControlRoom({ query }: { query:string }) {
   const runChecks=async(command:string)=>{if(!projectRoot.trim()){setError("Enter a project folder first.");return;}if(!window.confirm("Run this test/build command in the selected project? Its configured local test/build scripts will execute."))return;setTestBusy(true);setTestOutput(null);setError("");try{setTestOutput(await window.duoDesktop.backend.invoke("tests.run",{project_root:projectRoot.trim(),command}));}catch(e){setError((e as Error).message);}finally{setTestBusy(false);}};
   const visible=controlNodes.filter(node=>[node.name,node.role,node.description,node.type].join(" ").toLowerCase().includes(query.toLowerCase()));
   const stages=plan?.stages??[];
-  useEffect(()=>{window.duoDesktop.backend.invoke("projects.list").then(data=>setProjects(data.projects||[])).catch(()=>{});},[]);
+  useEffect(()=>{Promise.all([window.duoDesktop.backend.invoke("projects.list"),window.duoDesktop.backend.invoke("runs.list_all")]).then(([projectData,runData])=>{setProjects(projectData.projects||[]);setSavedRuns(runData.runs||[]);}).catch(e=>setError((e as Error).message));},[]);
   return <div className="content control-content">
     <section className="welcome control-welcome"><div><label>— MASTER ORCHESTRATION</label><h1>Master Control Room.</h1><p>Plan work with the Python Master Orchestrator, then delegate approved tasks to isolated specialist workers.</p></div><span className="preview">● LIVE BACKEND OPERATIONS</span></section>
     <section className="master-console">
       <div className="master-console-head"><div><span className="section-kicker">01 — NEW EXECUTION</span><h2>What should Duo work on?</h2><p>The Master creates a dependency-aware plan using your configured providers.</p></div><span className="master-console-mark"><BrainCircuit size={21}/></span></div>
       <textarea value={goal} onChange={e=>setGoal(e.target.value)} placeholder="Describe the goal, constraints, expected result, and any important context…" rows={4}/>
-      <label className="master-path-label">SAVE RUN UNDER PROJECT</label><select className="master-project-select" value={projectId} onChange={e=>setProjectId(e.target.value)}><option value="adhoc">Ad hoc run · no project</option>{projects.map(project=><option key={project.id} value={project.id}>{project.name}</option>)}</select>\n      <label className="master-path-label">OPTIONAL PROJECT FOLDER <span>READ-ONLY CONTEXT INSPECTION</span></label>
+      <label className="master-path-label">SAVE RUN UNDER PROJECT</label><select className="master-project-select" value={projectId} onChange={e=>setProjectId(e.target.value)}><option value="adhoc">Ad hoc run · no project</option>{projects.map(project=><option key={project.id} value={project.id}>{project.name}</option>)}</select>\n      <label className="master-path-label">REOPEN A SAVED RUN <span>PERSISTED LOCALLY</span></label><select className="master-project-select" value={run?.run_id||""} onChange={e=>restoreSavedRun(e.target.value)}><option value="">Choose a previous run…</option>{savedRuns.map(item=><option key={item.run_id} value={item.run_id}>{item.run_id.slice(0,8)} · {item.status} · {item.completed||0} completed</option>)}</select>
+      <label className="master-path-label">OPTIONAL PROJECT FOLDER <span>READ-ONLY CONTEXT INSPECTION</span></label>
       <input className="master-path-input" value={projectRoot} onChange={e=>setProjectRoot(e.target.value)} placeholder="e.g. /home/user/Projects/my-app"/><button type="button" className="master-path-browse" onClick={chooseProjectFolder}>Browse folders…</button>
       <div className="master-console-actions"><small><LockKeyhole size={13}/> Provider keys stay in the OS credential vault</small><button onClick={makePlan} disabled={!!busy||!goal.trim()}>{busy==="plan"?<LoaderCircle size={15} className="spin"/>:<Sparkles size={15}/>} Create plan</button></div>
       {status&&<p className="master-status"><CircleDot size={13}/>{status}</p>}
