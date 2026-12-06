@@ -26,6 +26,9 @@ The bridge exposes an allow-list of operations:
 - Health and provider status
 - Save, remove and test provider credentials
 - List and create local projects
+- Inspect a selected project folder and read bounded UTF-8 source files
+- Apply coding proposals to the selected project with per-file backups and rollback
+- Run explicitly requested, fixed test/build commands with a hard timeout
 - Read and save shared memory
 - Create validated Master Orchestrator plans
 - Run the existing proposal-only worker team
@@ -48,7 +51,21 @@ The Master Orchestrator creates dependency-aware plans using configured provider
 - Worker result and proposed-artifact inspection in the Master Control Room
 - Light/dark themes, reduced-motion support and fixed frosted-glass navigation
 
-Some areas remain preview-only: activity feed and throughput chart, detailed agent telemetry, full workspace file editing, and final review/approval actions. The Electron renderer is not yet bundled into the existing PyInstaller Windows installer; packaged desktop distribution needs a separate packaging step that includes the Python runtime/bridge and Electron assets.
+Some areas remain preview-only: activity feed and throughput chart, detailed agent telemetry, full workspace file editing, and final review/approval actions. The Electron desktop has its own Windows NSIS installer pipeline. CI freezes the Python JSON-lines backend into `DuoAIBackend.exe`, then packages it as an Electron resource so the installed app does not depend on a separately installed Python interpreter. The older PySide6 desktop application continues to have its separate installer pipeline.
+
+## Build the Electron Windows installer locally
+
+Run these commands from the repository root in a Windows Python 3.11 environment:
+
+```powershell
+python -m pip install -r requirements-lock.txt
+pyinstaller --noconfirm --clean --onefile --console --name DuoAIBackend --paths . --collect-all anthropic --collect-all openai --collect-all keyring --hidden-import keyring.backends.Windows desktop-ui/electron/backend_bridge.py
+cd desktop-ui
+npm install
+npm run dist:win
+```
+
+The setup executable is written to `desktop-ui/release/`. The installer contains the Electron UI and frozen Python backend; provider API keys remain in the Windows credential vault and are not bundled.
 
 ## Build and verification
 
