@@ -243,46 +243,67 @@ function LiveWorkerRuns() {
 }
 
 function ReviewCenter({ query }: { query: string }) {
-  const [items,setItems] = useState(reviewItems);
-  const [selectedId,setSelectedId] = useState("desktop-ui");
-  const [filter,setFilter] = useState("All");
-  const [tab,setTab] = useState("Overview");
-  const visible = items.filter(item => (filter === "All" || item.status === filter) && [item.title,item.project,item.author,item.branch,item.summary].join(" ").toLowerCase().includes(query.toLowerCase()));
-  const selected = visible.find(item=>item.id===selectedId) ?? visible[0];
-  const decide = (status:"Approved" | "Changes requested") => { if(!selected) return; setItems(current=>current.map(item=>item.id===selected.id?{...item,status}:item)); };
+  const [runs,setRuns]=useState<any[]>([]);
+  const [selectedRunId,setSelectedRunId]=useState("");
+  const [filter,setFilter]=useState("All roles");
+  const [loading,setLoading]=useState(true);
+  const [error,setError]=useState("");
+  const load=async()=>{
+    setLoading(true);setError("");
+    try{
+      const data=await window.duoDesktop.backend.invoke("runs.list_all");
+      const next=data.runs||[];
+      setRuns(next);
+      setSelectedRunId(current=>next.some((run:any)=>run.run_id===current)?current:next[0]?.run_id||"");
+    }catch(e){setError((e as Error).message);}
+    finally{setLoading(false);}
+  };
+  useEffect(()=>{load();},[]);
+  const selectedRun=runs.find(run=>run.run_id===selectedRunId);
+  const results=(selectedRun?.results||[]).filter((item:any)=>
+    (filter==="All roles"||item.role===filter.toLowerCase())&&
+    [item.task_id,item.role,item.provider,item.status,item.output,item.error,(item.artifacts||[]).join(" ")].join(" ").toLowerCase().includes(query.toLowerCase())
+  );
+  const reviewCount=runs.reduce((count,run)=>count+(run.results||[]).filter((item:any)=>item.role==="review").length,0);
+  const codingCount=runs.reduce((count,run)=>count+(run.results||[]).filter((item:any)=>item.role==="coding"&&item.artifacts?.length).length,0);
   return <div className="content review-content">
-    <section className="welcome review-welcome"><div><label>— QUALITY GATE</label><h1>Review before it ships.</h1><p>Inspect proposed changes, understand findings and record a review decision.</p></div><span className="preview">● UI PREVIEW · SAMPLE PROPOSALS</span></section>
-    <LiveWorkerRuns/>\n    <section className="review-summary">
-      <article><span className="review-summary-icon pending"><GitPullRequest size={17}/></span><div><strong>{items.filter(x=>x.status==="Needs review").length.toString().padStart(2,"0")}</strong><small>Awaiting review</small></div></article>
-      <article><span className="review-summary-icon approved"><Check size={17}/></span><div><strong>{items.filter(x=>x.status==="Approved").length.toString().padStart(2,"0")}</strong><small>Approved previews</small></div></article>
-      <article><span className="review-summary-icon findings"><AlertTriangle size={17}/></span><div><strong>{items.reduce((n,x)=>n+x.findings.filter(f=>f.level==="Warning").length,0).toString().padStart(2,"0")}</strong><small>Warnings to inspect</small></div></article>
-      <span className="review-summary-note"><CircleDot size={13}/> Decisions are local preview state</span>
+    <section className="welcome review-welcome"><div><label>— QUALITY GATE</label><h1>Review real agent work.</h1><p>Inspect persisted coding proposals, independent review reports and test-agent findings from your actual runs.</p></div><button className="master-path-browse" onClick={load} disabled={loading}><RefreshCw size={14} className={loading?"spin":""}/> Refresh runs</button></section>
+    <section className="review-summary">
+      <article><span className="review-summary-icon pending"><GitPullRequest size={17}/></span><div><strong>{runs.length.toString().padStart(2,"0")}</strong><small>Saved runs</small></div></article>
+      <article><span className="review-summary-icon approved"><Code2 size={17}/></span><div><strong>{codingCount.toString().padStart(2,"0")}</strong><small>Coding proposals</small></div></article>
+      <article><span className="review-summary-icon findings"><ShieldCheck size={17}/></span><div><strong>{reviewCount.toString().padStart(2,"0")}</strong><small>Review reports</small></div></article>
+      <span className="review-summary-note"><CircleDot size={13}/> Loaded from local Python storage</span>
     </section>
-    <div className="review-filter-row">{["All","Needs review","Approved","Changes requested"].map(item=><button key={item} className={filter===item?"active":""} onClick={()=>setFilter(item)}>{item}<span>{item==="All"?items.length:items.filter(x=>x.status===item).length}</span></button>)}</div>
+    {error&&<p className="master-error">{error}</p>}
+    {loading&&runs.length===0?<p className="live-runs-empty">Loading persisted agent runs…</p>:!runs.length?<section className="review-detail review-no-selection"><GitPullRequest size={26}/><strong>No agent runs yet</strong><span>Create a plan and run coding, testing and review agents in Master Control Room.</span></section>:
     <div className="review-layout">
       <section className="review-queue">
-        <div className="review-section-head"><div><label>PROPOSAL QUEUE</label><h2>Change requests <span>{visible.length}</span></h2></div><span className="review-queue-hint">Select a proposal</span></div>
-        {visible.map(item=><button key={item.id} className={selected?.id===item.id?"review-proposal selected":"review-proposal"} onClick={()=>{setSelectedId(item.id);setTab("Overview");}}>
-          <span className="review-proposal-icon"><FileDiff size={17}/></span><span className="review-proposal-copy"><strong>{item.title}</strong><small>{item.project}</small><em><Bot size={12}/>{item.author} · {item.files} files</em></span><span className={"review-status "+item.status.toLowerCase().replaceAll(" ","-")}>{item.status}</span>
+        <div className="review-section-head"><div><label>PERSISTED RUNS</label><h2>Execution history <span>{runs.length}</span></h2></div></div>
+        {runs.map(run=><button key={run.run_id} className={selectedRunId===run.run_id?"review-proposal selected":"review-proposal"} onClick={()=>setSelectedRunId(run.run_id)}>
+          <span className="review-proposal-icon"><GitCommit size={17}/></span><span className="review-proposal-copy"><strong>Run {run.run_id.slice(0,8)}</strong><small>{run.project_id==="adhoc"?"Ad hoc":("Project "+run.project_id)} · {run.status}</small><em><Bot size={12}/>{run.completed||0}/{(run.results||[]).length} completed</em></span>
         </button>)}
-        {!visible.length&&<p className="review-empty">No proposals match this filter or search.</p>}
-        <div className="review-queue-foot"><span>Sample proposals only</span><span>Not linked to Git</span></div>
       </section>
-      {selected ? <section className="review-detail">
-        <div className="review-detail-top"><div><span className="review-project-label">{selected.project}</span><h2>{selected.title}</h2><p><GitBranch size={13}/>{selected.branch}<span>·</span><Bot size={13}/>{selected.author}</p></div><span className={"review-status large "+selected.status.toLowerCase().replaceAll(" ","-")}>{selected.status}</span></div>
-        <div className="review-change-stats"><span><FileDiff size={14}/>{selected.files} files changed</span><span className="review-add">+{selected.additions}</span><span className="review-remove">−{selected.deletions}</span><span><GitCommit size={14}/> Sample change set</span></div>
-        <div className="review-tabs">{["Overview","Diff","Findings"].map(item=><button key={item} className={tab===item?"active":""} onClick={()=>setTab(item)}>{item}{item==="Findings"&&<span>{selected.findings.length}</span>}</button>)}</div>
-        {tab==="Overview"&&<div className="review-overview"><h3>Proposal summary</h3><p>{selected.summary}</p><div className="review-overview-note"><MessageSquare size={15}/><span>This proposal is illustrative sample content. No repository files have been changed by this screen.</span></div><h3>Change summary</h3><div className="review-change-row"><FileDiff size={15}/><span>{selected.files} files included in this proposal</span><b>View diff →</b></div></div>}
-        {tab==="Diff"&&<div className="review-diff-list">{selected.diff.map((entry,index)=><div className="review-diff-file" key={index}><div><FileCode2 size={14}/><strong>{entry.file}</strong><span>Sample diff</span></div><pre>{entry.change}</pre></div>)}</div>}
-        {tab==="Findings"&&<div className="review-findings">{selected.findings.map((finding,index)=><article className={"review-finding "+finding.level.toLowerCase()} key={index}><span>{finding.level==="Warning"?<AlertTriangle size={16}/>:<CircleCheck size={16}/>}</span><div><strong>{finding.title}</strong><p>{finding.detail}</p></div></article>)}</div>}
-        <div className="review-decision-bar"><div><strong>Review decision</strong><small>Changes here affect this preview only.</small></div><div><button className="review-request" onClick={()=>decide("Changes requested")}><MessageSquare size={14}/> Request changes</button><button className="review-approve" onClick={()=>decide("Approved")}><Check size={14}/> Approve preview</button></div></div>
-      </section> : <section className="review-detail review-no-selection"><GitPullRequest size={26}/><strong>Select a proposal to inspect it</strong><span>Choose an item from the queue.</span></section>}
-    </div>
-    <section className="review-safety-note"><span><ShieldCheck size={17}/></span><div><strong>Human review stays in control.</strong><p>Real approval will require backend integration, permission checks and a verified change set. These preview buttons do not merge, commit, or modify repository files.</p></div><span className="review-bridge">BACKEND CONNECTION PENDING</span></section>
-    <footer className="page-foot"><span>DuoAI Studio · Review Center UI preview</span><span>Sample proposals and local decisions · No Git actions</span></footer>
+      <section className="review-detail">
+        {selectedRun&&<>
+          <div className="review-detail-top"><div><span className="review-project-label">PERSISTED WORKER RUN</span><h2>Run {selectedRun.run_id.slice(0,12)}</h2><p><FolderKanban size={13}/>{selectedRun.project_id==="adhoc"?"Ad hoc workspace":"Project "+selectedRun.project_id}<span>·</span><CircleDot size={13}/>{selectedRun.status}</p></div></div>
+          <div className="review-change-stats"><span><Code2 size={14}/>{(selectedRun.results||[]).filter((item:any)=>item.role==="coding").length} coding tasks</span><span><FlaskConical size={14}/>{(selectedRun.results||[]).filter((item:any)=>item.role==="testing").length} testing tasks</span><span><ShieldCheck size={14}/>{(selectedRun.results||[]).filter((item:any)=>item.role==="review").length} review tasks</span></div>
+          <div className="review-tabs">{["All roles","Coding","Testing","Review","Research"].map(item=><button key={item} className={filter===item?"active":""} onClick={()=>setFilter(item)}>{item}</button>)}</div>
+          <div className="review-diff-list">
+            {results.map((item:any)=><article className="review-diff-file" key={item.task_id}>
+              <div><FileCode2 size={14}/><strong>{item.task_id}</strong><span>{item.role} · {item.provider} · {item.status}</span></div>
+              {item.error&&<p className="master-error">{item.error}</p>}
+              <pre>{item.output||"No worker output."}</pre>
+              {item.artifacts?.length>0&&<p>Saved proposal files: {item.artifacts.join(", ")}</p>}
+            </article>)}
+            {!results.length&&<p className="review-empty">No results for this role or search.</p>}
+          </div>
+          <div className="review-safety-note"><span><ShieldCheck size={17}/></span><div><strong>Human approval remains explicit.</strong><p>These are actual persisted worker reports. Coding artifacts remain isolated until you inspect and apply them in Master Control Room; application creates backups and supports rollback.</p></div></div>
+        </>}
+      </section>
+    </div>}
+    <footer className="page-foot"><span>DuoAI Studio · Live review workspace</span><span>Real saved worker output · No sample approvals</span></footer>
   </div>;
 }
-
 
 function ProjectsScreen({ query, onOpenWorkspace }: { query:string; onOpenWorkspace:()=>void }) {
   const [projects,setProjects]=useState<any[]>([]);
