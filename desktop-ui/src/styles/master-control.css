@@ -72,3 +72,6 @@
 @media(max-width:900px) { .control-layout { grid-template-columns:1fr; } .control-detail { position:static; } .control-summary { flex-wrap:wrap; } .control-status { margin-left:0; } }
 @media(max-width:600px) { .workflow-workers { grid-template-columns:1fr; } .control-lifecycle { align-items:flex-start; flex-direction:column; } .workflow-map { padding:12px 9px; } .control-summary article { min-width:calc(50% - 8px); border-right:0; } }
 @media(prefers-reduced-motion:reduce) { .workflow-node { transition:none; } }
+
+
+.master-path-browse{margin:8px 0 14px;padding:9px 14px;border:1px solid var(--line,#d9dee5);border-radius:10px;background:rgba(255,255,255,.62);color:var(--ink,#26313d);font:600 12px inherit;cursor:pointer;transition:background .18s ease,border-color .18s ease,transform .18s ease}.master-path-browse:hover{background:rgba(255,255,255,.9);border-color:var(--accent,#8b9d82);transform:translateY(-1px)}.master-path-browse:focus-visible{outline:2px solid var(--accent,#8b9d82);outline-offset:2px}
