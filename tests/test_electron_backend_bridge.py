@@ -138,3 +138,23 @@ def test_proposal_apply_creates_backup_and_writes_only_selected_project(tmp_path
     })
     assert rollback["rolled_back"] == ["src/app.py"]
     assert target.read_text(encoding="utf-8") == "print('old')"
+
+
+def test_workspace_inventory_hides_sensitive_files(tmp_path):
+    (tmp_path / "app.py").write_text("print('safe')", encoding="utf-8")
+    (tmp_path / ".env").write_text("API_KEY=secret", encoding="utf-8")
+    (tmp_path / "private.pem").write_text("private key", encoding="utf-8")
+    result = bridge.dispatch("workspace.inspect", {"project_root": str(tmp_path)})
+    paths = {item["path"] for item in result["files"]}
+    assert "app.py" in paths
+    assert ".env" not in paths
+    assert "private.pem" not in paths
+
+
+def test_workspace_read_rejects_sensitive_files(tmp_path):
+    secret = tmp_path / ".env"
+    secret.write_text("API_KEY=secret", encoding="utf-8")
+    with pytest.raises(ValueError, match="Sensitive files"):
+        bridge.dispatch("workspace.read", {
+            "project_root": str(tmp_path), "path": ".env"
+        })
