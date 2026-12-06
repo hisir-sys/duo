@@ -9,7 +9,9 @@
     "build": "tsc --noEmit && vite build",
     "start": "electron .",
     "dev:linux": "concurrently -k \"vite --host 127.0.0.1\" \"wait-on http://127.0.0.1:5173 && electron --no-sandbox .\"",
-    "astryx": "node node_modules/@astryxdesign/cli/clients/cli/bin/astryx.mjs"
+    "astryx": "node node_modules/@astryxdesign/cli/clients/cli/bin/astryx.mjs",
+    "dist:win": "npm run build && electron-builder --win nsis --x64",
+    "dist:linux": "npm run build && electron-builder --linux AppImage --x64"
   },
   "dependencies": {
     "@fontsource/inter": "5.2.6",
@@ -30,6 +32,49 @@
     "typescript": "5.9.3",
     "vite": "7.2.2",
     "wait-on": "8.0.4",
-    "@astryxdesign/cli": "0.7.11"
+    "@astryxdesign/cli": "0.7.11",
+    "electron-builder": "26.0.12"
+  },
+  "build": {
+    "appId": "com.hisir.duoai.studio",
+    "productName": "DuoAI Studio",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../dist/DuoAIBackend.exe",
+        "to": "backend/DuoAIBackend.exe"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "artifactName": "DuoAI-Studio-Setup-${version}.${ext}"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Development"
+    }
   }
 }
