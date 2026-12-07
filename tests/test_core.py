@@ -61,6 +61,28 @@ def test_safe_export_path_accepts_relative_file(tmp_path, monkeypatch):
     assert result == (tmp_path / "1234abcd" / "src" / "main.py").resolve()
 
 
+def test_set_key_validates_and_trims_credentials(tmp_path, monkeypatch):
+    import sys
+    from types import SimpleNamespace
+    captured = {}
+    class Keyring:
+        @staticmethod
+        def get_keyring():
+            return SimpleNamespace(priority=1)
+        @staticmethod
+        def set_password(service, username, password):
+            captured.update(service=service, username=username, password=password)
+    monkeypatch.setitem(sys.modules, "keyring", Keyring)
+    monkeypatch.setattr(core, "KEYS", tmp_path / "keys.json")
+    core.set_key("gemini", "  test-secret  ")
+    assert captured["password"] == "test-secret"
+    for invalid in (None, [], "", " "):
+        with pytest.raises(ValueError, match="API keys"):
+            core.set_key("gemini", invalid)
+    with pytest.raises(ValueError, match="4096"):
+        core.set_key("gemini", "x" * 4097)
+
+
 def test_plaintext_legacy_key_is_not_used(tmp_path, monkeypatch):
     monkeypatch.setattr(core, "KEYS", tmp_path / "keys.json")
     monkeypatch.setattr(core.os, "environ", {})
