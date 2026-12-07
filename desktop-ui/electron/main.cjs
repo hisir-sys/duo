@@ -96,6 +96,9 @@ function createWindow(){
   win.once("ready-to-show",()=>win.show());
   win.on("closed",()=>{if(mainWindow===win)mainWindow=null;});
   win.webContents.setWindowOpenHandler(()=>({action:"deny"}));
+  win.webContents.on("render-process-gone",(_event,details)=>{
+    console.error("[DuoAI] Renderer process exited:",details.reason||"unknown");
+  });
   const localRendererUrl=pathToFileURL(path.join(__dirname,"..","dist","index.html")).href;
   win.webContents.on("will-navigate",(event,url)=>{
     const allowed=dev?url.startsWith("http://127.0.0.1:5173/"):url===localRendererUrl;
