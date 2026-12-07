@@ -457,6 +457,7 @@ export default function App() {
   const [low, setLow] = useState(false);
   const [backendStatus,setBackendStatus]=useState<"checking"|"online"|"offline">("checking");
   const [projectStats,setProjectStats]=useState({projects:0,tasks:0,outputs:0});
+  const [projectRecords,setProjectRecords]=useState<any[]>([]);
   const [page, setPage] = useState<"Home" | "Projects" | "Agents" | "Master Control Room" | "Workspace" | "Review Center" | "Settings">("Home");
   const [theme, setTheme] = useState<"light" | "dark">(() => {
     const saved = localStorage.getItem("duoai-theme");
@@ -474,6 +475,7 @@ export default function App() {
     const load=()=>window.duoDesktop.backend.invoke("projects.list").then(data=>{
       if(!active)return;
       const projects=data.projects||[];
+      setProjectRecords(projects);
       const tasks=projects.reduce((sum:number,p:any)=>sum+(p.tasks?.length||0),0);
       const outputs=projects.reduce((sum:number,p:any)=>sum+(p.tasks||[]).filter((t:any)=>!!t.output).length,0);
       setProjectStats({projects:projects.length,tasks,outputs});
@@ -543,11 +545,10 @@ export default function App() {
             <article className="editorial-panel project-board">
               <header className="editorial-panel-head"><div><span className="section-kicker">01 — CURRENT WORK</span><h2>Projects in motion</h2><p>A snapshot of the work currently represented in this preview.</p></div><button onClick={()=>setPage("Projects")}>Browse projects <ArrowUpRight size={15}/></button></header>
               <div className="project-board-list">
-                <button className="project-board-row" onClick={()=>setPage("Workspace")}><span className="project-monogram monogram-sage">DE</span><span className="project-board-copy"><b>Desktop experience refresh</b><small>React · TypeScript <i/> 5 of 8 tasks</small><span className="project-board-track"><i style={{width:"68%"}}/></span></span><span className="project-board-value">68%</span><ArrowUpRight size={15}/></button>
-                <button className="project-board-row" onClick={()=>setPage("Projects")}><span className="project-monogram monogram-clay">AI</span><span className="project-board-copy"><b>API integration</b><small>Python · FastAPI <i/> 3 of 7 tasks</small><span className="project-board-track"><i style={{width:"42%"}}/></span></span><span className="project-board-value">42%</span><ArrowUpRight size={15}/></button>
-                <button className="project-board-row" onClick={()=>setPage("Projects")}><span className="project-monogram monogram-blue">WR</span><span className="project-board-copy"><b>Website refresh</b><small>React · Vite <i/> 8 of 10 tasks</small><span className="project-board-track"><i style={{width:"84%"}}/></span></span><span className="project-board-value">84%</span><ArrowUpRight size={15}/></button>
+                {projectRecords.slice(0,3).map((project,index)=>{const tasks=project.tasks||[];const done=tasks.filter((task:any)=>!!task.output).length;const progress=tasks.length?Math.round(done/tasks.length*100):0;return <button key={project.id} className="project-board-row" onClick={()=>setPage("Projects")}><span className={"project-monogram "+(index===0?"monogram-sage":index===1?"monogram-clay":"monogram-blue")}>{project.name.slice(0,2).toUpperCase()}</span><span className="project-board-copy"><b>{project.name}</b><small>{project.id} <i/> {done} of {tasks.length} tasks with output</small><span className="project-board-track"><i style={{width:progress+"%"}}/></span></span><span className="project-board-value">{progress}%</span><ArrowUpRight size={15}/></button>;})}
+                {!projectRecords.length&&<p className="empty">No local projects yet. Create a project to see it here.</p>}
               </div>
-              <footer className="editorial-panel-foot"><span><i className="kpi-dot sage"/> Example project records</span><span>Open a row to explore the UI preview</span></footer>
+              <footer className="editorial-panel-foot"><span><i className="kpi-dot sage"/> Local Python project records</span><span>Updated from the desktop backend</span></footer>
             </article>
 
             <article className="editorial-panel throughput-panel">
