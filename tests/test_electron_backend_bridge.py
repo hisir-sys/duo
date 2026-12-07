@@ -141,6 +141,16 @@ def test_test_runner_rejects_non_string_commands(tmp_path, command):
         bridge.dispatch("tests.run", {"project_root": str(tmp_path), "command": command})
 
 
+def test_test_runner_decodes_byte_output_on_timeout(tmp_path, monkeypatch):
+    def timeout(*args, **kwargs):
+        raise bridge.subprocess.TimeoutExpired(args[0], 180, output=b"partial bytes", stderr=b"stderr bytes")
+    monkeypatch.setattr(bridge.subprocess, "run", timeout)
+    result = bridge.dispatch("tests.run", {"project_root": str(tmp_path), "command": "pytest"})
+    assert "partial bytes" in result["output"]
+    assert "stderr bytes" in result["output"]
+    assert isinstance(result["duration_ms"], int)
+
+
 def test_test_runner_reports_truncated_output(tmp_path, monkeypatch):
     from types import SimpleNamespace
     monkeypatch.setattr(bridge.subprocess, "run", lambda *args, **kwargs: SimpleNamespace(
