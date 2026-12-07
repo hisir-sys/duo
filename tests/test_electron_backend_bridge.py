@@ -158,6 +158,15 @@ def test_proposal_apply_creates_backup_and_writes_only_selected_project(tmp_path
     assert target.read_text(encoding="utf-8") == "print('old')"
 
 
+def test_workspace_inventory_marks_oversized_files_unreadable(tmp_path):
+    (tmp_path / "small.txt").write_text("small", encoding="utf-8")
+    (tmp_path / "large.txt").write_bytes(b"x" * 1_000_001)
+    result = bridge.dispatch("workspace.inspect", {"project_root": str(tmp_path)})
+    by_path = {item["path"]: item for item in result["files"]}
+    assert by_path["small.txt"]["readable"] is True
+    assert by_path["large.txt"]["readable"] is False
+
+
 def test_workspace_inventory_hides_sensitive_files(tmp_path):
     (tmp_path / "app.py").write_text("print('safe')", encoding="utf-8")
     (tmp_path / ".env").write_text("API_KEY=secret", encoding="utf-8")

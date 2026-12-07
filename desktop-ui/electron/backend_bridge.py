@@ -255,7 +255,8 @@ def dispatch(method, args):
                 if name.casefold() in {".env", ".env.local", ".env.production", "secrets.json", "credentials.json", "key.json", "keys.json", "id_rsa", "id_ed25519"} or name.casefold().startswith(".env.") or path.suffix.casefold() in {".pem", ".key", ".p12", ".pfx"}:
                     continue
                 try:
-                    files.append({"path": path.relative_to(root).as_posix(), "size": path.stat().st_size})
+                    size = path.stat().st_size
+                    files.append({"path": path.relative_to(root).as_posix(), "size": size, "readable": size <= 1_000_000})
                 except OSError:
                     continue
                 if len(files) >= 500:
