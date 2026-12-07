@@ -172,7 +172,7 @@ function WorkspaceScreen({ query }: { query: string }) {
   const [liveBusy,setLiveBusy] = useState(false);
   const chooseLiveFolder=async()=>{try{const selected=await window.duoDesktop.chooseProjectFolder();if(selected)setLiveRoot(selected);}catch(e){setLiveError((e as Error).message);}};
   const connectLive = async () => {
-    setLiveBusy(true);setLiveError("");
+    setLiveBusy(true);setLiveError("");setLiveFiles([]);setLiveSelected("");setLiveContent("");setLiveTruncated(false);
     try { const data=await window.duoDesktop.backend.invoke("workspace.inspect",{project_root:liveRoot.trim()});setLiveRoot(data.root);setLiveFiles(data.files||[]);setLiveTruncated(!!data.truncated);setLiveSelected("");setLiveContent(""); }
     catch(e){setLiveError((e as Error).message);} finally {setLiveBusy(false);}
   };
