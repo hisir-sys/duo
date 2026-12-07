@@ -423,6 +423,23 @@ function ProviderSettings() {
   </>;
 }
 
+function DashboardProviderSummary() {
+  const [providers,setProviders]=useState<ProviderInfo[]>([]);
+  const [loading,setLoading]=useState(true);
+  const [error,setError]=useState("");
+  useEffect(()=>{
+    let active=true;
+    window.duoDesktop.backend.invoke("providers.list").then(data=>{
+      if(!active)return;
+      setProviders(data.providers||[]);
+    }).catch(e=>{if(active)setError((e as Error).message);}).finally(()=>{if(active)setLoading(false);});
+    return ()=>{active=false;};
+  },[]);
+  const connected=providers.filter(item=>item.connected).length;
+  const master=providers.find(item=>item.master);
+  return <DashboardProviderSummary/>;
+}
+
 function SettingsScreen({ query, theme, onThemeChange, lowEffects, onLowEffectsChange }: { query:string; theme:"light"|"dark"; onThemeChange:(value:"light"|"dark")=>void; lowEffects:boolean; onLowEffectsChange:(value:boolean)=>void }) {
   const [section,setSection]=useState("Appearance");
   const [notifications,setNotifications]=useState({reviews:true,agentUpdates:true,projectActivity:false,weeklySummary:true});
