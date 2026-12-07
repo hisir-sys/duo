@@ -9,6 +9,8 @@
 .agent-summary article small,.profile-note { color:var(--soft); font-size:9px; }
 .connection-note { display:flex; align-items:center; gap:7px; margin-left:auto; color:var(--soft); font-size:9px; }
 .connection-note svg { color:var(--amber); }
+.connection-note.connected { color:var(--green); }
+.connection-note.connected svg { color:var(--green); }
 .agent-layout { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(300px,.85fr); gap:15px; align-items:start; }
 .agent-list-panel,.agent-detail { min-width:0; padding:18px; border:1px solid var(--border); border-radius:var(--radius); background:var(--glass); box-shadow:var(--shadow); }
 .agent-list-head { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin-bottom:15px; }
