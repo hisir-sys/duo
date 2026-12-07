@@ -70,4 +70,5 @@
 .agent-content .page-foot { margin-top:2px; }
 @media(max-width:1120px) { .agent-layout { grid-template-columns:minmax(0,1.2fr) minmax(275px,.9fr); } .agent-summary article { min-width:125px; } }
 @media(max-width:900px) { .agent-layout { grid-template-columns:1fr; } .agent-detail { position:static; } .agent-summary { flex-wrap:wrap; } .connection-note { margin-left:0; } }
+@media(max-width:720px) { .agent-summary article { min-width:calc(50% - 8px); padding-right:8px; border-right:0; } .agent-list-panel,.agent-detail { padding:14px; } .agent-list-head { align-items:flex-start; flex-direction:column; } }
 @media(prefers-reduced-motion:reduce) { .agent-card,.agent-filters button { transition:none; } }
