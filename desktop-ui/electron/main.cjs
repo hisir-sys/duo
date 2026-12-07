@@ -56,7 +56,7 @@ function startBackend(){
   });
   child.stderr.on("data",data=>console.warn("[DuoAI Python]",String(data).slice(0,2000)));
   child.on("exit",(code,signal)=>{
-    if(backend===child)backend=null;
+    if(backend===child){backend=null;backendReady=null;}
     rejectPending("Python backend stopped ("+(code??signal??"unknown")+").");
   });
   return backendReady;
