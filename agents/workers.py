@@ -158,6 +158,8 @@ class WorkerAgent:
     def run(self, task, *, goal: str, provider: str, cfg: Mapping,
             project_context: str, prior_results: tuple[WorkerResult, ...],
             workspace: Path) -> WorkerResult:
+        if getattr(task, "role", None) != self.role:
+            raise ValueError("Worker role does not match the assigned task role.")
         provider_registry.get_spec(provider)
         task_id = _safe_component(task.id, "task id")
         system = ROLE_GUIDANCE[self.role] + (
