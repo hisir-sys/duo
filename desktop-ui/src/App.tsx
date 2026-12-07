@@ -515,7 +515,7 @@ export default function App() {
         <div className="flyout-subheading">WORK QUEUE</div>
         <button className={page === "Workspace" ? "flyout-link compact active" : "flyout-link compact"} onClick={() => { setPage("Workspace"); setQuery(""); }}><ListChecks size={15}/><span>Tasks</span><small>IN WORKSPACE</small></button>
         <label className="flyout-search"><Search size={15}/><input aria-label="Search current view" placeholder="Search this view..." value={query} onChange={e => setQuery(e.target.value)}/><kbd>/</kbd></label>
-        <div className="flyout-foot"><span className="connection-dot"/><span>Local preview</span><small>BACKEND PENDING</small></div>
+        <div className={"flyout-foot "+backendStatus}><span className="connection-dot"/><span>{backendStatus==="online"?"Python core connected":backendStatus==="checking"?"Connecting to Python…":"Python core offline"}</span><small>{backendStatus==="online"?"READY":backendStatus==="checking"?"CHECKING":"OFFLINE"}</small></div>
       </div>
     </aside>
     <main>
