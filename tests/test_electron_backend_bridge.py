@@ -133,6 +133,12 @@ def test_test_runner_preserves_partial_output_on_timeout(tmp_path, monkeypatch):
     assert "Timed out after 180 seconds." in result["output"]
 
 
+@pytest.mark.parametrize("command", [None, [], {}, 42])
+def test_test_runner_rejects_non_string_commands(tmp_path, command):
+    with pytest.raises(ValueError, match="Unsupported test command"):
+        bridge.dispatch("tests.run", {"project_root": str(tmp_path), "command": command})
+
+
 def test_test_runner_reports_truncated_output(tmp_path, monkeypatch):
     from types import SimpleNamespace
     monkeypatch.setattr(bridge.subprocess, "run", lambda *args, **kwargs: SimpleNamespace(

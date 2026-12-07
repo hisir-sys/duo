@@ -484,7 +484,7 @@ def dispatch(method, args):
             "npm-build": ["npm", "run", "build"],
             "npm-test": ["npm", "test", "--", "--run"],
         }
-        if command not in allowed:
+        if not isinstance(command, str) or command not in allowed:
             raise ValueError("Unsupported test command.")
         try:
             result = subprocess.run(allowed[command], cwd=root, capture_output=True, text=True,
