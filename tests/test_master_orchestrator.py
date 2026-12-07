@@ -73,6 +73,14 @@ def test_master_plan_rejects_unsafe_file_paths(path):
         validate_master_plan([item], goal="Inspect", provider="gemini")
 
 
+def test_master_plan_rejects_sensitive_file_paths():
+    for path in [".env", "config/credentials.json", "certs/private.PEM"]:
+        item = task("inspect")
+        item["files"] = [path]
+        with pytest.raises(ValueError, match="non-sensitive"):
+            validate_master_plan([item], goal="Inspect", provider="gemini")
+
+
 def test_master_plan_rejects_unknown_top_level_provider():
     with pytest.raises(ValueError):
         validate_master_plan([task("one")], goal="Build a feature", provider="made-up")
