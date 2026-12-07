@@ -141,6 +141,17 @@ def test_test_runner_rejects_non_string_commands(tmp_path, command):
         bridge.dispatch("tests.run", {"project_root": str(tmp_path), "command": command})
 
 
+def test_test_runner_reports_failed_exit_status(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    monkeypatch.setattr(bridge.subprocess, "run", lambda *args, **kwargs: SimpleNamespace(
+        returncode=2, stdout="test failed", stderr="assertion details"))
+    result = bridge.dispatch("tests.run", {"project_root": str(tmp_path), "command": "pytest"})
+    assert result["passed"] is False
+    assert result["exit_code"] == 2
+    assert "test failed" in result["output"]
+    assert "assertion details" in result["output"]
+
+
 def test_test_runner_explains_missing_test_tool(tmp_path, monkeypatch):
     def missing(*args, **kwargs):
         raise FileNotFoundError(2, "not found", "pytest")
