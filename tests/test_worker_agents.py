@@ -109,6 +109,19 @@ def test_team_rejects_symlinked_workspace_parent(tmp_path):
     assert not outside.exists()
 
 
+def test_team_rejects_incomplete_execution_stages(tmp_path):
+    invalid = MasterPlan("Goal", "gemini", (planned("code"),), ())
+    with pytest.raises(ValueError, match="no execution stages"):
+        MasterWorkerTeam(lambda *args: "Done", tmp_path).run(invalid, cfg={})
+
+
+def test_team_rejects_dependency_in_same_stage(tmp_path):
+    tasks = (planned("first"), planned("second", role="review", deps=("first",)))
+    invalid = MasterPlan("Goal", "gemini", tasks, (("first", "second"),))
+    with pytest.raises(ValueError, match="dependency outside an earlier stage"):
+        MasterWorkerTeam(lambda *args: "Done", tmp_path).run(invalid, cfg={})
+
+
 def test_team_rejects_invalid_project_id(tmp_path):
     with pytest.raises(ValueError, match="project identifier"):
         MasterWorkerTeam(lambda *args: "Done", tmp_path).run(plan(planned("code")),

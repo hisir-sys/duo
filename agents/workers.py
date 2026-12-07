@@ -195,6 +195,42 @@ class WorkerAgent:
         )
 
 
+def _validate_execution_plan(plan) -> None:
+    tasks = getattr(plan, "tasks", None)
+    stages = getattr(plan, "stages", None)
+    if not isinstance(tasks, (tuple, list)) or not tasks:
+        raise ValueError("The Master plan contains no tasks.")
+    by_id = {}
+    for task in tasks:
+        task_id = _safe_component(getattr(task, "id", None), "task id")
+        if task_id in by_id:
+            raise ValueError("The Master plan contains duplicate task identifiers.")
+        if getattr(task, "role", None) not in ROLE_GUIDANCE:
+            raise ValueError(f"Task '{task_id}' has an unsupported worker role.")
+        provider_registry.get_spec(getattr(task, "provider", None))
+        dependencies = getattr(task, "depends_on", ())
+        if len(dependencies) != len(set(dependencies)):
+            raise ValueError(f"Task '{task_id}' contains duplicate dependencies.")
+        by_id[task_id] = task
+
+    if not isinstance(stages, (tuple, list)) or not stages:
+        raise ValueError("The Master plan has no execution stages.")
+    stage_index = {}
+    for index, stage in enumerate(stages):
+        if not isinstance(stage, (tuple, list)) or not stage:
+            raise ValueError("Execution stages must be non-empty task lists.")
+        for task_id in stage:
+            if task_id not in by_id or task_id in stage_index:
+                raise ValueError("Execution stages contain an unknown or duplicate task.")
+            stage_index[task_id] = index
+    if set(stage_index) != set(by_id):
+        raise ValueError("Execution stages must include every planned task exactly once.")
+    for task_id, task in by_id.items():
+        for dependency in task.depends_on:
+            if dependency not in by_id or stage_index[dependency] >= stage_index[task_id]:
+                raise ValueError(f"Task '{task_id}' has a dependency outside an earlier stage.")
+
+
 class MasterWorkerTeam:
     """Runs Master-planned tasks in dependency order using isolated worker folders."""
 
@@ -212,8 +248,7 @@ class MasterWorkerTeam:
         """
         if project_id != "adhoc" and not PROJECT_ID_RE.fullmatch(str(project_id)):
             raise ValueError("Invalid project identifier.")
-        if not plan.tasks:
-            raise ValueError("The Master plan contains no tasks.")
+        _validate_execution_plan(plan)
         if isinstance(max_parallel, bool) or not isinstance(max_parallel, int) or not 1 <= max_parallel <= MAX_PARALLEL_WORKERS:
             raise ValueError(f"Worker concurrency must be between 1 and {MAX_PARALLEL_WORKERS}.")
 
