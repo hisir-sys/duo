@@ -103,6 +103,10 @@ def _safe_artifact_path(root: Path, relative: str) -> Path:
         raise ValueError("Generated artifact path must be relative.")
     if any(part in ("", ".", "..") for part in candidate.parts):
         raise ValueError("Generated artifact path contains an unsafe segment.")
+    sensitive = {".env", ".env.local", ".env.production", "secrets.json", "credentials.json", "key.json", "keys.json", "id_rsa", "id_ed25519"}
+    if any(part.casefold() in sensitive or part.casefold().startswith(".env.")
+           or part.casefold().endswith((".pem", ".key", ".p12", ".pfx")) for part in candidate.parts):
+        raise ValueError("Generated artifact path cannot target sensitive files.")
     resolved_root = root.resolve()
     target = (resolved_root / candidate).resolve()
     if target != resolved_root and resolved_root not in target.parents:

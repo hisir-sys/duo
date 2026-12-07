@@ -73,6 +73,12 @@ def test_worker_rejects_role_mismatch():
                   prior_results=(), workspace=Path("unused"))
 
 
+@pytest.mark.parametrize("path", [".env", "config/credentials.json", "certs/server.PEM"])
+def test_artifact_path_rejects_sensitive_targets(tmp_path, path):
+    with pytest.raises(ValueError, match="sensitive"):
+        _safe_artifact_path(tmp_path, path)
+
+
 def test_worker_rejects_empty_response():
     task = planned("code")
     agent = WorkerAgent("coding", lambda *args: " ")
