@@ -141,6 +141,14 @@ def test_test_runner_rejects_non_string_commands(tmp_path, command):
         bridge.dispatch("tests.run", {"project_root": str(tmp_path), "command": command})
 
 
+def test_test_runner_explains_missing_test_tool(tmp_path, monkeypatch):
+    def missing(*args, **kwargs):
+        raise FileNotFoundError(2, "not found", "pytest")
+    monkeypatch.setattr(bridge.subprocess, "run", missing)
+    with pytest.raises(ValueError, match="Required test tool is not installed: pytest"):
+        bridge.dispatch("tests.run", {"project_root": str(tmp_path), "command": "pytest"})
+
+
 def test_test_runner_decodes_byte_output_on_timeout(tmp_path, monkeypatch):
     def timeout(*args, **kwargs):
         raise bridge.subprocess.TimeoutExpired(args[0], 180, output=b"partial bytes", stderr=b"stderr bytes")
