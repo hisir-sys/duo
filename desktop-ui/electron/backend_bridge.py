@@ -75,6 +75,8 @@ def _apply_proposals(run_id, task_id, project_root):
     found = []
     for project_id in ["adhoc"] + [p["id"] for p in core.list_projects()]:
         record = core.WORK / project_id / "agents" / run_id / "run.json"
+        if record.is_symlink():
+            raise ValueError("Saved worker run record cannot be a symlink.")
         if record.is_file():
             found.append((project_id, record))
     if len(found) != 1:
@@ -374,6 +376,8 @@ def dispatch(method, args):
         if task_dir.parent != run_dir or task_dir.name != task_id:
             raise ValueError("Invalid proposal workspace.")
         manifest_path = task_dir / "applied.json"
+        if manifest_path.is_symlink():
+            raise ValueError("Rollback manifest cannot be a symlink.")
         if not manifest_path.is_file():
             raise ValueError("No applied change set is available to roll back.")
         manifest = json.loads(manifest_path.read_text("utf-8"))

@@ -250,6 +250,27 @@ def test_proposal_apply_rejects_duplicate_artifact_paths(tmp_path, monkeypatch):
     assert not (project / "app.py").exists()
 
 
+def test_proposal_apply_rejects_symlinked_run_record(tmp_path, monkeypatch):
+    import json
+    import core
+    run_id = "7" * 32
+    work = tmp_path / "duo-work"
+    run_dir = work / "adhoc" / "agents" / run_id
+    run_dir.mkdir(parents=True)
+    outside = tmp_path / "outside-run.json"
+    outside.write_text(json.dumps({"run_id": run_id, "results": []}), encoding="utf-8")
+    try:
+        (run_dir / "run.json").symlink_to(outside)
+    except OSError:
+        pytest.skip("File symlinks are unavailable on this platform.")
+    monkeypatch.setattr(core, "WORK", work)
+    monkeypatch.setattr(core, "list_projects", lambda: [])
+    project = tmp_path / "project"
+    project.mkdir()
+    with pytest.raises(ValueError, match="run record cannot be a symlink"):
+        bridge.dispatch("proposals.apply", {"run_id": run_id, "task_id": "coding", "project_root": str(project)})
+
+
 def test_proposal_apply_rejects_symlinked_proposal_parent(tmp_path, monkeypatch):
     import json
     import core
