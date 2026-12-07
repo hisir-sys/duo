@@ -81,6 +81,14 @@ def test_master_plan_rejects_sensitive_file_paths():
             validate_master_plan([item], goal="Inspect", provider="gemini")
 
 
+def test_master_plan_rejects_duplicate_titles_case_insensitively():
+    first = task("one")
+    second = task("two")
+    second["title"] = first["title"].upper()
+    with pytest.raises(ValueError, match="titles must be unique"):
+        validate_master_plan([first, second], goal="Build", provider="gemini")
+
+
 def test_master_plan_rejects_unknown_top_level_provider():
     with pytest.raises(ValueError):
         validate_master_plan([task("one")], goal="Build a feature", provider="made-up")
