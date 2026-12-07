@@ -98,6 +98,10 @@ def _apply_proposals(run_id, task_id, project_root):
         rel = Path(artifact[len("proposals/"):])
         if rel.is_absolute() or rel.drive or not rel.parts or any(p in ("", ".", "..") for p in rel.parts):
             raise ValueError("Unsafe proposed file path.")
+        sensitive = {".env", ".env.local", ".env.production", "secrets.json", "credentials.json", "key.json", "keys.json", "id_rsa", "id_ed25519"}
+        if any(part.casefold() in sensitive or part.casefold().startswith(".env.")
+               or part.casefold().endswith((".pem", ".key", ".p12", ".pfx")) for part in rel.parts):
+            raise ValueError("Proposals cannot target sensitive project files.")
         proposal = task_dir / "proposals" / rel
         if proposal.is_symlink() or not proposal.is_file() or proposal.stat().st_size > 1000000:
             raise ValueError("Proposal file is missing, unsafe, or too large.")

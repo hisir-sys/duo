@@ -167,6 +167,29 @@ def test_workspace_inventory_marks_oversized_files_unreadable(tmp_path):
     assert by_path["large.txt"]["readable"] is False
 
 
+def test_proposal_apply_rejects_sensitive_target(tmp_path, monkeypatch):
+    import json
+    import core
+    run_id = "b" * 32
+    task_id = "coding_task"
+    work = tmp_path / "duo-work"
+    task_dir = work / "adhoc" / "agents" / run_id / task_id
+    proposal = task_dir / "proposals" / ".env"
+    proposal.parent.mkdir(parents=True)
+    proposal.write_text("API_KEY=not-for-apply", encoding="utf-8")
+    (task_dir.parent / "run.json").write_text(json.dumps({"run_id": run_id, "results": [{
+        "task_id": task_id, "role": "coding", "status": "completed",
+        "workspace": str(task_dir), "artifacts": ["proposals/.env"]
+    }]}), encoding="utf-8")
+    monkeypatch.setattr(core, "WORK", work)
+    monkeypatch.setattr(core, "list_projects", lambda: [])
+    project = tmp_path / "selected-project"
+    project.mkdir()
+    with pytest.raises(ValueError, match="sensitive project files"):
+        bridge.dispatch("proposals.apply", {"run_id": run_id, "task_id": task_id, "project_root": str(project)})
+    assert not (project / ".env").exists()
+
+
 def test_workspace_inventory_hides_sensitive_files(tmp_path):
     (tmp_path / "app.py").write_text("print('safe')", encoding="utf-8")
     (tmp_path / ".env").write_text("API_KEY=secret", encoding="utf-8")
