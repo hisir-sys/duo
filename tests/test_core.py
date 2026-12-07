@@ -42,6 +42,24 @@ def test_validate_plan_rejects_bad_tasks(payload):
         core.validate_plan(payload)
 
 
+def test_list_projects_skips_symlinks_and_invalid_metadata(tmp_path, monkeypatch):
+    monkeypatch.setattr(core, "PROJ", tmp_path)
+    (tmp_path / "1234abcd.json").write_text(json.dumps({
+        "id": "1234abcd", "name": " Valid ", "prompt": "Brief", "tasks": [], "log": []
+    }), encoding="utf-8")
+    (tmp_path / "2345abcd.json").write_text(json.dumps({
+        "id": "2345abcd", "name": "Bad", "prompt": [], "tasks": [], "log": []
+    }), encoding="utf-8")
+    outside = tmp_path.parent / "outside-project.json"
+    outside.write_text(json.dumps({"id": "3456abcd", "name": "Linked", "tasks": [], "log": []}), encoding="utf-8")
+    try:
+        (tmp_path / "3456abcd.json").symlink_to(outside)
+    except OSError:
+        pass
+    projects = core.list_projects()
+    assert [item["id"] for item in projects] == ["1234abcd"]
+
+
 def test_save_project_normalizes_and_bounds_project_fields(tmp_path, monkeypatch):
     monkeypatch.setattr(core, "PROJ", tmp_path)
     project = {"id": "1234abcd", "name": "  Demo  ", "prompt": "Brief", "tasks": [], "log": []}

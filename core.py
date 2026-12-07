@@ -253,12 +253,17 @@ def save_project(p):
 def list_projects():
     projects = []
     for path in PROJ.glob("*.json"):
+        if path.is_symlink() or not path.is_file():
+            continue
         p = _load(path, None)
         if isinstance(p, dict) and re.fullmatch(r"[a-f0-9]{8}", str(p.get("id", ""))) and isinstance(p.get("name"), str):
             p.setdefault("prompt", "")
             p.setdefault("tasks", [])
             p.setdefault("log", [])
-            if isinstance(p["tasks"], list) and isinstance(p["log"], list):
+            p["name"] = p["name"].strip()
+            if (p["name"] and len(p["name"]) <= 100 and isinstance(p["prompt"], str)
+                    and len(p["prompt"]) <= 12000 and isinstance(p["tasks"], list)
+                    and isinstance(p["log"], list) and len(p["tasks"]) <= 500 and len(p["log"]) <= 2000):
                 projects.append(p)
     return sorted(projects, key=lambda p: p["name"].casefold())
 
