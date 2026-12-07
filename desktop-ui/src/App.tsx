@@ -177,7 +177,7 @@ function WorkspaceScreen({ query }: { query: string }) {
     catch(e){setLiveError((e as Error).message);} finally {setLiveBusy(false);}
   };
   const openLiveFile = async (path:string) => {
-    setLiveBusy(true);setLiveSelected(path);setLiveError("");
+    setLiveBusy(true);setLiveSelected(path);setLiveContent("");setLiveError("");
     try { const data=await window.duoDesktop.backend.invoke("workspace.read",{project_root:liveRoot,path});setLiveContent(data.content); }
     catch(e){setLiveContent("");setLiveError((e as Error).message);} finally {setLiveBusy(false);}
   };
