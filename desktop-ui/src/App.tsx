@@ -165,6 +165,7 @@ function WorkspaceScreen({ query }: { query: string }) {
   const [taskFilter, setTaskFilter] = useState("All");
   const [liveRoot,setLiveRoot] = useState("");
   const [liveFiles,setLiveFiles] = useState<any[]>([]);
+  const [liveTruncated,setLiveTruncated] = useState(false);
   const [liveSelected,setLiveSelected] = useState("");
   const [liveContent,setLiveContent] = useState("");
   const [liveError,setLiveError] = useState("");
@@ -172,7 +173,7 @@ function WorkspaceScreen({ query }: { query: string }) {
   const chooseLiveFolder=async()=>{try{const selected=await window.duoDesktop.chooseProjectFolder();if(selected)setLiveRoot(selected);}catch(e){setLiveError((e as Error).message);}};
   const connectLive = async () => {
     setLiveBusy(true);setLiveError("");
-    try { const data=await window.duoDesktop.backend.invoke("workspace.inspect",{project_root:liveRoot.trim()});setLiveRoot(data.root);setLiveFiles(data.files||[]);setLiveSelected("");setLiveContent(""); }
+    try { const data=await window.duoDesktop.backend.invoke("workspace.inspect",{project_root:liveRoot.trim()});setLiveRoot(data.root);setLiveFiles(data.files||[]);setLiveTruncated(!!data.truncated);setLiveSelected("");setLiveContent(""); }
     catch(e){setLiveError((e as Error).message);} finally {setLiveBusy(false);}
   };
   const openLiveFile = async (path:string) => {
@@ -192,7 +193,7 @@ function WorkspaceScreen({ query }: { query: string }) {
       <input className="master-path-input" value={liveRoot} onChange={e=>setLiveRoot(e.target.value)} placeholder="Absolute project folder path"/><button type="button" className="master-path-browse" onClick={chooseLiveFolder}>Browse folders…</button>
       <div className="master-console-actions"><small><LockKeyhole size={13}/> Read-only file access · symlinks skipped</small><button onClick={connectLive} disabled={liveBusy||!liveRoot.trim()}>{liveBusy?<LoaderCircle size={14} className="spin"/>:<Folder size={14}/>} Connect folder</button></div>
       {liveError&&<p className="master-error">{liveError}</p>}
-      {liveFiles.length>0&&<div className="workspace-main-grid"><section className="workspace-files-panel"><div className="workspace-panel-heading"><div><label>LIVE FILE INVENTORY</label><h2>Files <span>{liveFiles.length}</span></h2></div></div><div className="workspace-file-list">{liveFiles.filter(file=>file.path.toLowerCase().includes(query.toLowerCase())).map(file=><button key={file.path} className={liveSelected===file.path?"workspace-file active":"workspace-file"} onClick={()=>openLiveFile(file.path)}><span className="workspace-file-icon"><FileCode2 size={15}/></span><span><strong>{file.path}</strong><small>{file.size.toLocaleString()} bytes</small></span><ChevronRight size={14}/></button>)}</div></section><section className="workspace-editor-panel"><div className="workspace-editor-top"><span className="workspace-editor-tab">{liveSelected||"Select a file"}</span><span className="workspace-readonly">READ ONLY</span></div><div className="workspace-code-area"><pre><code>{liveBusy?"Loading…":liveContent||"Choose a file from the live inventory."}</code></pre></div></section></div>}
+      {liveFiles.length>0&&<div className="workspace-main-grid"><section className="workspace-files-panel"><div className="workspace-panel-heading"><div><label>LIVE FILE INVENTORY</label><h2>Files <span>{liveFiles.length}</span></h2></div></div>{liveTruncated&&<p className="workspace-inventory-note">Showing the first 500 files. Some project files may not be listed.</p>}<div className="workspace-file-list">{liveFiles.filter(file=>file.path.toLowerCase().includes(query.toLowerCase())).map(file=><button key={file.path} className={liveSelected===file.path?"workspace-file active":"workspace-file"} onClick={()=>openLiveFile(file.path)}><span className="workspace-file-icon"><FileCode2 size={15}/></span><span><strong>{file.path}</strong><small>{file.size.toLocaleString()} bytes</small></span><ChevronRight size={14}/></button>)}</div></section><section className="workspace-editor-panel"><div className="workspace-editor-top"><span className="workspace-editor-tab">{liveSelected||"Select a file"}</span><span className="workspace-readonly">READ ONLY</span></div><div className="workspace-code-area"><pre><code>{liveBusy?"Loading…":liveContent||"Choose a file from the live inventory."}</code></pre></div></section></div>}
     </section>
     {!liveRoot&&<>
     <section className="workspace-project-strip">
