@@ -50,7 +50,7 @@ function startBackend(){
   const lines=readline.createInterface({input:child.stdout});
   lines.on("line",line=>{
     let message;
-    try{message=JSON.parse(line);}catch{return;}
+    try{message=JSON.parse(line);}catch{console.warn("[DuoAI] Ignored malformed backend response line.");return;}
     const item=pending.get(message.id);
     if(!item)return;
     pending.delete(message.id);
