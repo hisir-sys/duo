@@ -79,6 +79,18 @@ def test_artifact_path_rejects_sensitive_targets(tmp_path, path):
         _safe_artifact_path(tmp_path, path)
 
 
+def test_artifact_path_rejects_leaf_symlink(tmp_path):
+    target = tmp_path / "real.py"
+    target.write_text("safe", encoding="utf-8")
+    alias = tmp_path / "alias.py"
+    try:
+        alias.symlink_to(target)
+    except OSError:
+        pytest.skip("File symlinks are unavailable on this platform.")
+    with pytest.raises(ValueError, match="symlink"):
+        _safe_artifact_path(tmp_path, "alias.py")
+
+
 def test_worker_rejects_empty_response():
     task = planned("code")
     agent = WorkerAgent("coding", lambda *args: " ")

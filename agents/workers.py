@@ -108,16 +108,14 @@ def _safe_artifact_path(root: Path, relative: str) -> Path:
            or part.casefold().endswith((".pem", ".key", ".p12", ".pfx")) for part in candidate.parts):
         raise ValueError("Generated artifact path cannot target sensitive files.")
     resolved_root = root.resolve()
-    target = (resolved_root / candidate).resolve()
+    current = resolved_root
+    for part in candidate.parts:
+        current = current / part
+        if current.is_symlink():
+            raise ValueError("Generated artifact path cannot traverse or replace a symlink.")
+    target = current.resolve()
     if target != resolved_root and resolved_root not in target.parents:
         raise ValueError("Generated artifact escapes its worker workspace.")
-    current = resolved_root
-    for part in candidate.parts[:-1]:
-        current = current / part
-        if current.exists() and current.is_symlink():
-            raise ValueError("Generated artifact path cannot traverse a symlink.")
-    if target.exists() and target.is_symlink():
-        raise ValueError("Generated artifact cannot replace a symlink.")
     return target
 
 
