@@ -43,6 +43,7 @@ function startBackend(){
     child.once("spawn",()=>{if(!settled){settled=true;clearTimeout(timer);resolve(true);}});
     child.once("error",error=>{
       if(!settled){settled=true;clearTimeout(timer);reject(new Error("Could not start Python backend: "+error.message));}
+      if(backend===child){backend=null;backendReady=null;}
       rejectPending("Python backend process could not start.");
     });
   });
