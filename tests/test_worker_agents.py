@@ -73,6 +73,14 @@ def test_worker_rejects_empty_response():
                   prior_results=(), workspace=Path("unused"))
 
 
+def test_worker_rejects_oversized_response():
+    task = planned("code")
+    agent = WorkerAgent("research", lambda *args: "x" * 100_001)
+    with pytest.raises(ValueError, match="exceeds"):
+        agent.run(task, goal="Goal", provider="gemini", cfg={}, project_context="",
+                  prior_results=(), workspace=Path("unused"))
+
+
 def test_team_rejects_invalid_project_id(tmp_path):
     with pytest.raises(ValueError, match="project identifier"):
         MasterWorkerTeam(lambda *args: "Done", tmp_path).run(plan(planned("code")),

@@ -180,7 +180,8 @@ class WorkerAgent:
         output = self.ask_fn(provider, system, prompt, [], cfg)
         if not isinstance(output, str) or not output.strip():
             raise ValueError("Worker returned an empty response.")
-        output = output[:MAX_OUTPUT_CHARS]
+        if len(output) > MAX_OUTPUT_CHARS:
+            raise ValueError(f"Worker response exceeds the {MAX_OUTPUT_CHARS:,}-character limit.")
         artifacts = _save_artifacts(output, workspace) if self.role == "coding" else ()
         return WorkerResult(
             task_id=task_id, role=self.role, provider=provider, status="completed",
