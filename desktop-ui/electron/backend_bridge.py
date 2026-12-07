@@ -47,16 +47,20 @@ def _list_runs(project_id):
     root = core.WORK / project_id / "agents"
     runs = []
     if root.exists():
-        for folder in sorted(root.iterdir(), key=lambda p: p.stat().st_mtime, reverse=True):
+        for folder in root.iterdir():
+            if folder.is_symlink() or not folder.is_dir():
+                continue
             record = folder / "run.json"
-            if folder.is_dir() and record.is_file():
-                try:
-                    data = json.loads(record.read_text("utf-8"))
-                    if isinstance(data, dict) and data.get("run_id") == folder.name:
-                        runs.append(data)
-                except (OSError, ValueError):
-                    continue
-    return runs[:30]
+            if record.is_symlink() or not record.is_file():
+                continue
+            try:
+                data = json.loads(record.read_text("utf-8"))
+                if isinstance(data, dict) and data.get("run_id") == folder.name:
+                    data.setdefault("created_at", record.stat().st_mtime)
+                    runs.append(data)
+            except (OSError, ValueError):
+                continue
+    return sorted(runs, key=lambda item: item.get("created_at", 0), reverse=True)[:30]
 
 
 

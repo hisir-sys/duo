@@ -20,6 +20,28 @@ def test_health_reports_core_without_exposing_credentials(monkeypatch):
     assert "secret" not in str(result).lower()
 
 
+def test_runs_list_sorts_by_creation_time_and_skips_symlink_folders(tmp_path, monkeypatch):
+    import json
+    import core
+    work = tmp_path / "work"
+    agents = work / "adhoc" / "agents"
+    agents.mkdir(parents=True)
+    for run_id, created_at in [("a" * 32, 10), ("b" * 32, 20)]:
+        folder = agents / run_id
+        folder.mkdir()
+        (folder / "run.json").write_text(json.dumps({"run_id": run_id, "created_at": created_at, "results": []}), encoding="utf-8")
+    outside = tmp_path / "outside-run"
+    outside.mkdir()
+    (outside / "run.json").write_text(json.dumps({"run_id": "c" * 32}), encoding="utf-8")
+    try:
+        (agents / ("c" * 32)).symlink_to(outside, target_is_directory=True)
+    except OSError:
+        pass
+    monkeypatch.setattr(core, "WORK", work)
+    result = bridge.dispatch("runs.list", {"project_id": "adhoc"})["runs"]
+    assert [item["run_id"] for item in result] == ["b" * 32, "a" * 32]
+
+
 def test_projects_list_uses_existing_core_storage(monkeypatch):
     expected = [{"id": "1234abcd", "name": "Test project", "tasks": [], "log": []}]
     monkeypatch.setattr(bridge.core, "list_projects", lambda: expected)
