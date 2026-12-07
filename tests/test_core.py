@@ -61,6 +61,21 @@ def test_safe_export_path_accepts_relative_file(tmp_path, monkeypatch):
     assert result == (tmp_path / "1234abcd" / "src" / "main.py").resolve()
 
 
+def test_removing_master_provider_selects_another_connected_provider(tmp_path, monkeypatch):
+    monkeypatch.setattr(core, "KEYS", tmp_path / "keys.json")
+    saved = {}
+    monkeypatch.setattr(core, "get_cfg", lambda: {"master_provider": "gemini", "lead": "claude"})
+    monkeypatch.setattr(core, "set_cfg", lambda value: saved.update(value))
+    monkeypatch.setattr(core, "get_key", lambda provider: "available" if provider == "groq" else None)
+    core.del_key("gemini")
+    assert saved["master_provider"] == "groq"
+
+
+def test_del_key_rejects_unknown_provider():
+    with pytest.raises(ValueError, match="Unknown provider"):
+        core.del_key("unknown")
+
+
 def test_environment_credentials_are_trimmed_and_blank_values_ignored(tmp_path, monkeypatch):
     import sys
     from types import SimpleNamespace

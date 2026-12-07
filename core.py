@@ -135,6 +135,8 @@ def set_key(p, v):
 
 
 def del_key(p):
+    if not isinstance(p, str) or p not in KN:
+        raise ValueError("Unknown provider.")
     try:
         import keyring
         keyring.delete_password("duoai", KN[p])
@@ -144,6 +146,12 @@ def del_key(p):
         legacy.pop(KN[p], None)
         if legacy: _save(KEYS, legacy)
         else: KEYS.unlink(missing_ok=True)
+    cfg = get_cfg()
+    if cfg.get("master_provider") == p:
+        available = [name for name in KN if name != p and get_key(name)]
+        preferred = cfg.get("lead")
+        cfg["master_provider"] = preferred if preferred in available else (available[0] if available else "gemini")
+        set_cfg(cfg)
 
 def client(p):
     key = get_key(p)
