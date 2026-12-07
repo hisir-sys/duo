@@ -20,6 +20,16 @@ def test_health_reports_core_without_exposing_credentials(monkeypatch):
     assert "secret" not in str(result).lower()
 
 
+def test_runs_list_all_sorts_across_projects(monkeypatch):
+    monkeypatch.setattr(bridge.core, "list_projects", lambda: [{"id": "1234abcd"}])
+    monkeypatch.setattr(bridge, "_list_runs", lambda project_id: (
+        [{"run_id": "old", "created_at": 10}] if project_id == "adhoc"
+        else [{"run_id": "new", "created_at": 30}, {"run_id": "middle", "created_at": 20}]
+    ))
+    result = bridge.dispatch("runs.list_all", {})
+    assert [item["run_id"] for item in result["runs"]] == ["new", "middle", "old"]
+
+
 def test_runs_list_sorts_by_creation_time_and_skips_symlink_folders(tmp_path, monkeypatch):
     import json
     import core

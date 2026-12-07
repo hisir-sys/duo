@@ -566,7 +566,8 @@ def dispatch(method, args):
         runs = []
         for project_id in project_ids:
             runs.extend(_list_runs(project_id))
-        return {"runs": runs[-60:]}
+        runs.sort(key=lambda item: item.get("created_at", 0), reverse=True)
+        return {"runs": runs[:60]}
 
     raise ValueError("Unsupported backend operation.")
 
