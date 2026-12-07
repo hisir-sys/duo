@@ -381,6 +381,7 @@ function ProviderSettings() {
   const [message,setMessage]=useState("");
   const [error,setError]=useState("");
   const active=providers.find(item=>item.id===selected);
+  const modelOptions=active?[...new Set([active.model,...(active.models||[])])]:[];
   const refresh=async()=>{
     const data=await window.duoDesktop.backend.invoke("providers.list");
     setProviders(data.providers);
@@ -410,7 +411,7 @@ function ProviderSettings() {
       <div className="provider-picker">{providers.map(item=><button key={item.id} className={selected===item.id?"provider-choice selected":"provider-choice"} onClick={()=>{setSelected(item.id);setMessage("");setError("");}}><span className="provider-choice-mark">{item.label.slice(0,1)}</span><span><b>{item.label}</b><small>{item.connected?"Connected":"Not connected"}</small></span><i className={item.connected?"connected":""}/></button>)}</div>
       <div className="provider-editor">
         {active&&<><div className="provider-editor-title"><div><span className="provider-live-dot" data-connected={active.connected}/><b>{active.label}</b></div><small>{active.connected?"CREDENTIAL SAVED":"SETUP REQUIRED"}</small></div>
-          <label className="provider-field-label">MODEL</label><select value={model} onChange={e=>setModel(e.target.value)}>{(active.models||[]).map(item=><option key={item} value={item}>{item}</option>)}</select>
+          <label className="provider-field-label">MODEL</label><select value={model} onChange={e=>setModel(e.target.value)}>{modelOptions.map(item=><option key={item} value={item}>{item}</option>)}</select>
           <label className="provider-field-label">API KEY <span>OPTIONAL IF ALREADY SAVED</span></label><input type="password" autoComplete="off" spellCheck={false} placeholder={active.connected?"Enter a new key to replace the saved one":"Paste your provider API key"} value={apiKey} onChange={e=>setApiKey(e.target.value)}/>
           <label className="provider-master-toggle"><input type="radio" checked={master===selected} onChange={()=>setMaster(selected)}/> Use this provider for Master Orchestrator</label>
           <div className="provider-actions"><button onClick={save} disabled={!!busy||!model.trim()}>{busy==="save"?<LoaderCircle size={14} className="spin"/>:<LockKeyhole size={14}/>} Save securely</button><button onClick={test} disabled={!!busy||!active.connected}><RefreshCw size={14} className={busy==="test"?"spin":""}/> Test connection</button>{active.connected&&<button className="provider-remove" onClick={remove} disabled={!!busy}>Remove key</button>}</div>
