@@ -10,10 +10,15 @@ def main() -> None:
     executable = Path("dist/DuoAIBackend.exe")
     if not executable.is_file():
         raise SystemExit(f"Frozen backend not found: {executable}")
-    request = {"id": 1, "method": "health", "args": {}}
+    requests = [
+        {"id": 1, "method": "health", "args": {}},
+        {"id": 2, "method": "projects.list", "args": {}},
+        {"id": 3, "method": "runs.list_all", "args": {}},
+        {"id": 4, "method": "memory.get", "args": {}},
+    ]
     result = subprocess.run(
         [str(executable.resolve())],
-        input=json.dumps(request) + "\n",
+        input="".join(json.dumps(request) + "\n" for request in requests),
         capture_output=True,
         text=True,
         timeout=90,
@@ -28,13 +33,16 @@ def main() -> None:
     lines = [line for line in result.stdout.splitlines() if line.strip()]
     if not lines:
         raise SystemExit(f"Frozen backend returned no JSON response.\n{result.stderr[-4000:]}")
-    try:
-        response = json.loads(lines[0])
-    except json.JSONDecodeError as error:
-        raise SystemExit(f"Frozen backend returned invalid JSON: {lines[0][:1000]}") from error
-    if response.get("id") != 1 or response.get("ok") is not True:
-        raise SystemExit(f"Frozen backend health check failed: {response}")
-    print("Frozen DuoAI backend health check passed.")
+    if len(lines) != len(requests):
+        raise SystemExit(f"Frozen backend returned {len(lines)} responses for {len(requests)} requests.")
+    for expected, line in zip(requests, lines):
+        try:
+            response = json.loads(line)
+        except json.JSONDecodeError as error:
+            raise SystemExit(f"Frozen backend returned invalid JSON: {line[:1000]}") from error
+        if response.get("id") != expected["id"] or response.get("ok") is not True:
+            raise SystemExit(f"Frozen backend {expected['method']} check failed: {response}")
+    print("Frozen DuoAI backend multi-operation smoke check passed.")
 
 
 if __name__ == "__main__":
