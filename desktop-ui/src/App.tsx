@@ -423,7 +423,7 @@ function ProviderSettings() {
   </>;
 }
 
-function DashboardReviewSpotlight() {
+function DashboardReviewSpotlight({onOpen}:{onOpen:()=>void}) {
   const [count,setCount]=useState(0);
   const [loading,setLoading]=useState(true);
   useEffect(()=>{
@@ -440,7 +440,7 @@ function DashboardReviewSpotlight() {
     <div className="review-spotlight-count">{loading?"—":String(count).padStart(2,"0")}</div>
     <h3>Proposals ready</h3>
     <p>Completed coding outputs waiting for a review in the proposal workspace.</p>
-    <button onClick={()=>setPage("Review Center")}>Open review centre <ArrowUpRight size={15}/></button>
+    <button onClick={onOpen}>Open review centre <ArrowUpRight size={15}/></button>
   </article>;
 }
 
@@ -659,7 +659,7 @@ export default function App() {
             </article>
 
             <div className="dashboard-side-stack">
-              <DashboardReviewSpotlight/>
+              <DashboardReviewSpotlight onOpen={()=>setPage("Review Center")}/>
               <DashboardProviderSummary/>
             </div>
           </section>
