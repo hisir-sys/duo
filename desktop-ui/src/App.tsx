@@ -459,7 +459,7 @@ function DashboardProviderSummary() {
   const connected=providers.filter(item=>item.connected).length;
   const master=providers.find(item=>item.master);
   return <article className="editorial-panel provider-panel">
-    <header className="editorial-panel-head"><div><span className="section-kicker">05 — PROVIDER LAYER</span><h2>Provider connections</h2></div><span className="setup-state">{loading?"CHECKING":connected+" CONNECTED"}</span></header>
+    <header className="editorial-panel-head"><div><span className="section-kicker">05 — PROVIDER LAYER</span><h2>Provider connections</h2></div><span className="setup-state" aria-live="polite">{loading?"CHECKING":connected+" CONNECTED"}</span></header>
     {providers.slice(0,4).map(item=><div className="provider-row" key={item.id}><span className="provider-monogram">{item.label.slice(0,1)}</span><span><b>{item.label}</b><small>{item.id===master?.id?"Master provider · ":""}{item.model}</small></span><em>{item.connected?"Connected":"Not connected"}</em></div>)}
     {!providers.length&&<p className="empty">{error||(loading?"Loading provider status…":"Provider status is unavailable.")}</p>}
     <footer className="editorial-panel-foot"><span>{connected} of {providers.length} providers connected</span><span>{master?"Master: "+master.label:"No Master provider selected"}</span></footer>
@@ -504,7 +504,7 @@ function DashboardRecentActivity() {
     .sort((a,b)=>(b.created_at||0)-(a.created_at||0)).slice(0,4);
   return <section className="editorial-panel activity-panel">
     <header className="editorial-panel-head"><div><span className="section-kicker">06 — RECENT SIGNAL</span><h2>Worker activity</h2><p>Latest persisted results from local agent runs.</p></div><span className="sample-pill">LOCAL HISTORY</span></header>
-    <div className="editorial-activity-list">
+    <div className="editorial-activity-list" aria-live="polite" aria-relevant="additions text">
       {entries.map(item=><div className="editorial-activity-row" key={item.run_id+":"+item.task_id}><span className="activity-monogram">{String(item.role||"W").slice(0,2).toUpperCase()}</span><span className="activity-copy"><b>{item.task_id} · {item.role}</b><small>Run {String(item.run_id).slice(0,8)} · {item.created_at?new Date(item.created_at*1000).toLocaleString():"Legacy run"}</small></span><em className={"worker-status-"+String(item.status||"unknown").replace(/[^a-z-]/g,"")}>{item.status}</em><span className="activity-age">{item.status==="completed"?"DONE":item.status==="failed"?"FAILED":"UPDATE"}</span></div>)}
       {!entries.length&&<p className="empty">{loading?"Loading local worker history…":error||"No worker activity yet. Run a task in Master Control Room to see it here."}</p>}
     </div>
@@ -611,7 +611,7 @@ export default function App() {
       </div>
     </aside>
     <main>
-      <header className="topbar"><div className="crumb">Overview <i>/</i> <b>{page}</b></div><div className="top-actions"><span className={"bridge "+backendStatus}><i/>{backendStatus==="online"?"Python core connected":backendStatus==="checking"?"Connecting to Python…":"Python core offline"}</span><Button variant="secondary" size="md" label="New project" onClick={() => setPage("Projects")}/><button className="icon-btn" aria-label="Open review centre" title="Open review centre" onClick={()=>setPage("Review Center")}><Bell size={17}/></button><span className="topbar-mark" aria-label="Duo Studio">D</span></div></header>
+      <header className="topbar"><div className="crumb">Overview <i>/</i> <b>{page}</b></div><div className="top-actions"><span className={"bridge "+backendStatus} role="status" aria-live="polite"><i/>{backendStatus==="online"?"Python core connected":backendStatus==="checking"?"Connecting to Python…":"Python core offline"}</span><Button variant="secondary" size="md" label="New project" onClick={() => setPage("Projects")}/><button className="icon-btn" aria-label="Open review centre" title="Open review centre" onClick={()=>setPage("Review Center")}><Bell size={17}/></button><span className="topbar-mark" aria-label="Duo Studio">D</span></div></header>
       {page === "Settings" ? <SettingsScreen query={query} theme={theme} onThemeChange={setTheme} lowEffects={low} onLowEffectsChange={setLow} backendStatus={backendStatus}/> : page === "Projects" ? <ProjectsScreen query={query} onOpenWorkspace={() => { setPage("Workspace"); setQuery(""); }}/> : page === "Agents" ? <AgentsScreen query={query}/> : page === "Master Control Room" ? <MasterControlRoom query={query}/> : page === "Workspace" ? <WorkspaceScreen query={query}/> : page === "Review Center" ? <ReviewCenter query={query}/> : <div className="content editorial-dashboard">
           <section className="dashboard-heading">
             <div>
