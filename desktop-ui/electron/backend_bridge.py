@@ -495,8 +495,16 @@ def dispatch(method, args):
                     "output": combined_output[-24000:],
                     "output_truncated": len(combined_output) > 24000}
         except subprocess.TimeoutExpired as exc:
+            stdout = exc.stdout or ""
+            stderr = exc.stderr or ""
+            if isinstance(stdout, bytes):
+                stdout = stdout.decode("utf-8", errors="replace")
+            if isinstance(stderr, bytes):
+                stderr = stderr.decode("utf-8", errors="replace")
+            combined_output = str(stdout) + "\n" + str(stderr)
             return {"command": command, "exit_code": None, "passed": False, "timed_out": True,
-                    "output": str(exc)[-24000:] + "\nTimed out after 180 seconds."}
+                    "output": combined_output[-24000:] + "\nTimed out after 180 seconds.",
+                    "output_truncated": len(combined_output) > 24000}
         except FileNotFoundError as exc:
             raise ValueError("Required test tool is not installed: " + str(exc.filename)) from exc
 

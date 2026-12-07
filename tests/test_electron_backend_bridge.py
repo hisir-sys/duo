@@ -122,6 +122,17 @@ def test_test_runner_uses_fixed_argv_and_timeout(tmp_path, monkeypatch):
         })
 
 
+def test_test_runner_preserves_partial_output_on_timeout(tmp_path, monkeypatch):
+    def timeout(*args, **kwargs):
+        raise bridge.subprocess.TimeoutExpired(args[0], 180, output="partial stdout", stderr="partial stderr")
+    monkeypatch.setattr(bridge.subprocess, "run", timeout)
+    result = bridge.dispatch("tests.run", {"project_root": str(tmp_path), "command": "pytest"})
+    assert result["timed_out"] is True
+    assert "partial stdout" in result["output"]
+    assert "partial stderr" in result["output"]
+    assert "Timed out after 180 seconds." in result["output"]
+
+
 def test_test_runner_reports_truncated_output(tmp_path, monkeypatch):
     from types import SimpleNamespace
     monkeypatch.setattr(bridge.subprocess, "run", lambda *args, **kwargs: SimpleNamespace(
