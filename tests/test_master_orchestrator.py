@@ -109,6 +109,12 @@ def test_master_orchestrator_asks_selected_master_provider_and_validates():
     assert plan.stages == (("inspect",), ("build",))
 
 
+def test_master_orchestrator_rejects_unconfigured_master_provider():
+    master = MasterOrchestrator(lambda *args: "[]", provider_names=["groq"])
+    with pytest.raises(ValueError, match="Master provider is not configured"):
+        master.create_plan("Build a feature", provider="gemini", cfg={})
+
+
 def test_master_orchestrator_rejects_unconfigured_task_provider():
     response = json.dumps([task("inspect", provider="cerebras")])
     master = MasterOrchestrator(lambda *args: response, provider_names=["gemini"])

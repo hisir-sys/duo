@@ -183,6 +183,8 @@ class MasterOrchestrator:
     def create_plan(self, goal: str, *, provider: str, cfg: Mapping,
                     project_context: str = "") -> MasterPlan:
         provider_registry.get_spec(provider)
+        if provider not in self.provider_names:
+            raise ValueError("The selected Master provider is not configured for this orchestrator.")
         goal = _short_text(goal, "Project goal", 12000)
         context = _short_text(project_context, "Project context", 20000, required=False)
         system = (
