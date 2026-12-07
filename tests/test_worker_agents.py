@@ -134,6 +134,14 @@ def test_team_rejects_dependency_in_same_stage(tmp_path):
         MasterWorkerTeam(lambda *args: "Done", tmp_path).run(invalid, cfg={})
 
 
+def test_team_rejects_plans_over_master_task_limit(tmp_path):
+    tasks = tuple(planned(f"task_{index}") for index in range(13))
+    stages = tuple((item.id,) for item in tasks)
+    invalid = MasterPlan("Goal", "gemini", tasks, stages)
+    with pytest.raises(ValueError, match="12-task execution limit"):
+        MasterWorkerTeam(lambda *args: "Done", tmp_path).run(invalid, cfg={})
+
+
 def test_team_rejects_invalid_project_id(tmp_path):
     with pytest.raises(ValueError, match="project identifier"):
         MasterWorkerTeam(lambda *args: "Done", tmp_path).run(plan(planned("code")),

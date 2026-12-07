@@ -16,6 +16,7 @@ from pathlib import Path, PureWindowsPath
 from typing import Callable, Mapping
 
 import provider_registry
+from orchestrator.master import MAX_TASKS
 
 MAX_OUTPUT_CHARS = 100_000
 MAX_ARTIFACTS = 30
@@ -198,6 +199,8 @@ def _validate_execution_plan(plan) -> None:
     stages = getattr(plan, "stages", None)
     if not isinstance(tasks, (tuple, list)) or not tasks:
         raise ValueError("The Master plan contains no tasks.")
+    if len(tasks) > MAX_TASKS:
+        raise ValueError(f"The Master plan exceeds the {MAX_TASKS}-task execution limit.")
     by_id = {}
     for task in tasks:
         task_id = _safe_component(getattr(task, "id", None), "task id")
