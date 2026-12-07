@@ -122,6 +122,16 @@ def test_test_runner_uses_fixed_argv_and_timeout(tmp_path, monkeypatch):
         })
 
 
+def test_test_runner_reports_truncated_output(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    monkeypatch.setattr(bridge.subprocess, "run", lambda *args, **kwargs: SimpleNamespace(
+        returncode=0, stdout="x" * 25000, stderr=""))
+    result = bridge.dispatch("tests.run", {"project_root": str(tmp_path), "command": "pytest"})
+    assert result["passed"] is True
+    assert result["output_truncated"] is True
+    assert len(result["output"]) == 24000
+
+
 def test_proposal_apply_creates_backup_and_writes_only_selected_project(tmp_path, monkeypatch):
     import json
     import core

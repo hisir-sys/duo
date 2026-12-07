@@ -489,9 +489,11 @@ def dispatch(method, args):
         try:
             result = subprocess.run(allowed[command], cwd=root, capture_output=True, text=True,
                                     timeout=180, shell=False, env=_test_environment())
+            combined_output = result.stdout + "\n" + result.stderr
             return {"command": command, "exit_code": result.returncode,
                     "passed": result.returncode == 0,
-                    "output": (result.stdout + "\n" + result.stderr)[-24000:]}
+                    "output": combined_output[-24000:],
+                    "output_truncated": len(combined_output) > 24000}
         except subprocess.TimeoutExpired as exc:
             return {"command": command, "exit_code": None, "passed": False, "timed_out": True,
                     "output": str(exc)[-24000:] + "\nTimed out after 180 seconds."}
