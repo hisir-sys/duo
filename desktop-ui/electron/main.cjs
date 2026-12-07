@@ -1,5 +1,6 @@
 const {app,BrowserWindow,ipcMain,dialog}=require("electron");
 const path=require("node:path");
+const fs=require("node:fs");
 const {spawn}=require("node:child_process");
 const readline=require("node:readline");
 const {pathToFileURL}=require("node:url");
@@ -24,6 +25,7 @@ function startBackend(){
   const packaged=app.isPackaged;
   const script=path.join(__dirname,"backend_bridge.py");
   const packagedBackend=path.join(process.resourcesPath,"backend","DuoAIBackend.exe");
+  if(packaged&&!fs.existsSync(packagedBackend))throw new Error("Packaged Python backend is missing: "+packagedBackend);
   const command=packaged?packagedBackend:(process.env.DUO_PYTHON||(process.platform==="win32"?"py":"python3"));
   const args=packaged?[]:(process.env.DUO_PYTHON?[script]:process.platform==="win32"?["-3","-u",script]:["-u",script]);
   const cwd=packaged?app.getPath("userData"):path.resolve(__dirname,"..","..");
