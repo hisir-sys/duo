@@ -48,6 +48,11 @@ def test_master_plan_rejects_invalid_or_unsafe_structure(payload):
         validate_master_plan(payload, goal="Build a feature", provider="gemini")
 
 
+def test_master_plan_rejects_non_ascii_task_ids():
+    with pytest.raises(ValueError, match="unsupported characters"):
+        validate_master_plan([task("café")], goal="Build a feature", provider="gemini")
+
+
 def test_master_plan_rejects_unknown_top_level_provider():
     with pytest.raises(ValueError):
         validate_master_plan([task("one")], goal="Build a feature", provider="made-up")

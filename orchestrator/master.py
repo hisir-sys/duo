@@ -105,7 +105,7 @@ def validate_master_plan(payload, *, goal: str, provider: str) -> MasterPlan:
         if not isinstance(item, dict):
             raise ValueError(f"Task {index} must be an object.")
         task_id = _short_text(item.get("id"), f"Task {index} id", 32)
-        if not task_id.replace("-", "").replace("_", "").isalnum():
+        if not __import__("re").fullmatch(r"[A-Za-z0-9_-]+", task_id):
             raise ValueError(f"Task {index} id contains unsupported characters.")
         if task_id in seen:
             raise ValueError(f"Duplicate task id: {task_id}.")
