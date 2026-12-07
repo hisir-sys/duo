@@ -423,6 +423,22 @@ function ProviderSettings() {
   </>;
 }
 
+function DashboardThroughput() {
+  const [runs,setRuns]=useState<any[]>([]);
+  const [loading,setLoading]=useState(true);
+  useEffect(()=>{
+    let active=true;
+    window.duoDesktop.backend.invoke("runs.list_all").then(data=>{if(active)setRuns(data.runs||[]);})
+      .catch(()=>{}).finally(()=>{if(active)setLoading(false);});
+    return ()=>{active=false;};
+  },[]);
+  const days=Array.from({length:7},(_,index)=>{const date=new Date();date.setHours(0,0,0,0);date.setDate(date.getDate()-(6-index));return date;});
+  const counts=days.map(day=>runs.reduce((sum,run)=>sum+(run.results||[]).filter((item:any)=>item.status==="completed"&&run.created_at&&new Date(run.created_at*1000).toDateString()===day.toDateString()).length,0));
+  const total=counts.reduce((sum,value)=>sum+value,0);
+  const max=Math.max(1,...counts);
+  return <DashboardThroughput/>;
+}
+
 function DashboardRecentActivity() {
   const [runs,setRuns]=useState<any[]>([]);
   const [loading,setLoading]=useState(true);
