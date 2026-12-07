@@ -177,7 +177,7 @@ def _apply_proposals(run_id, task_id, project_root):
     manifest_path = task_dir / "applied.json"
     fd, temporary_manifest = tempfile.mkstemp(prefix=".applied.", suffix=".tmp", dir=task_dir)
     try:
-        with os.fdopen(fd, "w", encoding="utf-8", newline="\\n") as handle:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
             json.dump({"project_root": str(root), "files": manifest}, handle, indent=2)
             handle.flush()
             os.fsync(handle.fileno())
