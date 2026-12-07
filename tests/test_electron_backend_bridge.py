@@ -97,6 +97,8 @@ def test_workspace_read_returns_utf8_text(tmp_path):
 
 
 def test_test_runner_uses_fixed_argv_and_timeout(tmp_path, monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "do-not-leak")
+    monkeypatch.setenv("DUO_TEST_SAFE_FLAG", "kept")
     from types import SimpleNamespace
     seen = {}
     def fake_run(command, **kwargs):
@@ -112,6 +114,8 @@ def test_test_runner_uses_fixed_argv_and_timeout(tmp_path, monkeypatch):
     assert seen["kwargs"]["timeout"] == 180
     assert seen["kwargs"]["env"]["CI"] == "1"
     assert "OPENAI_API_KEY" not in seen["kwargs"]["env"]
+    assert "do-not-leak" not in str(seen["kwargs"]["env"])
+    assert seen["kwargs"]["env"]["DUO_TEST_SAFE_FLAG"] == "kept"
     with pytest.raises(ValueError, match="Unsupported test command"):
         bridge.dispatch("tests.run", {
             "project_root": str(tmp_path), "command": "arbitrary-shell"
