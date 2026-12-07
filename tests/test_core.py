@@ -78,6 +78,9 @@ def test_memory_write_is_atomic_and_size_limited(tmp_path, monkeypatch):
     assert core.get_mem() == "# Shared memory\n"
     with pytest.raises(ValueError):
         core.set_mem("x" * 100001)
+    for invalid in (None, [], {}):
+        with pytest.raises(ValueError, match="Memory must be text"):
+            core.set_mem(invalid)
 
 
 def test_safe_export_path_rejects_traversal():

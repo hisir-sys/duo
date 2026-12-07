@@ -202,6 +202,8 @@ def get_mem():
 
 
 def set_mem(t):
+    if not isinstance(t, str):
+        raise ValueError("Memory must be text.")
     if len(t) > 100000: raise ValueError("Memory is limited to 100 KB.")
     _atomic_text(MEM, t)
 
