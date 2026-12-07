@@ -43,7 +43,7 @@ def inspect_project(root) -> str:
             path = current_path / filename
             if path.is_symlink() or filename.casefold() in SENSITIVE_NAMES:
                 continue
-            if filename.startswith(".env.") or filename.endswith((".pem", ".key", ".p12", ".pfx")):
+            if filename.casefold().startswith(".env.") or path.suffix.casefold() in {".pem", ".key", ".p12", ".pfx"}:
                 continue
             try:
                 relative = path.relative_to(base).as_posix()

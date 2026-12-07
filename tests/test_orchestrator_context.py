@@ -29,6 +29,17 @@ def test_inspect_project_excludes_credentials_and_generated_folders(tmp_path):
     assert "secret" not in context
 
 
+def test_inspect_project_excludes_uppercase_private_key_files(tmp_path):
+    (tmp_path / "server.PEM").write_text("PRIVATE KEY", encoding="utf-8")
+    (tmp_path / "backup.KEY").write_text("PRIVATE KEY", encoding="utf-8")
+    (tmp_path / "safe.py").write_text("print('safe')", encoding="utf-8")
+    context = inspect_project(tmp_path)
+    assert "safe.py" in context
+    assert "server.PEM" not in context
+    assert "backup.KEY" not in context
+    assert "PRIVATE KEY" not in context
+
+
 def test_inspect_project_rejects_non_directory(tmp_path):
     file_path = tmp_path / "file.txt"
     file_path.write_text("text", encoding="utf-8")
