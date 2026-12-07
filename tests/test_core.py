@@ -72,6 +72,19 @@ def test_save_project_normalizes_and_bounds_project_fields(tmp_path, monkeypatch
         core.save_project({**project, "prompt": "x" * 12001})
 
 
+def test_memory_read_rejects_symlinked_file(tmp_path, monkeypatch):
+    memory = tmp_path / "memory.md"
+    outside = tmp_path / "outside.md"
+    outside.write_text("external data", encoding="utf-8")
+    try:
+        memory.symlink_to(outside)
+    except OSError:
+        pytest.skip("File symlinks are unavailable on this platform.")
+    monkeypatch.setattr(core, "MEM", memory)
+    with pytest.raises(RuntimeError, match="cannot be a symlink"):
+        core.get_mem()
+
+
 def test_memory_write_is_atomic_and_size_limited(tmp_path, monkeypatch):
     monkeypatch.setattr(core, "MEM", tmp_path / "memory.md")
     core.set_mem("# Shared memory\n")
