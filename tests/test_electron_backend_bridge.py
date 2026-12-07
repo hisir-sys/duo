@@ -59,6 +59,14 @@ def test_workspace_inspect_returns_real_files_and_context(tmp_path, monkeypatch)
     assert result["context"] == "bounded context"
 
 
+def test_workspace_inventory_reports_when_file_limit_is_reached(tmp_path):
+    for index in range(501):
+        (tmp_path / f"file_{index:03}.txt").write_text("x", encoding="utf-8")
+    result = bridge.dispatch("workspace.inspect", {"project_root": str(tmp_path)})
+    assert len(result["files"]) == 500
+    assert result["truncated"] is True
+
+
 def test_workspace_read_rejects_path_traversal(tmp_path):
     outside = tmp_path.parent / "outside-duo-test.txt"
     outside.write_text("secret", encoding="utf-8")

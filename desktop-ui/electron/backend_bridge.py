@@ -244,6 +244,7 @@ def dispatch(method, args):
         if not root.is_dir():
             raise ValueError("Project folder is not a directory.")
         files = []
+        truncated = False
         ignored = {".git", ".venv", "venv", "node_modules", "__pycache__", "dist", "build"}
         for current, dirs, names in os.walk(root, followlinks=False):
             dirs[:] = sorted(n for n in dirs if n not in ignored and not (Path(current) / n).is_symlink())
@@ -258,10 +259,11 @@ def dispatch(method, args):
                 except OSError:
                     continue
                 if len(files) >= 500:
+                    truncated = True
                     break
             if len(files) >= 500:
                 break
-        return {"root": str(root), "files": files, "context": inspect_project(str(root))}
+        return {"root": str(root), "files": files, "truncated": truncated, "context": inspect_project(str(root))}
 
     if method == "workspace.read":
         value, relative = args.get("project_root"), args.get("path")
