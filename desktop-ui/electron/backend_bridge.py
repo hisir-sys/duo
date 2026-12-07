@@ -251,7 +251,7 @@ def dispatch(method, args):
                 path = Path(current) / name
                 if path.is_symlink():
                     continue
-                if name.casefold() in {".env", ".env.local", ".env.production", "secrets.json", "credentials.json", "key.json", "keys.json", "id_rsa", "id_ed25519"} or name.startswith(".env.") or path.suffix.lower() in {".pem", ".key", ".p12", ".pfx"}:
+                if name.casefold() in {".env", ".env.local", ".env.production", "secrets.json", "credentials.json", "key.json", "keys.json", "id_rsa", "id_ed25519"} or name.casefold().startswith(".env.") or path.suffix.casefold() in {".pem", ".key", ".p12", ".pfx"}:
                     continue
                 try:
                     files.append({"path": path.relative_to(root).as_posix(), "size": path.stat().st_size})
@@ -280,7 +280,7 @@ def dispatch(method, args):
         if root not in target.parents or not target.is_file() or target.stat().st_size > 1000000:
             raise ValueError("File is outside the project, missing, or too large.")
         sensitive = {".env", ".env.local", ".env.production", "secrets.json", "credentials.json", "key.json", "keys.json", "id_rsa", "id_ed25519"}
-        if target.name.casefold() in sensitive or target.name.startswith(".env.") or target.suffix.lower() in {".pem", ".key", ".p12", ".pfx"}:
+        if target.name.casefold() in sensitive or target.name.casefold().startswith(".env.") or target.suffix.casefold() in {".pem", ".key", ".p12", ".pfx"}:
             raise ValueError("Sensitive files cannot be opened in the workspace viewer.")
         try:
             return {"path": relative, "content": target.read_text("utf-8")}

@@ -161,6 +161,15 @@ def test_workspace_inventory_hides_sensitive_files(tmp_path):
     assert "private.pem" not in paths
 
 
+def test_workspace_inventory_hides_case_variant_secrets(tmp_path):
+    (tmp_path / ".ENV.production").write_text("secret", encoding="utf-8")
+    (tmp_path / "private.PEM").write_text("secret", encoding="utf-8")
+    result = bridge.dispatch("workspace.inspect", {"project_root": str(tmp_path)})
+    assert result["files"] == []
+    with pytest.raises(ValueError, match="Sensitive files"):
+        bridge.dispatch("workspace.read", {"project_root": str(tmp_path), "path": ".ENV.production"})
+
+
 def test_workspace_read_rejects_sensitive_files(tmp_path):
     secret = tmp_path / ".env"
     secret.write_text("API_KEY=secret", encoding="utf-8")
