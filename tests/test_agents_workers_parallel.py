@@ -75,6 +75,8 @@ def test_worker_retries_once_and_records_attempt_count(tmp_path):
     assert calls == 2
     assert result["completed"] == 1
     assert result["attempts"] == {"retry": 2}
+    saved = __import__("json").loads((Path(result["workspace"]) / "run.json").read_text("utf-8"))
+    assert saved["attempts"] == {"retry": 2}
 
 
 def test_failed_dependency_blocks_downstream_task(tmp_path):

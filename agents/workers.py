@@ -277,6 +277,7 @@ class MasterWorkerTeam:
                 "status": status,
                 "max_parallel": max_parallel,
                 "results": [results[task_id].as_dict() for task_id in tasks if task_id in results],
+                "attempts": dict(attempts),
                 "completed": sum(item.status == "completed" for item in results.values()),
                 "failed": sum(item.status == "failed" for item in results.values()),
                 "blocked": sum(item.status == "blocked" for item in results.values()),
