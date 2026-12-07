@@ -103,7 +103,9 @@ def get_key(p):
     migrate_legacy_keys()
     if p not in KN: raise ValueError("Unknown provider")
     env = provider_registry.get_spec(p).env_name
-    if os.environ.get(env): return os.environ[env]
+    value = os.environ.get(env)
+    if isinstance(value, str) and value.strip():
+        return value.strip()
     try:
         import keyring
         if getattr(keyring.get_keyring(), "priority", 0) <= 0: return None

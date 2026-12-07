@@ -61,6 +61,21 @@ def test_safe_export_path_accepts_relative_file(tmp_path, monkeypatch):
     assert result == (tmp_path / "1234abcd" / "src" / "main.py").resolve()
 
 
+def test_environment_credentials_are_trimmed_and_blank_values_ignored(tmp_path, monkeypatch):
+    import sys
+    from types import SimpleNamespace
+    monkeypatch.setattr(core, "KEYS", tmp_path / "keys.json")
+    monkeypatch.setattr(core.os, "environ", {"GEMINI_API_KEY": "  env-secret  "})
+    class DisabledKeyring:
+        @staticmethod
+        def get_keyring():
+            return SimpleNamespace(priority=0)
+    monkeypatch.setitem(sys.modules, "keyring", DisabledKeyring)
+    assert core.get_key("gemini") == "env-secret"
+    monkeypatch.setattr(core.os, "environ", {"GEMINI_API_KEY": "   "})
+    assert core.get_key("gemini") is None
+
+
 def test_set_key_validates_and_trims_credentials(tmp_path, monkeypatch):
     import sys
     from types import SimpleNamespace
