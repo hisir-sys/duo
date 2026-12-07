@@ -233,12 +233,20 @@ def new_project(name):
 
 
 def save_project(p):
+    if not isinstance(p, dict):
+        raise ValueError("Project record must be an object.")
     if not re.fullmatch(r"[a-f0-9]{8}", str(p.get("id", ""))):
         raise ValueError("Invalid project identifier")
-    if not isinstance(p.get("name"), str) or not p["name"].strip():
-        raise ValueError("Project name is required")
+    if not isinstance(p.get("name"), str) or not p["name"].strip() or len(p["name"].strip()) > 100:
+        raise ValueError("Project name must contain 1–100 characters.")
+    p["name"] = p["name"].strip()
+    prompt = p.get("prompt", "")
+    if not isinstance(prompt, str) or len(prompt) > 12000:
+        raise ValueError("Project brief must be text of at most 12,000 characters.")
     if not isinstance(p.get("tasks", []), list) or not isinstance(p.get("log", []), list):
         raise ValueError("Project tasks and history must be lists")
+    if len(p.get("tasks", [])) > 500 or len(p.get("log", [])) > 2000:
+        raise ValueError("Project task or history limit exceeded.")
     _save(PROJ / f"{p['id']}.json", p)
 
 

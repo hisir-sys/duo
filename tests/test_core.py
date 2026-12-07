@@ -42,6 +42,18 @@ def test_validate_plan_rejects_bad_tasks(payload):
         core.validate_plan(payload)
 
 
+def test_save_project_normalizes_and_bounds_project_fields(tmp_path, monkeypatch):
+    monkeypatch.setattr(core, "PROJ", tmp_path)
+    project = {"id": "1234abcd", "name": "  Demo  ", "prompt": "Brief", "tasks": [], "log": []}
+    core.save_project(project)
+    assert project["name"] == "Demo"
+    assert json.loads((tmp_path / "1234abcd.json").read_text("utf-8"))["name"] == "Demo"
+    with pytest.raises(ValueError, match="1–100"):
+        core.save_project({**project, "name": "x" * 101})
+    with pytest.raises(ValueError, match="12,000"):
+        core.save_project({**project, "prompt": "x" * 12001})
+
+
 def test_memory_write_is_atomic_and_size_limited(tmp_path, monkeypatch):
     monkeypatch.setattr(core, "MEM", tmp_path / "memory.md")
     core.set_mem("# Shared memory\n")
