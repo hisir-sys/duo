@@ -1,4 +1,4 @@
-/* Agents directory: preview-only profile UI. */
+/* Agents directory: live backend status with role-profile metadata. */
 .agent-content { max-width: 1480px; }
 .agent-welcome { margin-bottom: 20px; }
 .agent-summary { display:flex; align-items:center; gap:12px; margin-bottom:16px; padding:13px 16px; border:1px solid var(--border); border-radius:var(--radius); background:var(--glass); box-shadow:var(--shadow); }
