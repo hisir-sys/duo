@@ -9,6 +9,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -486,6 +487,7 @@ def dispatch(method, args):
         }
         if not isinstance(command, str) or command not in allowed:
             raise ValueError("Unsupported test command.")
+        started = time.monotonic()
         try:
             result = subprocess.run(allowed[command], cwd=root, capture_output=True, text=True,
                                     timeout=180, shell=False, env=_test_environment())
@@ -493,7 +495,8 @@ def dispatch(method, args):
             return {"command": command, "exit_code": result.returncode,
                     "passed": result.returncode == 0,
                     "output": combined_output[-24000:],
-                    "output_truncated": len(combined_output) > 24000}
+                    "output_truncated": len(combined_output) > 24000,
+                    "duration_ms": round((time.monotonic() - started) * 1000)}
         except subprocess.TimeoutExpired as exc:
             stdout = exc.stdout or ""
             stderr = exc.stderr or ""
@@ -504,7 +507,8 @@ def dispatch(method, args):
             combined_output = str(stdout) + "\n" + str(stderr)
             return {"command": command, "exit_code": None, "passed": False, "timed_out": True,
                     "output": combined_output[-24000:] + "\nTimed out after 180 seconds.",
-                    "output_truncated": len(combined_output) > 24000}
+                    "output_truncated": len(combined_output) > 24000,
+                    "duration_ms": round((time.monotonic() - started) * 1000)}
         except FileNotFoundError as exc:
             raise ValueError("Required test tool is not installed: " + str(exc.filename)) from exc
 

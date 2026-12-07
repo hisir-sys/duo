@@ -112,6 +112,8 @@ def test_test_runner_uses_fixed_argv_and_timeout(tmp_path, monkeypatch):
     assert seen["command"][-3:] == ["pytest", "-q"][-3:] or seen["command"][-2:] == ["pytest", "-q"]
     assert seen["kwargs"]["shell"] is False
     assert seen["kwargs"]["timeout"] == 180
+    assert isinstance(result["duration_ms"], int)
+    assert result["duration_ms"] >= 0
     assert seen["kwargs"]["env"]["CI"] == "1"
     assert "OPENAI_API_KEY" not in seen["kwargs"]["env"]
     assert "do-not-leak" not in str(seen["kwargs"]["env"])
