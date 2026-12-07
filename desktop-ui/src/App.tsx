@@ -402,7 +402,7 @@ function ProviderSettings() {
   };
   const remove=async()=>{
     setBusy("remove");setError("");setMessage("");
-    try{const data=await window.duoDesktop.backend.invoke("providers.remove",{provider:selected});setProviders(data.providers);setApiKey("");setMessage("Provider key removed from the credential vault.");}
+    try{const data=await window.duoDesktop.backend.invoke("providers.remove",{provider:selected});setProviders(data.providers);setMaster(data.master_provider||master);setApiKey("");setMessage(data.master_provider!==selected?"Provider key removed. Master Orchestrator switched to "+data.master_provider+".":"Provider key removed from the credential vault.");}
     catch(e){setError((e as Error).message);}finally{setBusy("");}
   };
   return <><div className="settings-panel-head"><div><label>OFFICIAL PROVIDER CONNECTIONS</label><h2>AI providers</h2><p>Credentials are stored by Python in your operating system’s secure credential vault.</p></div><span className="settings-preview-tag">PYTHON CORE</span></div>
