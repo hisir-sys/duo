@@ -590,3 +590,10 @@ main {
   .editorial-panel-foot { flex-wrap:wrap; }
   .project-board-row { grid-template-columns:34px minmax(0,1fr) 38px 14px; gap:8px; }
 }
+
+.worker-status-completed { color:#4d7d5c!important; background:#e5eee5!important; }
+.worker-status-failed { color:#a04f4f!important; background:#f4e6e3!important; }
+.worker-status-blocked { color:#987644!important; background:#f2eddf!important; }
+:root[data-theme="dark"] .worker-status-completed { color:#a9d4b2!important; background:#2c4132!important; }
+:root[data-theme="dark"] .worker-status-failed { color:#e1aaaa!important; background:#493232!important; }
+:root[data-theme="dark"] .worker-status-blocked { color:#e0c38b!important; background:#453b2b!important; }

@@ -505,7 +505,7 @@ function DashboardRecentActivity() {
   return <section className="editorial-panel activity-panel">
     <header className="editorial-panel-head"><div><span className="section-kicker">06 — RECENT SIGNAL</span><h2>Worker activity</h2><p>Latest persisted results from local agent runs.</p></div><span className="sample-pill">LOCAL HISTORY</span></header>
     <div className="editorial-activity-list">
-      {entries.map(item=><div className="editorial-activity-row" key={item.run_id+":"+item.task_id}><span className="activity-monogram">{String(item.role||"W").slice(0,2).toUpperCase()}</span><span className="activity-copy"><b>{item.task_id} · {item.role}</b><small>Run {String(item.run_id).slice(0,8)} · {item.created_at?new Date(item.created_at*1000).toLocaleString():"Legacy run"}</small></span><em>{item.status}</em><span className="activity-age">{item.status==="completed"?"DONE":item.status==="failed"?"FAILED":"UPDATE"}</span></div>)}
+      {entries.map(item=><div className="editorial-activity-row" key={item.run_id+":"+item.task_id}><span className="activity-monogram">{String(item.role||"W").slice(0,2).toUpperCase()}</span><span className="activity-copy"><b>{item.task_id} · {item.role}</b><small>Run {String(item.run_id).slice(0,8)} · {item.created_at?new Date(item.created_at*1000).toLocaleString():"Legacy run"}</small></span><em className={"worker-status-"+String(item.status||"unknown").replace(/[^a-z-]/g,"")}>{item.status}</em><span className="activity-age">{item.status==="completed"?"DONE":item.status==="failed"?"FAILED":"UPDATE"}</span></div>)}
       {!entries.length&&<p className="empty">{loading?"Loading local worker history…":error||"No worker activity yet. Run a task in Master Control Room to see it here."}</p>}
     </div>
   </section>;
