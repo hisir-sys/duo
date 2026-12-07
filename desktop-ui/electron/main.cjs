@@ -101,8 +101,11 @@ function createWindow(){
     const allowed=dev?url.startsWith("http://127.0.0.1:5173/"):url===localRendererUrl;
     if(!allowed)event.preventDefault();
   });
-  if(dev)win.loadURL("http://127.0.0.1:5173");
-  else win.loadFile(path.join(__dirname,"..","dist","index.html"));
+  const loading=dev?win.loadURL("http://127.0.0.1:5173"):win.loadFile(path.join(__dirname,"..","dist","index.html"));
+  loading.catch(error=>{
+    console.error("[DuoAI] Renderer failed to load:",error);
+    if(!win.isDestroyed())dialog.showErrorBox("DuoAI Studio could not start","The desktop interface could not be loaded. Check the installation and application logs.\\n\\n"+error.message);
+  });
 }
 ipcMain.handle("duo:backend",(event,method,args)=>{
   if(event.sender!==mainWindow?.webContents)throw new Error("Untrusted renderer is not allowed to access the backend.");
