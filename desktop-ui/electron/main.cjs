@@ -114,4 +114,5 @@ else{
   app.whenReady().then(()=>{startBackend().catch(error=>console.warn("[DuoAI] "+error.message));createWindow();});
 }
 app.on("before-quit",()=>{if(backend){backend.stdin.end();backend.kill();backend=null;}});
+app.on("activate",()=>{if(BrowserWindow.getAllWindows().length===0)createWindow();});
 app.on("window-all-closed",()=>{if(process.platform!=="darwin")app.quit();});
