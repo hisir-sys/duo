@@ -8,6 +8,7 @@ let backend=null;
 let backendReady=null;
 let nextId=1;
 const pending=new Map();
+let mainWindow=null;
 const allowedMethods=new Set(["health","providers.list","providers.save","providers.remove","providers.test","projects.list","projects.create","projects.get","projects.update","memory.get","memory.save","master.plan","master.run","runs.list","runs.list_all","workspace.inspect","workspace.read","proposals.apply","proposals.rollback","tests.run"]);
 
 function rejectPending(message){
@@ -83,7 +84,9 @@ async function callBackend(method,args={}){
 
 function createWindow(){
   const win=new BrowserWindow({width:1480,height:940,minWidth:1120,minHeight:720,backgroundColor:"#F4F5F7",title:"DuoAI Studio",show:false,webPreferences:{preload:path.join(__dirname,"preload.cjs"),contextIsolation:true,nodeIntegration:false,sandbox:true,webSecurity:true,webviewTag:false}});
+  mainWindow=win;
   win.once("ready-to-show",()=>win.show());
+  win.on("closed",()=>{if(mainWindow===win)mainWindow=null;});
   win.webContents.setWindowOpenHandler(()=>({action:"deny"}));
   win.webContents.on("will-navigate",(event,url)=>{
     const allowed=dev?url.startsWith("http://127.0.0.1:5173/"):url.startsWith("file://");
@@ -99,6 +102,16 @@ ipcMain.handle("duo:choose-project-folder",async(event)=>{
   if(result.canceled||!result.filePaths.length)return null;
   return result.filePaths[0];
 });
-app.whenReady().then(()=>{startBackend().catch(error=>console.warn("[DuoAI] "+error.message));createWindow();});
+const hasSingleInstanceLock=app.requestSingleInstanceLock();
+if(!hasSingleInstanceLock){app.quit();}
+else{
+  app.on("second-instance",()=>{
+    if(!mainWindow){createWindow();return;}
+    if(mainWindow.isMinimized())mainWindow.restore();
+    mainWindow.show();
+    mainWindow.focus();
+  });
+  app.whenReady().then(()=>{startBackend().catch(error=>console.warn("[DuoAI] "+error.message));createWindow();});
+}
 app.on("before-quit",()=>{if(backend){backend.stdin.end();backend.kill();backend=null;}});
 app.on("window-all-closed",()=>{if(process.platform!=="darwin")app.quit();});
