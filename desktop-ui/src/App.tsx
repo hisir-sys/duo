@@ -338,7 +338,7 @@ function ProjectsScreen({ query, onOpenWorkspace }: { query:string; onOpenWorksp
       <article><span className="projects-summary-icon"><Check size={17}/></span><div><strong>{String(completedTasks).padStart(2,"0")}</strong><small>Tasks with output</small></div></article>
       <div className="projects-connection"><CircleDot size={14}/><span>Synced with ~/.duoai/projects</span></div>
     </section>
-    <div className="projects-toolbar"><div className="projects-create"><input value={newName} onChange={e=>setNewName(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")create();}} placeholder="Name a new project…"/><button onClick={create} disabled={busy||!newName.trim()}><Plus size={14}/> New project</button></div><span>{visible.length} {visible.length===1?"project":"projects"}</span></div>
+    <div className="projects-toolbar"><div className="projects-create"><input aria-label="New project name" maxLength={100} value={newName} onChange={e=>setNewName(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")create();}} placeholder="Name a new project…"/><button onClick={create} disabled={busy||!newName.trim()}><Plus size={14}/> New project</button></div><span>{visible.length} {visible.length===1?"project":"projects"}</span></div>
     {error&&<p className="projects-error">{error}</p>}
     <div className="projects-layout">
       <section className="projects-grid" aria-label="Local project directory">
