@@ -98,10 +98,10 @@ def test_parallelism_limit_is_validated(tmp_path):
     plan = make_plan([make_task("one")], [("one",)])
     team = MasterWorkerTeam(lambda *args: "Completed.", tmp_path)
 
-    for invalid in (0, 13, True, 1.5):
+    for invalid in (0, 4, 12, True, 1.5):
         try:
             team.run(plan, cfg={}, max_parallel=invalid)
         except ValueError as error:
-            assert "between 1 and 12" in str(error)
+            assert "between 1 and 3" in str(error)
         else:
             raise AssertionError(f"Expected invalid parallelism {invalid!r} to fail")

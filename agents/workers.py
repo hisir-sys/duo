@@ -210,8 +210,8 @@ class MasterWorkerTeam:
             raise ValueError("Invalid project identifier.")
         if not plan.tasks:
             raise ValueError("The Master plan contains no tasks.")
-        if isinstance(max_parallel, bool) or not isinstance(max_parallel, int) or not 1 <= max_parallel <= 12:
-            raise ValueError("Worker concurrency must be between 1 and 12.")
+        if isinstance(max_parallel, bool) or not isinstance(max_parallel, int) or not 1 <= max_parallel <= MAX_PARALLEL_WORKERS:
+            raise ValueError(f"Worker concurrency must be between 1 and {MAX_PARALLEL_WORKERS}.")
 
         run_id = uuid.uuid4().hex
         run_root = self.workspace_root / project_id / "agents" / run_id
