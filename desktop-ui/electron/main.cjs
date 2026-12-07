@@ -96,7 +96,10 @@ function createWindow(){
   if(dev)win.loadURL("http://127.0.0.1:5173");
   else win.loadFile(path.join(__dirname,"..","dist","index.html"));
 }
-ipcMain.handle("duo:backend",(_event,method,args)=>callBackend(method,args));
+ipcMain.handle("duo:backend",(event,method,args)=>{
+  if(event.sender!==mainWindow?.webContents)throw new Error("Untrusted renderer is not allowed to access the backend.");
+  return callBackend(method,args);
+});
 ipcMain.handle("duo:choose-project-folder",async(event)=>{
   const win=BrowserWindow.fromWebContents(event.sender);
   const result=await dialog.showOpenDialog(win,{title:"Choose a project folder",properties:["openDirectory","createDirectory"]});
