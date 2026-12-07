@@ -79,6 +79,16 @@ def _string_list(value, field: str, *, limit: int, item_limit: int,
     return result
 
 
+def _file_list(value, field: str) -> tuple[str, ...]:
+    paths = _string_list(value, field, limit=50, item_limit=300)
+    for path in paths:
+        parts = path.split("/")
+        if (path.startswith("/") or "\\" in path or ":" in path
+                or any(part in ("", ".", "..") for part in parts)):
+            raise ValueError(f"{field} must contain safe project-relative paths.")
+    return paths
+
+
 def _topological_stages(tasks: tuple[PlannedTask, ...]) -> tuple[tuple[str, ...], ...]:
     by_id = {task.id: task for task in tasks}
     remaining = {task.id: set(task.depends_on) for task in tasks}
@@ -128,8 +138,7 @@ def validate_master_plan(payload, *, goal: str, provider: str) -> MasterPlan:
             acceptance_criteria=_string_list(item.get("acceptance_criteria", []),
                                               f"Task {index} acceptance criteria",
                                               limit=10, item_limit=500, required=True),
-            files=_string_list(item.get("files", []), f"Task {index} files",
-                               limit=50, item_limit=300),
+            files=_file_list(item.get("files", []), f"Task {index} files"),
         ))
 
     for task in tasks:
