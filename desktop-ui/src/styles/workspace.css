@@ -78,3 +78,5 @@
 @media(max-width:850px) { .workspace-main-grid { grid-template-columns:1fr; } .workspace-files-panel { max-height:310px; } }
 @media(max-width:600px) { .workspace-project-strip { grid-template-columns:1fr; gap:12px; } .workspace-progress { grid-column:auto; } .workspace-task { flex-wrap:wrap; } .workspace-task-agent { margin-left:38px; } .workspace-task-pill { margin-left:auto; } .workspace-terminal-note { align-items:flex-start; flex-wrap:wrap; } .workspace-bridge-tag { margin-left:42px; } .workspace-panel-heading { align-items:flex-start; flex-direction:column; } .workspace-editor-foot { flex-wrap:wrap; } }
 @media(prefers-reduced-motion:reduce) { .workspace-file { transition:none; } }
+
+.workspace-inventory-note{margin:0 0 9px;padding:9px 11px;border:1px solid var(--border);border-radius:8px;background:var(--surface-muted);color:var(--muted);font-size:9px;line-height:1.5}
