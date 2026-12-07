@@ -423,6 +423,27 @@ function ProviderSettings() {
   </>;
 }
 
+function DashboardReviewSpotlight() {
+  const [count,setCount]=useState(0);
+  const [loading,setLoading]=useState(true);
+  useEffect(()=>{
+    let active=true;
+    window.duoDesktop.backend.invoke("runs.list_all").then(data=>{
+      if(!active)return;
+      const total=(data.runs||[]).reduce((sum:number,run:any)=>sum+(run.results||[]).filter((item:any)=>item.role==="coding"&&item.status==="completed"&&(item.artifacts||[]).length>0).length,0);
+      setCount(total);
+    }).catch(()=>{}).finally(()=>{if(active)setLoading(false);});
+    return ()=>{active=false;};
+  },[]);
+  return <article className="editorial-panel review-spotlight">
+    <span className="section-kicker">04 — NEEDS ATTENTION</span>
+    <div className="review-spotlight-count">{loading?"—":String(count).padStart(2,"0")}</div>
+    <h3>Proposals ready</h3>
+    <p>Completed coding outputs waiting for a review in the proposal workspace.</p>
+    <button onClick={()=>setPage("Review Center")}>Open review centre <ArrowUpRight size={15}/></button>
+  </article>;
+}
+
 function DashboardProviderSummary() {
   const [providers,setProviders]=useState<ProviderInfo[]>([]);
   const [loading,setLoading]=useState(true);
@@ -638,9 +659,7 @@ export default function App() {
             </article>
 
             <div className="dashboard-side-stack">
-              <article className="editorial-panel review-spotlight">
-                <span className="section-kicker">04 — NEEDS ATTENTION</span><div className="review-spotlight-count">03</div><h3>Reviews waiting</h3><p>Proposed changes are ready for a closer look in the review workspace.</p><button onClick={()=>setPage("Review Center")}>Open review centre <ArrowUpRight size={15}/></button>
-              </article>
+              <DashboardReviewSpotlight/>
               <DashboardProviderSummary/>
             </div>
           </section>
