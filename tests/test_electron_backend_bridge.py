@@ -69,6 +69,16 @@ def test_workspace_read_rejects_path_traversal(tmp_path):
     outside.unlink(missing_ok=True)
 
 
+def test_workspace_read_accepts_windows_separators(tmp_path):
+    (tmp_path / "src").mkdir()
+    target = tmp_path / "src" / "app.py"
+    target.write_text("print('windows path')", encoding="utf-8")
+    result = bridge.dispatch("workspace.read", {
+        "project_root": str(tmp_path), "path": r"src\\app.py"
+    })
+    assert result["content"] == "print('windows path')"
+
+
 def test_workspace_read_returns_utf8_text(tmp_path):
     target = tmp_path / "README.md"
     target.write_text("# Actual project", encoding="utf-8")

@@ -268,7 +268,7 @@ def dispatch(method, args):
         if not isinstance(value, str) or not isinstance(relative, str):
             raise ValueError("Project folder and relative file path are required.")
         root = Path(value).expanduser().resolve(strict=True)
-        rel = Path(relative.replace("\\\\", "/"))
+        rel = Path(relative.replace("\\", "/"))
         if rel.is_absolute() or rel.drive or not rel.parts or any(p in ("", ".", "..") for p in rel.parts):
             raise ValueError("Unsafe relative file path.")
         current = root
