@@ -51,6 +51,7 @@ def test_independent_tasks_run_in_parallel_and_checkpoint(tmp_path):
 
     assert peak == 2
     assert result["status"] == "completed"
+    assert isinstance(result["created_at"], (int, float))
     assert result["completed"] == 3
     assert result["pending"] == 0
     assert result["source_project_modified"] is False

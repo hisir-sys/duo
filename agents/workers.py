@@ -9,6 +9,7 @@ import json
 import os
 import re
 import tempfile
+import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import asdict, dataclass
@@ -265,6 +266,7 @@ class MasterWorkerTeam:
             raise ValueError(f"Worker concurrency must be between 1 and {MAX_PARALLEL_WORKERS}.")
 
         run_id = uuid.uuid4().hex
+        created_at = time.time()
         workspace_root = self.workspace_root.expanduser().resolve()
         run_root = workspace_root / project_id / "agents" / run_id
         run_parent = run_root.parent.resolve()
@@ -284,6 +286,7 @@ class MasterWorkerTeam:
         def checkpoint(status: str) -> dict:
             summary = {
                 "run_id": run_id,
+                "created_at": created_at,
                 "project_id": project_id,
                 "workspace": str(run_root),
                 "status": status,
