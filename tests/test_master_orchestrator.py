@@ -53,6 +53,11 @@ def test_master_plan_rejects_non_ascii_task_ids():
         validate_master_plan([task("café")], goal="Build a feature", provider="gemini")
 
 
+def test_master_plan_rejects_duplicate_dependencies():
+    with pytest.raises(ValueError, match="duplicate dependencies"):
+        validate_master_plan([task("base"), task("next", deps=["base", "base"])], goal="Build", provider="gemini")
+
+
 def test_master_plan_rejects_unknown_top_level_provider():
     with pytest.raises(ValueError):
         validate_master_plan([task("one")], goal="Build a feature", provider="made-up")

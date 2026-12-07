@@ -133,6 +133,8 @@ def validate_master_plan(payload, *, goal: str, provider: str) -> MasterPlan:
         ))
 
     for task in tasks:
+        if len(task.depends_on) != len(set(task.depends_on)):
+            raise ValueError(f"Task '{task.id}' contains duplicate dependencies.")
         for dependency in task.depends_on:
             if dependency not in seen:
                 raise ValueError(f"Task '{task.id}' depends on unknown task '{dependency}'.")
