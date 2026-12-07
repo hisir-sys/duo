@@ -133,6 +133,8 @@ def validate_master_plan(payload, *, goal: str, provider: str) -> MasterPlan:
         ))
 
     for task in tasks:
+        if len(task.files) != len(set(task.files)):
+            raise ValueError(f"Task '{task.id}' contains duplicate file paths.")
         if len(task.depends_on) != len(set(task.depends_on)):
             raise ValueError(f"Task '{task.id}' contains duplicate dependencies.")
         for dependency in task.depends_on:
