@@ -96,7 +96,10 @@ def list_models(provider: str, client, *, fallback: bool = True) -> list[str]:
     spec = get_spec(provider)
     try:
         response = client.models.list()
-        models = [item.id for item in response.data if getattr(item, "id", None)]
+        models = [
+            item.id.strip() for item in response.data
+            if isinstance(getattr(item, "id", None), str) and item.id.strip()
+        ]
         if provider == "chatgpt":
             models = [
                 model for model in models

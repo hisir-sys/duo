@@ -84,6 +84,14 @@ def test_model_listing_uses_provider_defaults_on_non_strict_failure():
     )
 
 
+def test_model_listing_ignores_invalid_model_identifiers():
+    client = SimpleNamespace(models=SimpleNamespace(list=lambda: SimpleNamespace(data=[
+        SimpleNamespace(id=" model-b "), SimpleNamespace(id=""), SimpleNamespace(id=None),
+        SimpleNamespace(id=123), SimpleNamespace(id="model-a"),
+    ])))
+    assert registry.list_models("mistral", client) == ["model-a", "model-b"]
+
+
 def test_model_listing_can_raise_for_connection_test():
     class BrokenModels:
         def list(self):
