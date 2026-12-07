@@ -2,6 +2,7 @@ const {app,BrowserWindow,ipcMain,dialog}=require("electron");
 const path=require("node:path");
 const {spawn}=require("node:child_process");
 const readline=require("node:readline");
+const {pathToFileURL}=require("node:url");
 
 const dev=!app.isPackaged;
 let backend=null;
@@ -89,8 +90,9 @@ function createWindow(){
   win.once("ready-to-show",()=>win.show());
   win.on("closed",()=>{if(mainWindow===win)mainWindow=null;});
   win.webContents.setWindowOpenHandler(()=>({action:"deny"}));
+  const localRendererUrl=pathToFileURL(path.join(__dirname,"..","dist","index.html")).href;
   win.webContents.on("will-navigate",(event,url)=>{
-    const allowed=dev?url.startsWith("http://127.0.0.1:5173/"):url.startsWith("file://");
+    const allowed=dev?url.startsWith("http://127.0.0.1:5173/"):url===localRendererUrl;
     if(!allowed)event.preventDefault();
   });
   if(dev)win.loadURL("http://127.0.0.1:5173");
