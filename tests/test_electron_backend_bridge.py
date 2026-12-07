@@ -273,6 +273,35 @@ def test_proposal_apply_rejects_sensitive_target(tmp_path, monkeypatch):
     assert not (project / ".env").exists()
 
 
+def test_proposal_rollback_rejects_backup_path_escape(tmp_path, monkeypatch):
+    import json
+    import core
+    run_id = "f" * 32
+    task_id = "coding_task"
+    work = tmp_path / "duo-work"
+    run_dir = work / "adhoc" / "agents" / run_id
+    task_dir = run_dir / task_id
+    task_dir.mkdir(parents=True)
+    (task_dir / "applied.json").write_text(json.dumps({
+        "project_root": str(tmp_path / "project"),
+        "files": [{"path": "app.py", "existed_before": True, "backup": "../../outside.py"}]
+    }), encoding="utf-8")
+    run_dir.mkdir(parents=True, exist_ok=True)
+    (run_dir / "run.json").write_text(json.dumps({"run_id": run_id, "results": [{
+        "task_id": task_id, "role": "coding", "status": "completed",
+        "workspace": str(task_dir), "artifacts": ["proposals/app.py"]
+    }]}), encoding="utf-8")
+    monkeypatch.setattr(core, "WORK", work)
+    monkeypatch.setattr(core, "list_projects", lambda: [])
+    project = tmp_path / "project"
+    project.mkdir()
+    target = project / "app.py"
+    target.write_text("changed", encoding="utf-8")
+    with pytest.raises(ValueError, match="backup path escapes"):
+        bridge.dispatch("proposals.rollback", {"run_id": run_id, "task_id": task_id, "project_root": str(project)})
+    assert target.read_text(encoding="utf-8") == "changed"
+
+
 def test_workspace_inventory_hides_sensitive_files(tmp_path):
     (tmp_path / "app.py").write_text("print('safe')", encoding="utf-8")
     (tmp_path / ".env").write_text("API_KEY=secret", encoding="utf-8")

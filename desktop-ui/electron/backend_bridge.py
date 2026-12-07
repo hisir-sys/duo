@@ -389,7 +389,22 @@ def dispatch(method, args):
             if root not in target.parent.resolve().parents and target.parent.resolve() != root:
                 raise ValueError("Rollback path escapes the project.")
             if entry.get("existed_before"):
-                backup = task_dir / entry.get("backup", "")
+                backup_relative = entry.get("backup")
+                if not isinstance(backup_relative, str):
+                    raise ValueError("Rollback backup path is invalid.")
+                backup_rel = Path(backup_relative)
+                if (backup_rel.is_absolute() or backup_rel.drive or not backup_rel.parts
+                        or backup_rel.parts[0] != "backups"
+                        or any(part in ("", ".", "..") for part in backup_rel.parts)):
+                    raise ValueError("Rollback backup path escapes the saved backup folder.")
+                backup = task_dir / backup_rel
+                current_backup = task_dir
+                for part in backup_rel.parts:
+                    current_backup = current_backup / part
+                    if current_backup.is_symlink():
+                        raise ValueError("Rollback backup path contains a symlink.")
+                if task_dir not in backup.resolve(strict=True).parents:
+                    raise ValueError("Rollback backup path escapes the saved run.")
                 if not backup.is_file() or backup.is_symlink():
                     raise ValueError("A required backup is missing; rollback stopped.")
                 target.parent.mkdir(parents=True, exist_ok=True)
