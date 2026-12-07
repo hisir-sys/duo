@@ -37,8 +37,9 @@ jobs:
           cache: pip
       - run: python -m pip install --upgrade pip
       - run: pip install -r requirements-lock.txt
+      - run: python -m pip check
       - run: python -m compileall -q .
-      - run: pytest -q
+      - run: pytest -q --durations=10
 
   electron-studio-installer:
     name: Build DuoAI Studio Electron setup EXE
