@@ -90,18 +90,21 @@ def _apply_proposals(run_id, task_id, project_root):
     task_dir = Path(item.get("workspace", "")).resolve(strict=True)
     if task_dir.parent != run_dir or task_dir.name != task_id:
         raise ValueError("Invalid proposal workspace.")
-    applied = []
-    manifest = []
+    prepared = []
     seen_artifacts = set()
     for artifact in item["artifacts"]:
-        if artifact in seen_artifacts:
-            raise ValueError("Proposal artifact list contains duplicate paths.")
-        seen_artifacts.add(artifact)
         if not isinstance(artifact, str) or not artifact.startswith("proposals/"):
             raise ValueError("Invalid proposal artifact.")
-        rel = Path(artifact[len("proposals/"):])
+        relative = artifact[len("proposals/"):]
+        if "\\" in relative:
+            raise ValueError("Proposed file paths must use forward slashes.")
+        rel = Path(relative)
         if rel.is_absolute() or rel.drive or not rel.parts or any(p in ("", ".", "..") for p in rel.parts):
             raise ValueError("Unsafe proposed file path.")
+        normalized = rel.as_posix()
+        if normalized in seen_artifacts:
+            raise ValueError("Proposal artifact list contains duplicate paths.")
+        seen_artifacts.add(normalized)
         sensitive = {".env", ".env.local", ".env.production", "secrets.json", "credentials.json", "key.json", "keys.json", "id_rsa", "id_ed25519"}
         if any(part.casefold() in sensitive or part.casefold().startswith(".env.")
                or part.casefold().endswith((".pem", ".key", ".p12", ".pfx")) for part in rel.parts):
@@ -109,7 +112,6 @@ def _apply_proposals(run_id, task_id, project_root):
         proposal = task_dir / "proposals" / rel
         if proposal.is_symlink() or not proposal.is_file() or proposal.stat().st_size > 1000000:
             raise ValueError("Proposal file is missing, unsafe, or too large.")
-        target = root / rel
         current = root
         for part in rel.parts:
             current = current / part
@@ -118,10 +120,14 @@ def _apply_proposals(run_id, task_id, project_root):
         target = current
         if root not in target.parent.resolve().parents and target.parent.resolve() != root:
             raise ValueError("Target path escapes the project.")
-        target.parent.mkdir(parents=True, exist_ok=True)
         if target.is_symlink():
             raise ValueError("Target file cannot be a symlink.")
-        existed_before = target.exists()
+        prepared.append((rel, proposal, target, target.exists()))
+
+    applied = []
+    manifest = []
+    for rel, proposal, target, existed_before in prepared:
+        target.parent.mkdir(parents=True, exist_ok=True)
         backup_relative = None
         if existed_before:
             backup = task_dir / "backups" / rel

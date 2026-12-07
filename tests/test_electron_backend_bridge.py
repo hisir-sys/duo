@@ -167,6 +167,30 @@ def test_workspace_inventory_marks_oversized_files_unreadable(tmp_path):
     assert by_path["large.txt"]["readable"] is False
 
 
+def test_proposal_apply_preflights_all_paths_before_writing(tmp_path, monkeypatch):
+    import json
+    import core
+    run_id = "d" * 32
+    task_id = "coding_task"
+    work = tmp_path / "duo-work"
+    run_dir = work / "adhoc" / "agents" / run_id
+    task_dir = run_dir / task_id
+    proposal_dir = task_dir / "proposals"
+    proposal_dir.mkdir(parents=True)
+    (proposal_dir / "first.py").write_text("new", encoding="utf-8")
+    (run_dir / "run.json").write_text(json.dumps({"run_id": run_id, "results": [{
+        "task_id": task_id, "role": "coding", "status": "completed",
+        "workspace": str(task_dir), "artifacts": ["proposals/first.py", "proposals/../escape.py"]
+    }]}), encoding="utf-8")
+    monkeypatch.setattr(core, "WORK", work)
+    monkeypatch.setattr(core, "list_projects", lambda: [])
+    project = tmp_path / "selected-project"
+    project.mkdir()
+    with pytest.raises(ValueError, match="Unsafe proposed file path"):
+        bridge.dispatch("proposals.apply", {"run_id": run_id, "task_id": task_id, "project_root": str(project)})
+    assert not (project / "first.py").exists()
+
+
 def test_proposal_apply_rejects_duplicate_artifact_paths(tmp_path, monkeypatch):
     import json
     import core
