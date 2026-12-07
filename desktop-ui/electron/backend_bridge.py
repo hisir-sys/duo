@@ -191,6 +191,17 @@ def _apply_proposals(run_id, task_id, project_root):
     return {"applied": applied, "backup_folder": str(task_dir / "backups")}
 
 
+def _test_environment():
+    """Keep ordinary runtime settings but do not expose credential-like variables to project tests."""
+    sensitive_tokens = ("KEY", "TOKEN", "SECRET", "PASSWORD", "CREDENTIAL", "AUTH")
+    environment = {
+        name: value for name, value in os.environ.items()
+        if not any(token in name.upper() for token in sensitive_tokens)
+    }
+    environment["CI"] = "1"
+    return environment
+
+
 def dispatch(method, args):
     if not isinstance(args, dict):
         raise ValueError("Request arguments must be an object.")
@@ -477,7 +488,7 @@ def dispatch(method, args):
             raise ValueError("Unsupported test command.")
         try:
             result = subprocess.run(allowed[command], cwd=root, capture_output=True, text=True,
-                                    timeout=180, shell=False, env={**os.environ, "CI": "1"})
+                                    timeout=180, shell=False, env=_test_environment())
             return {"command": command, "exit_code": result.returncode,
                     "passed": result.returncode == 0,
                     "output": (result.stdout + "\n" + result.stderr)[-24000:]}

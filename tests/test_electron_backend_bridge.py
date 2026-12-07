@@ -110,6 +110,8 @@ def test_test_runner_uses_fixed_argv_and_timeout(tmp_path, monkeypatch):
     assert seen["command"][-3:] == ["pytest", "-q"][-3:] or seen["command"][-2:] == ["pytest", "-q"]
     assert seen["kwargs"]["shell"] is False
     assert seen["kwargs"]["timeout"] == 180
+    assert seen["kwargs"]["env"]["CI"] == "1"
+    assert "OPENAI_API_KEY" not in seen["kwargs"]["env"]
     with pytest.raises(ValueError, match="Unsupported test command"):
         bridge.dispatch("tests.run", {
             "project_root": str(tmp_path), "command": "arbitrary-shell"
