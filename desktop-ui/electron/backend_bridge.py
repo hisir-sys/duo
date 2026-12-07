@@ -149,7 +149,20 @@ def _apply_proposals(run_id, task_id, project_root):
             raise
         applied.append({"path": rel.as_posix(), "overwrote_existing": existed_before})
         manifest.append({"path": rel.as_posix(), "existed_before": existed_before, "backup": backup_relative})
-    (task_dir / "applied.json").write_text(json.dumps({"project_root": str(root), "files": manifest}, indent=2), encoding="utf-8")
+    manifest_path = task_dir / "applied.json"
+    fd, temporary_manifest = tempfile.mkstemp(prefix=".applied.", suffix=".tmp", dir=task_dir)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\\n") as handle:
+            json.dump({"project_root": str(root), "files": manifest}, handle, indent=2)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary_manifest, manifest_path)
+    except Exception:
+        try:
+            os.unlink(temporary_manifest)
+        except OSError:
+            pass
+        raise
     return {"applied": applied, "backup_folder": str(task_dir / "backups")}
 
 
