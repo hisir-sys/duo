@@ -114,7 +114,10 @@ def get_key(p):
 
 
 def set_key(p, v):
-    if p not in KN or not v.strip(): raise ValueError("Enter a non-empty API key.")
+    if not isinstance(p, str) or p not in KN:
+        raise ValueError("Unknown provider.")
+    if not isinstance(v, str) or not v.strip() or len(v) > 4096:
+        raise ValueError("API keys must contain 1–4096 characters.")
     try:
         import keyring
         if getattr(keyring.get_keyring(), "priority", 0) <= 0:
