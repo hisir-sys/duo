@@ -273,6 +273,41 @@ def test_proposal_apply_rejects_sensitive_target(tmp_path, monkeypatch):
     assert not (project / ".env").exists()
 
 
+def test_proposal_rollback_preflights_all_backups_before_restoring(tmp_path, monkeypatch):
+    import json
+    import core
+    run_id = "9" * 32
+    task_id = "coding_task"
+    work = tmp_path / "duo-work"
+    run_dir = work / "adhoc" / "agents" / run_id
+    task_dir = run_dir / task_id
+    backup = task_dir / "backups" / "second.py"
+    backup.parent.mkdir(parents=True)
+    backup.write_text("old second", encoding="utf-8")
+    (task_dir / "applied.json").write_text(json.dumps({
+        "project_root": str(tmp_path / "project"),
+        "files": [
+            {"path": "first.py", "existed_before": True, "backup": "../../outside.py"},
+            {"path": "second.py", "existed_before": True, "backup": "backups/second.py"}
+        ]
+    }), encoding="utf-8")
+    run_dir.mkdir(parents=True, exist_ok=True)
+    (run_dir / "run.json").write_text(json.dumps({"run_id": run_id, "results": [{
+        "task_id": task_id, "role": "coding", "status": "completed",
+        "workspace": str(task_dir), "artifacts": ["proposals/app.py"]
+    }]}), encoding="utf-8")
+    monkeypatch.setattr(core, "WORK", work)
+    monkeypatch.setattr(core, "list_projects", lambda: [])
+    project = tmp_path / "project"
+    project.mkdir()
+    (project / "first.py").write_text("changed first", encoding="utf-8")
+    (project / "second.py").write_text("changed second", encoding="utf-8")
+    with pytest.raises(ValueError, match="backup path escapes"):
+        bridge.dispatch("proposals.rollback", {"run_id": run_id, "task_id": task_id, "project_root": str(project)})
+    assert (project / "first.py").read_text(encoding="utf-8") == "changed first"
+    assert (project / "second.py").read_text(encoding="utf-8") == "changed second"
+
+
 def test_proposal_rollback_rejects_backup_path_escape(tmp_path, monkeypatch):
     import json
     import core

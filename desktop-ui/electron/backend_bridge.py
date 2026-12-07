@@ -375,11 +375,28 @@ def dispatch(method, args):
         manifest = json.loads(manifest_path.read_text("utf-8"))
         if manifest.get("project_root") != str(root):
             raise ValueError("Rollback must target the same project folder used for applying.")
-        restored = []
-        for entry in reversed(manifest.get("files", [])):
-            rel = Path(entry["path"])
+        entries = manifest.get("files")
+        if not isinstance(entries, list):
+            raise ValueError("Rollback manifest has an invalid file list.")
+        prepared = []
+        seen_paths = set()
+        for entry in entries:
+            if not isinstance(entry, dict) or not isinstance(entry.get("path"), str):
+                raise ValueError("Rollback manifest contains an invalid file entry.")
+            relative = entry["path"]
+            if "\\" in relative:
+                raise ValueError("Rollback paths must use forward slashes.")
+            rel = Path(relative)
             if rel.is_absolute() or rel.drive or not rel.parts or any(p in ("", ".", "..") for p in rel.parts):
                 raise ValueError("Unsafe rollback path.")
+            normalized = rel.as_posix()
+            if normalized in seen_paths:
+                raise ValueError("Rollback manifest contains duplicate file paths.")
+            seen_paths.add(normalized)
+            sensitive = {".env", ".env.local", ".env.production", "secrets.json", "credentials.json", "key.json", "keys.json", "id_rsa", "id_ed25519"}
+            if any(part.casefold() in sensitive or part.casefold().startswith(".env.")
+                   or part.casefold().endswith((".pem", ".key", ".p12", ".pfx")) for part in rel.parts):
+                raise ValueError("Rollback cannot target sensitive project files.")
             current = root
             for part in rel.parts:
                 current = current / part
@@ -388,7 +405,11 @@ def dispatch(method, args):
             target = current
             if root not in target.parent.resolve().parents and target.parent.resolve() != root:
                 raise ValueError("Rollback path escapes the project.")
-            if entry.get("existed_before"):
+            existed_before = entry.get("existed_before")
+            if not isinstance(existed_before, bool):
+                raise ValueError("Rollback manifest has an invalid original-file flag.")
+            backup = None
+            if existed_before:
                 backup_relative = entry.get("backup")
                 if not isinstance(backup_relative, str):
                     raise ValueError("Rollback backup path is invalid.")
@@ -403,10 +424,14 @@ def dispatch(method, args):
                     current_backup = current_backup / part
                     if current_backup.is_symlink():
                         raise ValueError("Rollback backup path contains a symlink.")
-                if task_dir not in backup.resolve(strict=True).parents:
-                    raise ValueError("Rollback backup path escapes the saved run.")
-                if not backup.is_file() or backup.is_symlink():
-                    raise ValueError("A required backup is missing; rollback stopped.")
+                resolved_backup = backup.resolve(strict=True)
+                if task_dir not in resolved_backup.parents or not resolved_backup.is_file():
+                    raise ValueError("A required backup is missing or outside the saved run.")
+            prepared.append((rel, target, existed_before, backup))
+
+        restored = []
+        for rel, target, existed_before, backup in reversed(prepared):
+            if existed_before:
                 target.parent.mkdir(parents=True, exist_ok=True)
                 fd, temporary = tempfile.mkstemp(prefix="." + target.name + ".", suffix=".duo-rollback", dir=target.parent)
                 try:
