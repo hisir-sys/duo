@@ -196,7 +196,7 @@ class MasterOrchestrator:
             raise ValueError("The Master returned invalid JSON. Please retry.")
         candidate = output.strip()
         if candidate.startswith("```"):
-            candidate = candidate.split("\\n", 1)[-1]
+            candidate = candidate.splitlines()[1] if len(candidate.splitlines()) > 1 else ""
             if candidate.rstrip().endswith("```"):
                 candidate = candidate.rstrip()[:-3].strip()
         decoder = json.JSONDecoder()

@@ -112,6 +112,12 @@ def test_master_requires_at_least_one_provider():
 
 
 
+def test_master_orchestrator_accepts_fenced_json_with_crlf():
+    response = "```json\r\n" + json.dumps([task("inspect")]) + "\r\n```"
+    master = MasterOrchestrator(lambda *args: response, provider_names=["gemini"])
+    assert master.create_plan("Inspect", provider="gemini", cfg={}).tasks[0].id == "inspect"
+
+
 def test_master_orchestrator_accepts_fenced_json():
     response = "Here is the plan:\n```json\n" + json.dumps([task("inspect")]) + "\n```"
     master = MasterOrchestrator(lambda *args: response, provider_names=["gemini"])
