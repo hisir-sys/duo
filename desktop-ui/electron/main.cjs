@@ -55,6 +55,7 @@ function startBackend(){
     else item.reject(new Error(message.error||"Backend request failed."));
   });
   child.stderr.on("data",data=>console.warn("[DuoAI Python]",String(data).slice(0,2000)));
+  child.stdin.on("error",error=>rejectPending("Python backend input stream failed: "+error.message));
   child.on("exit",(code,signal)=>{
     if(backend===child){backend=null;backendReady=null;}
     rejectPending("Python backend stopped ("+(code??signal??"unknown")+").");
