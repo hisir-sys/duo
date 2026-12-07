@@ -26,6 +26,16 @@ def test_projects_list_uses_existing_core_storage(monkeypatch):
     assert bridge.dispatch("projects.list", {}) == {"projects": expected}
 
 
+def test_projects_update_rejects_non_text_fields(monkeypatch):
+    monkeypatch.setattr(bridge.core, "list_projects", lambda: [
+        {"id": "1234abcd", "name": "Existing", "prompt": "", "tasks": [], "log": []}
+    ])
+    with pytest.raises(ValueError, match="Project name"):
+        bridge.dispatch("projects.update", {"project": {"id": "1234abcd", "name": {"bad": "name"}}})
+    with pytest.raises(ValueError, match="Project brief"):
+        bridge.dispatch("projects.update", {"project": {"id": "1234abcd", "prompt": []}})
+
+
 def test_projects_create_validates_name(monkeypatch):
     monkeypatch.setattr(bridge.core, "new_project", lambda name: {"id": "1234abcd", "name": name})
     assert bridge.dispatch("projects.create", {"name": "Bridge test"})["project"]["name"] == "Bridge test"

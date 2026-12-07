@@ -284,8 +284,14 @@ def dispatch(method, args):
         if existing is None:
             raise ValueError("Project not found.")
         # The renderer may update only these user-editable fields.
-        existing["name"] = str(project.get("name", existing["name"]))[:100].strip()
-        existing["prompt"] = str(project.get("prompt", existing.get("prompt", "")))[:12000]
+        name = project.get("name", existing["name"])
+        prompt = project.get("prompt", existing.get("prompt", ""))
+        if not isinstance(name, str) or not name.strip() or len(name.strip()) > 100:
+            raise ValueError("Project name must contain 1–100 characters.")
+        if not isinstance(prompt, str) or len(prompt) > 12000:
+            raise ValueError("Project brief must be text of at most 12,000 characters.")
+        existing["name"] = name.strip()
+        existing["prompt"] = prompt
         core.save_project(existing)
         return {"project": existing}
 
