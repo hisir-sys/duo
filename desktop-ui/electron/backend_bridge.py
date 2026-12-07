@@ -126,29 +126,48 @@ def _apply_proposals(run_id, task_id, project_root):
 
     applied = []
     manifest = []
-    for rel, proposal, target, existed_before in prepared:
-        target.parent.mkdir(parents=True, exist_ok=True)
-        backup_relative = None
-        if existed_before:
-            backup = task_dir / "backups" / rel
-            backup.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(target, backup)
-            backup_relative = backup.relative_to(task_dir).as_posix()
-        fd, temporary = tempfile.mkstemp(prefix="." + target.name + ".", suffix=".duo-tmp", dir=target.parent)
-        try:
-            with os.fdopen(fd, "wb") as handle:
-                handle.write(proposal.read_bytes())
-                handle.flush()
-                os.fsync(handle.fileno())
-            os.replace(temporary, target)
-        except Exception:
+    try:
+        for rel, proposal, target, existed_before in prepared:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            backup_relative = None
+            if existed_before:
+                backup = task_dir / "backups" / rel
+                backup.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(target, backup)
+                backup_relative = backup.relative_to(task_dir).as_posix()
+            entry = {"path": rel.as_posix(), "existed_before": existed_before, "backup": backup_relative}
+            manifest.append(entry)
+            fd, temporary = tempfile.mkstemp(prefix="." + target.name + ".", suffix=".duo-tmp", dir=target.parent)
             try:
-                os.unlink(temporary)
-            except OSError:
-                pass
-            raise
-        applied.append({"path": rel.as_posix(), "overwrote_existing": existed_before})
-        manifest.append({"path": rel.as_posix(), "existed_before": existed_before, "backup": backup_relative})
+                with os.fdopen(fd, "wb") as handle:
+                    handle.write(proposal.read_bytes())
+                    handle.flush()
+                    os.fsync(handle.fileno())
+                os.replace(temporary, target)
+            except Exception:
+                try:
+                    os.unlink(temporary)
+                except OSError:
+                    pass
+                raise
+            applied.append({"path": rel.as_posix(), "overwrote_existing": existed_before})
+    except Exception as apply_error:
+        rollback_errors = []
+        for entry in reversed(manifest):
+            target = root / Path(entry["path"])
+            try:
+                if entry["existed_before"]:
+                    backup = task_dir / entry["backup"]
+                    if not backup.is_file() or backup.is_symlink():
+                        raise ValueError("A required transaction backup is missing.")
+                    shutil.copy2(backup, target)
+                else:
+                    target.unlink(missing_ok=True)
+            except Exception as rollback_error:
+                rollback_errors.append(str(rollback_error))
+        if rollback_errors:
+            raise RuntimeError("Proposal application failed and automatic rollback was incomplete: " + "; ".join(rollback_errors)) from apply_error
+        raise
     manifest_path = task_dir / "applied.json"
     fd, temporary_manifest = tempfile.mkstemp(prefix=".applied.", suffix=".tmp", dir=task_dir)
     try:

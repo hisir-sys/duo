@@ -167,6 +167,40 @@ def test_workspace_inventory_marks_oversized_files_unreadable(tmp_path):
     assert by_path["large.txt"]["readable"] is False
 
 
+def test_proposal_apply_rolls_back_when_a_later_write_fails(tmp_path, monkeypatch):
+    import json
+    import core
+    run_id = "e" * 32
+    task_id = "coding_task"
+    work = tmp_path / "duo-work"
+    run_dir = work / "adhoc" / "agents" / run_id
+    task_dir = run_dir / task_id
+    proposal_dir = task_dir / "proposals"
+    proposal_dir.mkdir(parents=True)
+    (proposal_dir / "first.py").write_text("new first", encoding="utf-8")
+    (proposal_dir / "second.py").write_text("new second", encoding="utf-8")
+    (run_dir / "run.json").write_text(json.dumps({"run_id": run_id, "results": [{
+        "task_id": task_id, "role": "coding", "status": "completed",
+        "workspace": str(task_dir), "artifacts": ["proposals/first.py", "proposals/second.py"]
+    }]}), encoding="utf-8")
+    monkeypatch.setattr(core, "WORK", work)
+    monkeypatch.setattr(core, "list_projects", lambda: [])
+    project = tmp_path / "selected-project"
+    project.mkdir()
+    first = project / "first.py"
+    first.write_text("old first", encoding="utf-8")
+    original_replace = bridge.os.replace
+    def fail_second(source, destination):
+        if Path(destination).name == "second.py":
+            raise OSError("simulated disk failure")
+        return original_replace(source, destination)
+    monkeypatch.setattr(bridge.os, "replace", fail_second)
+    with pytest.raises(OSError, match="simulated disk failure"):
+        bridge.dispatch("proposals.apply", {"run_id": run_id, "task_id": task_id, "project_root": str(project)})
+    assert first.read_text(encoding="utf-8") == "old first"
+    assert not (project / "second.py").exists()
+
+
 def test_proposal_apply_preflights_all_paths_before_writing(tmp_path, monkeypatch):
     import json
     import core
