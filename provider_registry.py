@@ -58,6 +58,9 @@ PROVIDERS: Mapping[str, ProviderSpec] = {
 
 
 def get_spec(provider: str) -> ProviderSpec:
+    if not isinstance(provider, str) or not provider.strip():
+        raise ValueError("Unsupported AI provider: " + repr(provider))
+    provider = provider.strip().lower()
     try:
         return PROVIDERS[provider]
     except KeyError as exc:

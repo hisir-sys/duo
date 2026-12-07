@@ -62,6 +62,12 @@ def test_unknown_provider_is_rejected():
         registry.get_spec("unknown")
 
 
+@pytest.mark.parametrize("provider", [None, [], {}, 7, "  "])
+def test_provider_lookup_rejects_invalid_identifier_types(provider):
+    with pytest.raises(ValueError, match="Unsupported AI provider"):
+        registry.get_spec(provider)
+
+
 def test_empty_api_key_is_rejected():
     with pytest.raises(ValueError, match="API key"):
         registry.create_client("gemini", "  ")
