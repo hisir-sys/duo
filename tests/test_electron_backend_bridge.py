@@ -33,6 +33,14 @@ def test_projects_create_validates_name(monkeypatch):
         bridge.dispatch("projects.create", {"name": "   "})
 
 
+def test_provider_remove_returns_updated_master_provider(monkeypatch):
+    monkeypatch.setattr(bridge.core, "del_key", lambda provider: None)
+    monkeypatch.setattr(bridge.core, "get_cfg", lambda: {"master_provider": "groq"})
+    monkeypatch.setattr(bridge, "_provider_state", lambda: [])
+    result = bridge.dispatch("providers.remove", {"provider": "gemini"})
+    assert result["master_provider"] == "groq"
+
+
 def test_provider_operations_reject_unknown_provider():
     with pytest.raises(ValueError, match="Unsupported provider"):
         bridge.dispatch("providers.test", {"provider": "unknown"})

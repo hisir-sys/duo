@@ -250,7 +250,8 @@ def dispatch(method, args):
         if provider not in provider_registry.PROVIDERS:
             raise ValueError("Unsupported provider.")
         core.del_key(provider)
-        return {"providers": _provider_state()}
+        cfg = core.get_cfg()
+        return {"providers": _provider_state(), "master_provider": cfg.get("master_provider", "gemini")}
 
     if method == "providers.test":
         provider = args.get("provider")
