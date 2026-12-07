@@ -91,6 +91,17 @@ def test_artifact_path_rejects_leaf_symlink(tmp_path):
         _safe_artifact_path(tmp_path, "alias.py")
 
 
+def test_worker_bounds_prior_result_context():
+    seen = {}
+    prior = SimpleNamespace(task_id="previous", role="research", status="completed", output="x" * 50000)
+    agent = WorkerAgent("coding", lambda provider, system, prompt, attachments, cfg: seen.setdefault("prompt", prompt) or "Done")
+    task = planned("code")
+    agent.run(task, goal="Goal", provider="gemini", cfg={}, project_context="",
+              prior_results=(prior,), workspace=Path("unused"))
+    assert len(seen["prompt"]) < 26000
+    assert "prior result truncated" in seen["prompt"]
+
+
 def test_worker_rejects_empty_response():
     task = planned("code")
     agent = WorkerAgent("coding", lambda *args: " ")
