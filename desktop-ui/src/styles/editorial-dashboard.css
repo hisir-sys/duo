@@ -566,3 +566,27 @@ main {
 
 .master-project-select { width:100%; height:36px; padding:0 11px; border:1px solid var(--border); border-radius:9px; outline:none; background:var(--surface-muted); color:var(--text); font:inherit; font-size:10px; }
 .master-project-select:focus { border-color:var(--blue); box-shadow:0 0 0 3px var(--blue-soft); }
+
+
+/* Dashboard layout refinements for compact desktop windows. */
+@media(max-width:1280px) {
+  .editorial-dashboard { padding-left:22px; padding-right:22px; }
+  .dashboard-main-grid,.dashboard-lower-grid { grid-template-columns:minmax(0,1fr) minmax(300px,.9fr); gap:12px; }
+  .editorial-panel { padding:17px 18px; }
+  .dashboard-kpis .kpi-card { padding-left:15px; padding-right:15px; }
+}
+@media(max-width:1120px) {
+  .dashboard-heading { align-items:flex-start; flex-direction:column; gap:14px; }
+  .dashboard-heading-side { justify-items:start; text-align:left; }
+  .dashboard-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .kpi-card:nth-child(2) { border-right:0; }
+  .kpi-card:nth-child(-n+2) { border-bottom:1px solid var(--border); }
+  .dashboard-main-grid,.dashboard-lower-grid { grid-template-columns:minmax(0,1fr); }
+  .dashboard-side-stack { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:auto; }
+}
+@media(max-width:900px) {
+  .dashboard-side-stack { grid-template-columns:1fr; }
+  .editorial-panel-head { flex-wrap:wrap; }
+  .editorial-panel-foot { flex-wrap:wrap; }
+  .project-board-row { grid-template-columns:34px minmax(0,1fr) 38px 14px; gap:8px; }
+}
