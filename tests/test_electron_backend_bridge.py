@@ -167,6 +167,31 @@ def test_workspace_inventory_marks_oversized_files_unreadable(tmp_path):
     assert by_path["large.txt"]["readable"] is False
 
 
+def test_proposal_apply_rejects_duplicate_artifact_paths(tmp_path, monkeypatch):
+    import json
+    import core
+    run_id = "c" * 32
+    task_id = "coding_task"
+    work = tmp_path / "duo-work"
+    run_dir = work / "adhoc" / "agents" / run_id
+    task_dir = run_dir / task_id
+    proposal = task_dir / "proposals" / "app.py"
+    proposal.parent.mkdir(parents=True)
+    proposal.write_text("new", encoding="utf-8")
+    run_dir.mkdir(parents=True, exist_ok=True)
+    (run_dir / "run.json").write_text(json.dumps({"run_id": run_id, "results": [{
+        "task_id": task_id, "role": "coding", "status": "completed",
+        "workspace": str(task_dir), "artifacts": ["proposals/app.py", "proposals/app.py"]
+    }]}), encoding="utf-8")
+    monkeypatch.setattr(core, "WORK", work)
+    monkeypatch.setattr(core, "list_projects", lambda: [])
+    project = tmp_path / "selected-project"
+    project.mkdir()
+    with pytest.raises(ValueError, match="duplicate paths"):
+        bridge.dispatch("proposals.apply", {"run_id": run_id, "task_id": task_id, "project_root": str(project)})
+    assert not (project / "app.py").exists()
+
+
 def test_proposal_apply_rejects_sensitive_target(tmp_path, monkeypatch):
     import json
     import core

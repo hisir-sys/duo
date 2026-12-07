@@ -92,7 +92,11 @@ def _apply_proposals(run_id, task_id, project_root):
         raise ValueError("Invalid proposal workspace.")
     applied = []
     manifest = []
+    seen_artifacts = set()
     for artifact in item["artifacts"]:
+        if artifact in seen_artifacts:
+            raise ValueError("Proposal artifact list contains duplicate paths.")
+        seen_artifacts.add(artifact)
         if not isinstance(artifact, str) or not artifact.startswith("proposals/"):
             raise ValueError("Invalid proposal artifact.")
         rel = Path(artifact[len("proposals/"):])
