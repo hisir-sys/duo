@@ -27,7 +27,7 @@ def test_master_plan_builds_parallel_stages_and_dependencies():
         task("review", deps=["implement"], role="review"),
     ]
     plan = validate_master_plan(payload, goal="Build a feature", provider="gemini")
-    assert plan.stages == (("inspect",), ("implement",), ("review", "test"))
+    assert plan.stages == (("inspect",), ("implement",), ("test", "review"))
     assert plan.tasks[0].provider == "gemini"
     assert plan.as_dict()["master_provider"] == "gemini"
 

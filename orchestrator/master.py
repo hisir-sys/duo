@@ -96,8 +96,8 @@ def _topological_stages(tasks: tuple[PlannedTask, ...]) -> tuple[tuple[str, ...]
     completed = set()
 
     while len(completed) < len(tasks):
-        ready = sorted(task_id for task_id, deps in remaining.items()
-                       if task_id not in completed and deps.issubset(completed))
+        ready = [task.id for task in tasks
+                 if task.id not in completed and remaining[task.id].issubset(completed)]
         if not ready:
             raise ValueError("Task dependencies contain a cycle.")
         stages.append(tuple(ready))
