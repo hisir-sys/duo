@@ -68,7 +68,10 @@ function startBackend(){
 }
 async function callBackend(method,args={}){
   if(typeof method!=="string"||!allowedMethods.has(method))throw new Error("Unsupported backend operation.");
-  if(!args||typeof args!=="object"||Array.isArray(args)||JSON.stringify(args).length>1_000_000)throw new Error("Invalid backend arguments.");
+  if(!args||typeof args!=="object"||Array.isArray(args))throw new Error("Backend arguments must be a plain object.");
+  let serialized;
+  try{serialized=JSON.stringify(args);}catch{throw new Error("Backend arguments must be JSON serializable.");}
+  if(serialized.length>1_000_000)throw new Error("Backend arguments exceed the 1 MB limit.");
   await startBackend();
   if(!backend||backend.exitCode!==null)throw new Error("Python backend is not running.");
   const id=nextId++;
