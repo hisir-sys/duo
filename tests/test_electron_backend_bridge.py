@@ -250,6 +250,35 @@ def test_proposal_apply_rejects_duplicate_artifact_paths(tmp_path, monkeypatch):
     assert not (project / "app.py").exists()
 
 
+def test_proposal_apply_rejects_symlinked_proposal_parent(tmp_path, monkeypatch):
+    import json
+    import core
+    run_id = "8" * 32
+    task_id = "coding_task"
+    work = tmp_path / "duo-work"
+    run_dir = work / "adhoc" / "agents" / run_id
+    task_dir = run_dir / task_id
+    task_dir.mkdir(parents=True)
+    outside = tmp_path / "outside-proposals"
+    outside.mkdir()
+    (outside / "app.py").write_text("external", encoding="utf-8")
+    try:
+        (task_dir / "proposals").symlink_to(outside, target_is_directory=True)
+    except OSError:
+        pytest.skip("Directory symlinks are unavailable on this platform.")
+    (run_dir / "run.json").write_text(json.dumps({"run_id": run_id, "results": [{
+        "task_id": task_id, "role": "coding", "status": "completed",
+        "workspace": str(task_dir), "artifacts": ["proposals/app.py"]
+    }]}), encoding="utf-8")
+    monkeypatch.setattr(core, "WORK", work)
+    monkeypatch.setattr(core, "list_projects", lambda: [])
+    project = tmp_path / "project"
+    project.mkdir()
+    with pytest.raises(ValueError, match="Proposal source path contains a symlink"):
+        bridge.dispatch("proposals.apply", {"run_id": run_id, "task_id": task_id, "project_root": str(project)})
+    assert not (project / "app.py").exists()
+
+
 def test_proposal_apply_rejects_sensitive_target(tmp_path, monkeypatch):
     import json
     import core

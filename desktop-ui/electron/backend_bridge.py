@@ -109,8 +109,12 @@ def _apply_proposals(run_id, task_id, project_root):
         if any(part.casefold() in sensitive or part.casefold().startswith(".env.")
                or part.casefold().endswith((".pem", ".key", ".p12", ".pfx")) for part in rel.parts):
             raise ValueError("Proposals cannot target sensitive project files.")
-        proposal = task_dir / "proposals" / rel
-        if proposal.is_symlink() or not proposal.is_file() or proposal.stat().st_size > 1000000:
+        proposal = task_dir
+        for part in ("proposals", *rel.parts):
+            proposal = proposal / part
+            if proposal.is_symlink():
+                raise ValueError("Proposal source path contains a symlink.")
+        if not proposal.is_file() or proposal.stat().st_size > 1000000:
             raise ValueError("Proposal file is missing, unsafe, or too large.")
         current = root
         for part in rel.parts:
