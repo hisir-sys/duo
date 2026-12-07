@@ -89,6 +89,20 @@ def test_worker_rejects_oversized_response():
                   prior_results=(), workspace=Path("unused"))
 
 
+def test_team_rejects_symlinked_workspace_parent(tmp_path):
+    workspace = tmp_path / "workspaces"
+    parent = workspace / "adhoc"
+    parent.mkdir(parents=True)
+    outside = tmp_path / "outside"
+    try:
+        (parent / "agents").symlink_to(outside, target_is_directory=True)
+    except OSError:
+        pytest.skip("Directory symlinks are unavailable on this platform.")
+    with pytest.raises(ValueError, match="escaped"):
+        MasterWorkerTeam(lambda *args: "Done", workspace).run(plan(planned("code")), cfg={})
+    assert not outside.exists()
+
+
 def test_team_rejects_invalid_project_id(tmp_path):
     with pytest.raises(ValueError, match="project identifier"):
         MasterWorkerTeam(lambda *args: "Done", tmp_path).run(plan(planned("code")),

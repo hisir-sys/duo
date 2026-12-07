@@ -214,10 +214,14 @@ class MasterWorkerTeam:
             raise ValueError(f"Worker concurrency must be between 1 and {MAX_PARALLEL_WORKERS}.")
 
         run_id = uuid.uuid4().hex
-        run_root = self.workspace_root / project_id / "agents" / run_id
-        run_root.mkdir(parents=True, exist_ok=False)
+        workspace_root = self.workspace_root.expanduser().resolve()
+        run_root = workspace_root / project_id / "agents" / run_id
+        run_parent = run_root.parent.resolve()
+        if run_parent != workspace_root and workspace_root not in run_parent.parents:
+            raise ValueError("Worker workspace parent escaped the configured workspace root.")
+        run_parent.mkdir(parents=True, exist_ok=True)
+        run_root.mkdir(exist_ok=False)
         resolved_root = run_root.resolve()
-        workspace_root = self.workspace_root.resolve()
         if resolved_root != workspace_root and workspace_root not in resolved_root.parents:
             raise ValueError("Worker workspace escaped the configured workspace root.")
 
