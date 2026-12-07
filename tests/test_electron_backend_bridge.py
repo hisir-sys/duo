@@ -82,7 +82,7 @@ def test_workspace_read_accepts_windows_separators(tmp_path):
     target = tmp_path / "src" / "app.py"
     target.write_text("print('windows path')", encoding="utf-8")
     result = bridge.dispatch("workspace.read", {
-        "project_root": str(tmp_path), "path": r"src\\app.py"
+        "project_root": str(tmp_path), "path": r"src\app.py"
     })
     assert result["content"] == "print('windows path')"
 
