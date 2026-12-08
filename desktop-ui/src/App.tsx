@@ -460,7 +460,7 @@ function DashboardThroughput() {
     return ()=>{active=false;};
   },[]);
   const days=Array.from({length:7},(_,index)=>{const date=new Date();date.setHours(0,0,0,0);date.setDate(date.getDate()-(6-index));return date;});
-  const counts=days.map(day=>runs.reduce((sum,run)=>sum+(run.results||[]).filter((item:any)=>item.status==="completed"&&run.created_at&&new Date(run.created_at*1000).toDateString()===day.toDateString()).length,0));
+  const counts=days.map(day=>runs.reduce((sum,run)=>sum+(run.results||[]).filter((item:any)=>item.status==="completed"&&(item.completed_at||run.created_at)&&new Date((item.completed_at||run.created_at)*1000).toDateString()===day.toDateString()).length,0));
   const total=counts.reduce((sum,value)=>sum+value,0);
   const max=Math.max(1,...counts);
   return <article className="editorial-panel throughput-panel">
