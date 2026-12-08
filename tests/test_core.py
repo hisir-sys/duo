@@ -108,6 +108,13 @@ def test_load_att_rejects_oversized_file(tmp_path):
         core.load_att(path)
 
 
+def test_load_att_rejects_unsupported_image_mime(tmp_path):
+    path = tmp_path / "graphic.svg"
+    path.write_text("<svg></svg>", encoding="utf-8")
+    with pytest.raises(ValueError, match="Unsupported image"):
+        core.load_att(path)
+
+
 def test_atomic_save_round_trips_json(tmp_path, monkeypatch):
     target = tmp_path / "nested" / "config.json"
     core._save(target, {"name": "DuoAI", "enabled": True})
