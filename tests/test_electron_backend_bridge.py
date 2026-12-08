@@ -394,7 +394,7 @@ def test_proposal_apply_rejects_duplicate_artifact_paths(tmp_path, monkeypatch):
     run_dir.mkdir(parents=True, exist_ok=True)
     (run_dir / "run.json").write_text(json.dumps({"run_id": run_id, "results": [{
         "task_id": task_id, "role": "coding", "status": "completed",
-        "workspace": str(task_dir), "artifacts": ["proposals/app.py", "proposals/app.py"]
+        "workspace": str(task_dir), "artifacts": ["proposals/App.py", "proposals/app.py"]
     }]}), encoding="utf-8")
     monkeypatch.setattr(core, "WORK", work)
     monkeypatch.setattr(core, "list_projects", lambda: [])
