@@ -572,6 +572,34 @@ def dispatch(method, args):
     raise ValueError("Unsupported backend operation.")
 
 
+MAX_REQUEST_CHARS = 1_000_000
+MAX_REQUEST_ID_CHARS = 128
+MAX_METHOD_CHARS = 128
+
+
+def _parse_request_line(line):
+    if not isinstance(line, str) or len(line) > MAX_REQUEST_CHARS:
+        raise ValueError("Backend request exceeds the size limit.")
+    try:
+        request = json.loads(line)
+    except json.JSONDecodeError as exc:
+        raise ValueError("Backend request is not valid JSON.") from exc
+    if not isinstance(request, dict):
+        raise ValueError("Backend request must be a JSON object.")
+    request_id = request.get("id")
+    if isinstance(request_id, bool) or not isinstance(request_id, (str, int)):
+        raise ValueError("Backend request id must be a string or integer.")
+    if isinstance(request_id, str) and len(request_id) > MAX_REQUEST_ID_CHARS:
+        raise ValueError("Backend request id is too long.")
+    method = request.get("method")
+    if not isinstance(method, str) or not method.strip() or len(method) > MAX_METHOD_CHARS:
+        raise ValueError("Backend method must be a non-empty string.")
+    args = request.get("args", {})
+    if not isinstance(args, dict):
+        raise ValueError("Request arguments must be an object.")
+    return {"id": request_id, "method": method.strip(), "args": args}
+
+
 def main():
     for line in sys.stdin:
         request_id = None
