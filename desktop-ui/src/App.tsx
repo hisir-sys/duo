@@ -642,7 +642,7 @@ export default function App() {
           </section>
 
           <DashboardRecentActivity/>
-          <footer className="page-foot"><span>DuoAI Studio · Workspace</span><span>Illustrative metrics · Existing Python backend unchanged</span></footer>
+          <footer className="page-foot"><span>DuoAI Studio · Workspace</span><span>Project records and worker activity · Stored locally</span></footer>
         </div>}
     </main>
     <button className="effects" onClick={()=>setLow(v=>!v)}><i className={low ? "on" : ""}/>{low ? "Low effects on" : "Low effects off"}</button>
