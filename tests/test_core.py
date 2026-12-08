@@ -84,6 +84,18 @@ def test_get_cfg_ignores_non_object_json_root(tmp_path, monkeypatch):
     assert cfg["openai_model"] == core.MODELS["chatgpt"][0]
 
 
+def test_load_att_rejects_symlinked_files(tmp_path):
+    outside = tmp_path / "outside.txt"
+    outside.write_text("external", encoding="utf-8")
+    link = tmp_path / "linked.txt"
+    try:
+        link.symlink_to(outside)
+    except OSError:
+        pytest.skip("File symlinks are unavailable on this platform.")
+    with pytest.raises(ValueError, match="regular, non-symlink"):
+        core.load_att(link)
+
+
 def test_atomic_save_round_trips_json(tmp_path, monkeypatch):
     target = tmp_path / "nested" / "config.json"
     core._save(target, {"name": "DuoAI", "enabled": True})
