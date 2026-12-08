@@ -115,6 +115,14 @@ def test_load_att_rejects_unsupported_image_mime(tmp_path):
         core.load_att(path)
 
 
+def test_load_att_bounds_plain_text_extraction(tmp_path):
+    path = tmp_path / "long.txt"
+    path.write_text("x" * (core.MAX_ATTACHMENT_TEXT_CHARS + 500), encoding="utf-8")
+    result = core.load_att(path)
+    assert len(result["text"]) == core.MAX_ATTACHMENT_TEXT_CHARS
+    assert result["truncated"] is True
+
+
 def test_atomic_save_round_trips_json(tmp_path, monkeypatch):
     target = tmp_path / "nested" / "config.json"
     core._save(target, {"name": "DuoAI", "enabled": True})
