@@ -3,6 +3,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { agents, controlNodes } from "./data/agentCatalog";
 import { workspaceProjects, workspaceFiles, workspaceTasks } from "./data/workspacePreview";
 import type { ProviderInfo } from "./types/providers";
+import type { AppPage } from "./types/app";
 import { Activity, Bell, BookOpen, Check, ChevronDown, Code2, FolderKanban, GitPullRequest, LayoutDashboard, Moon, Search, Settings2, ShieldCheck, Sun, Users, Workflow, Bot, BrainCircuit, FlaskConical, Sparkles, ArrowUpRight, CircleDot, GitBranch, Radio, ListChecks, FileCode2, FileText, Folder, ChevronRight, Plus, Play, Terminal, CircleCheck, CircleDashed, GitCommit, KeyRound, RefreshCw, LoaderCircle, LockKeyhole } from "lucide-react";
 
 
@@ -498,7 +499,7 @@ export default function App() {
   const [backendStatus,setBackendStatus]=useState<"checking"|"online"|"offline">("checking");
   const [projectStats,setProjectStats]=useState({projects:0,tasks:0,outputs:0});
   const [projectRecords,setProjectRecords]=useState<any[]>([]);
-  const [page, setPage] = useState<"Home" | "Projects" | "Agents" | "Master Control Room" | "Workspace" | "Review Center" | "Settings">("Home");
+  const [page, setPage] = useState<AppPage>("Home");
   const [theme, setTheme] = useState<"light" | "dark">(() => {
     const saved = localStorage.getItem("duoai-theme");
     return saved === "dark" ? "dark" : "light";
