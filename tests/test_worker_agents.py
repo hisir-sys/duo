@@ -177,6 +177,14 @@ def test_team_rejects_malformed_dependency_container(tmp_path):
         MasterWorkerTeam(lambda *args: "Done", tmp_path).run(invalid, cfg={})
 
 
+def test_team_rejects_case_variant_task_id_collisions(tmp_path):
+    first = planned("Task")
+    second = planned("task", role="review")
+    invalid = MasterPlan("Goal", "gemini", (first, second), (("Task",), ("task",)))
+    with pytest.raises(ValueError, match="duplicate task identifiers"):
+        MasterWorkerTeam(lambda *args: "Done", tmp_path).run(invalid, cfg={})
+
+
 def test_team_rejects_incomplete_execution_stages(tmp_path):
     invalid = MasterPlan("Goal", "gemini", (planned("code"),), ())
     with pytest.raises(ValueError, match="no execution stages"):
