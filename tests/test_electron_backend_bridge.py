@@ -65,6 +65,21 @@ def test_bridge_main_writes_one_real_json_line_per_request(monkeypatch):
     assert [__import__("json").loads(line)["id"] for line in lines] == [1, 2]
 
 
+def test_bridge_main_logs_operation_timing_without_request_payload(monkeypatch, caplog):
+    import io
+    import logging
+    monkeypatch.setattr(bridge.sys, "stdin", io.StringIO(
+        '{"id":1,"method":"health","args":{"secret":"private-value"}}\\n'
+    ))
+    monkeypatch.setattr(bridge.sys, "stdout", io.StringIO())
+    monkeypatch.setattr(bridge, "dispatch", lambda method, args: {"ok": True})
+    with caplog.at_level(logging.INFO, logger="duo.backend"):
+        bridge.main()
+    assert "request_completed method=health" in caplog.text
+    assert "duration_ms=" in caplog.text
+    assert "private-value" not in caplog.text
+
+
 def test_health_reports_core_without_exposing_credentials(monkeypatch):
     monkeypatch.setattr(bridge, "_provider_state", lambda: [
         {"id": "gemini", "connected": True, "model": "gemini-test"}
