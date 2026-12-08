@@ -338,6 +338,7 @@ class MasterWorkerTeam:
             return WorkerResult(
                 task_id=task_id, role=task.role, provider=task.provider,
                 status="failed", output="", workspace=str(task_root), error=last_error,
+                completed_at=time.time(),
             ), MAX_WORKER_ATTEMPTS
 
         checkpoint("running")
