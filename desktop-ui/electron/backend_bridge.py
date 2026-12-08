@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import hashlib
+import logging
 import os
 import subprocess
 import sys
@@ -14,6 +15,7 @@ import time
 from pathlib import Path
 
 BACKEND_PROTOCOL_VERSION = 1
+logger = logging.getLogger("duo.backend")
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
