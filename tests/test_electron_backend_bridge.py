@@ -80,6 +80,21 @@ def test_bridge_main_logs_operation_timing_without_request_payload(monkeypatch, 
     assert "private-value" not in caplog.text
 
 
+def test_bridge_main_logs_failure_type_without_exception_details(monkeypatch, caplog):
+    import io
+    import logging
+    monkeypatch.setattr(bridge.sys, "stdin", io.StringIO(
+        '{"id":2,"method":"health","args":{}}\\n'
+    ))
+    monkeypatch.setattr(bridge.sys, "stdout", io.StringIO())
+    monkeypatch.setattr(bridge, "dispatch", lambda method, args: (_ for _ in ()).throw(RuntimeError("private-secret")))
+    with caplog.at_level(logging.WARNING, logger="duo.backend"):
+        bridge.main()
+    assert "request_failed method=health" in caplog.text
+    assert "RuntimeError" in caplog.text
+    assert "private-secret" not in caplog.text
+
+
 def test_health_reports_core_without_exposing_credentials(monkeypatch):
     monkeypatch.setattr(bridge, "_provider_state", lambda: [
         {"id": "gemini", "connected": True, "model": "gemini-test"}
