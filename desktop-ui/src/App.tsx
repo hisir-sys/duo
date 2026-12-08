@@ -514,6 +514,20 @@ function SharedMemorySettings() {
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
+  const reload = async () => {
+    if (memory !== savedMemory && !window.confirm("Discard unsaved edits and reload shared memory from disk?")) return;
+    setLoading(true); setError(""); setStatus("");
+    try {
+      const data = await window.duoDesktop.backend.invoke("memory.get");
+      setMemory(data.memory || "");
+      setSavedMemory(data.memory || "");
+      setStatus("Shared memory reloaded from local storage.");
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  };
   const save = async () => {
     if (busy || loading) return;
     setBusy(true); setError(""); setStatus("");
@@ -536,6 +550,7 @@ function SharedMemorySettings() {
     {error && <p className="settings-memory-error" role="alert">{error}</p>}
     {status && <p className="settings-memory-status" role="status">{status}</p>}
     <div className="settings-memory-actions">
+      <button className="project-open-workspace" onClick={reload} disabled={loading || busy}><RefreshCw size={14}/> Reload from disk</button>
       <button className="project-open-workspace" onClick={save} disabled={loading || busy || memory === savedMemory}>{loading ? "Loading memory…" : busy ? "Saving…" : "Save shared memory"}</button>
       <button className="project-open-workspace" onClick={() => { setMemory(savedMemory); setStatus("Unsaved edits discarded."); setError(""); }} disabled={loading || busy || memory === savedMemory}>Discard edits</button>
     </div>
