@@ -64,10 +64,13 @@ def inspect_project(root) -> str:
             except (OSError, UnicodeError):
                 continue
             remaining = MAX_TOTAL_CHARS - total_chars
-            snippet = text[:min(MAX_FILE_CHARS, remaining)]
+            snippet_limit = min(MAX_FILE_CHARS, remaining)
+            snippet = text[:snippet_limit]
             if not snippet:
                 continue
-            selected.append(f"\n--- {relative} ---\n{snippet}")
+            truncated = len(text) > len(snippet) or size > len(text)
+            suffix = "\n[excerpt truncated]" if truncated and len(snippet) + 20 <= remaining else ""
+            selected.append(f"\n--- {relative} ---\n{snippet}{suffix}")
             total_chars += len(snippet)
             if count >= MAX_FILES or total_chars >= MAX_TOTAL_CHARS:
                 break
