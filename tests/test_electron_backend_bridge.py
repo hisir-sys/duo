@@ -50,6 +50,21 @@ def test_bridge_response_encoder_handles_non_serializable_result():
     assert "could not be serialized" in response["error"]
 
 
+def test_bridge_main_writes_one_real_json_line_per_request(monkeypatch):
+    import io
+    monkeypatch.setattr(bridge.sys, "stdin", io.StringIO(
+        '{"id":1,"method":"health","args":{}}\\n'
+        '{"id":2,"method":"health","args":{}}\\n'
+    ))
+    output = io.StringIO()
+    monkeypatch.setattr(bridge.sys, "stdout", output)
+    monkeypatch.setattr(bridge, "dispatch", lambda method, args: {"ok": True})
+    bridge.main()
+    lines = output.getvalue().splitlines()
+    assert len(lines) == 2
+    assert [__import__("json").loads(line)["id"] for line in lines] == [1, 2]
+
+
 def test_health_reports_core_without_exposing_credentials(monkeypatch):
     monkeypatch.setattr(bridge, "_provider_state", lambda: [
         {"id": "gemini", "connected": True, "model": "gemini-test"}
