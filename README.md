@@ -29,6 +29,8 @@ Projects, configuration and shared memory are stored locally under `~/.duoai`. P
 
 `pytest -q`
 
+The Electron/Python bridge currently uses JSON-lines protocol version 1. Backend diagnostics log operation names, duration and error types only; request arguments and credential values are not written to the operation log.
+
 For Windows release validation, follow the [desktop release checklist](docs/release-checklist.md).
 
 ## Build the Windows installer
