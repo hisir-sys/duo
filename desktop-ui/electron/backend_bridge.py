@@ -604,20 +604,18 @@ def main():
     for line in sys.stdin:
         request_id = None
         try:
-            request = json.loads(line)
-            request_id = request.get("id")
-            method = request.get("method")
-            result = dispatch(method, request.get("args", {}))
+            request = _parse_request_line(line)
+            request_id = request["id"]
+            result = dispatch(request["method"], request["args"])
             response = {"id": request_id, "ok": True, "result": result}
         except Exception as exc:
             response = {
-                "id": locals().get("request_id"),
+                "id": request_id,
                 "ok": False,
                 "error": str(exc)[:2000],
             }
-        sys.stdout.write(json.dumps(response, ensure_ascii=False, separators=(",", ":")) + "\n")
+        sys.stdout.write(json.dumps(response, ensure_ascii=False, separators=(",", ":")) + "\\n")
         sys.stdout.flush()
-
 
 if __name__ == "__main__":
     main()
