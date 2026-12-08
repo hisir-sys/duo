@@ -160,6 +160,15 @@ def test_add_mem_deduplicates_entries_and_preserves_existing_memory(tmp_path, mo
     assert content.count("Prefer explicit errors") == 1
 
 
+def test_add_mem_rejects_invalid_payloads(tmp_path, monkeypatch):
+    monkeypatch.setattr(core, "MEM", tmp_path / "memory.md")
+    for invalid in ("not a list", None, {"entry": "value"}):
+        with pytest.raises(ValueError, match="list or tuple"):
+            core.add_mem(invalid)
+    with pytest.raises(ValueError, match="must be text"):
+        core.add_mem(["valid", 123])
+
+
 def test_memory_read_rejects_symlinked_file(tmp_path, monkeypatch):
     memory = tmp_path / "memory.md"
     outside = tmp_path / "outside.md"
