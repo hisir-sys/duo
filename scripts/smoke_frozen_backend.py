@@ -49,8 +49,12 @@ def main() -> None:
     health, providers, projects, runs, memory = responses
     if health.get("backend") != "python-core" or not health.get("provider_status"):
         raise SystemExit(f"Frozen backend health payload is incomplete: {health}")
-    if not providers.get("providers") or not isinstance(providers.get("master_provider"), str):
+    provider_items = providers.get("providers")
+    if not isinstance(provider_items, list) or not provider_items or not isinstance(providers.get("master_provider"), str):
         raise SystemExit(f"Frozen backend provider payload is incomplete: {providers}")
+    if any(not isinstance(item.get("id"), str) or not isinstance(item.get("model"), str)
+           or "api_key" in item for item in provider_items):
+        raise SystemExit(f"Frozen backend provider metadata is invalid or exposes credentials: {provider_items}")
     if not isinstance(projects.get("projects"), list):
         raise SystemExit(f"Frozen backend project payload is invalid: {projects}")
     if not isinstance(runs.get("runs"), list):
