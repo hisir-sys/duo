@@ -41,6 +41,21 @@ def test_get_cfg_repairs_invalid_provider_and_model_values(tmp_path, monkeypatch
     assert cfg["gemini_model"] == "custom-model"
 
 
+def test_set_cfg_rejects_non_object_values():
+    for value in (None, [], "settings"):
+        with pytest.raises(ValueError, match="Configuration must be an object"):
+            core.set_cfg(value)
+
+
+def test_set_cfg_filters_unknown_keys(tmp_path, monkeypatch):
+    target = tmp_path / "config.json"
+    monkeypatch.setattr(core, "CFG", target)
+    core.set_cfg({"gemini_model": "custom", "coding": False, "unexpected": "discard"})
+    assert json.loads(target.read_text("utf-8")) == {
+        "gemini_model": "custom", "coding": False
+    }
+
+
 def test_atomic_save_round_trips_json(tmp_path, monkeypatch):
     target = tmp_path / "nested" / "config.json"
     core._save(target, {"name": "DuoAI", "enabled": True})
