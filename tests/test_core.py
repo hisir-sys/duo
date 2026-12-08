@@ -175,6 +175,17 @@ def test_add_mem_enforces_entry_size_limit(tmp_path, monkeypatch):
         core.add_mem(["x" * 2001])
 
 
+def test_add_mem_concurrent_updates_do_not_overwrite_each_other(tmp_path, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    monkeypatch.setattr(core, "MEM", tmp_path / "memory.md")
+    core.set_mem("# Shared memory\\n")
+    entries = [f"concurrent entry {index}" for index in range(12)]
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        list(pool.map(lambda entry: core.add_mem([entry]), entries))
+    content = core.get_mem()
+    assert all(content.count(entry) == 1 for entry in entries)
+
+
 def test_memory_read_rejects_symlinked_file(tmp_path, monkeypatch):
     memory = tmp_path / "memory.md"
     outside = tmp_path / "outside.md"
