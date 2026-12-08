@@ -147,7 +147,11 @@ def _apply_proposals(run_id, task_id, project_root):
                 backup.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(target, backup)
                 backup_relative = backup.relative_to(task_dir).as_posix()
-            entry = {"path": rel.as_posix(), "existed_before": existed_before, "backup": backup_relative}
+                backup_sha256 = hashlib.sha256(backup.read_bytes()).hexdigest()
+            else:
+                backup_sha256 = None
+            entry = {"path": rel.as_posix(), "existed_before": existed_before,
+                     "backup": backup_relative, "backup_sha256": backup_sha256}
             manifest.append(entry)
             fd, temporary = tempfile.mkstemp(prefix="." + target.name + ".", suffix=".duo-tmp", dir=target.parent)
             try:
