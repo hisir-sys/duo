@@ -351,24 +351,59 @@ def export_code(p):
 
 # ---- attachments ----------------------------------------------------------
 def load_att(path):
-    if os.path.getsize(path) > 15 * 1024 * 1024:
+    source = Path(path).expanduser()
+    if source.is_symlink() or not source.is_file():
+        raise ValueError("Attachment must be a regular, non-symlink file.")
+    size = source.stat().st_size
+    if size > MAX_ATTACHMENT_BYTES:
         raise ValueError("Attachments are limited to 15 MB.")
-    mime = mimetypes.guess_type(path)[0] or "text/plain"
-    name = os.path.basename(path)
+    mime = mimetypes.guess_type(source.name)[0] or "text/plain"
+    name = source.name
     if mime.startswith("image/"):
-        return {"name": name, "kind": "image", "mime": mime, "b64": base64.b64encode(open(path, "rb").read()).decode()}
+        if mime not in ALLOWED_IMAGE_MIMES:
+            raise ValueError("Unsupported image attachment type.")
+        with source.open("rb") as handle:
+            data = handle.read(MAX_ATTACHMENT_BYTES + 1)
+        if len(data) != size:
+            raise ValueError("Attachment changed while it was being read.")
+        if len(data) > MAX_ATTACHMENT_BYTES:
+            raise ValueError("Attachments are limited to 15 MB.")
+        return {"name": name, "kind": "image", "mime": mime,
+                "b64": base64.b64encode(data).decode("ascii")}
+
     try:
-        if path.lower().endswith(".pdf"):
+        if source.suffix.lower() == ".pdf":
             from pypdf import PdfReader
-            text = "\n".join(pg.extract_text() or "" for pg in PdfReader(path).pages)
-        elif path.lower().endswith(".docx"):
+            parts = []
+            total = 0
+            for page in PdfReader(str(source)).pages:
+                remaining = MAX_ATTACHMENT_TEXT_CHARS - total
+                if remaining <= 0:
+                    break
+                snippet = (page.extract_text() or "")[:remaining]
+                parts.append(snippet)
+                total += len(snippet)
+            text = "\n".join(parts)
+        elif source.suffix.lower() == ".docx":
             import docx
-            text = "\n".join(x.text for x in docx.Document(path).paragraphs)
+            parts = []
+            total = 0
+            for paragraph in docx.Document(str(source)).paragraphs:
+                remaining = MAX_ATTACHMENT_TEXT_CHARS - total
+                if remaining <= 0:
+                    break
+                snippet = paragraph.text[:remaining]
+                parts.append(snippet)
+                total += len(snippet)
+            text = "\n".join(parts)
         else:
-            text = open(path, "r", encoding="utf-8", errors="replace").read()
-    except Exception as e:
-        text = f"(could not read file: {e})"
-    return {"name": name, "kind": "text", "text": text[:30000]}
+            with source.open("r", encoding="utf-8", errors="replace") as handle:
+                text = handle.read(MAX_ATTACHMENT_TEXT_CHARS + 1)
+    except Exception as error:
+        text = f"(could not read file: {error})"
+    truncated = len(text) > MAX_ATTACHMENT_TEXT_CHARS
+    return {"name": name, "kind": "text",
+            "text": text[:MAX_ATTACHMENT_TEXT_CHARS], "truncated": truncated}
 
 
 # ---- model calls (streaming) ------------------------------------------------
