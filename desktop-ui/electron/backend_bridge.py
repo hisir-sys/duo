@@ -600,6 +600,18 @@ def _parse_request_line(line):
     return {"id": request_id, "method": method.strip(), "args": args}
 
 
+def _encode_response(response):
+    try:
+        return json.dumps(response, ensure_ascii=False, separators=(",", ":"))
+    except (TypeError, ValueError):
+        fallback = {
+            "id": response.get("id") if isinstance(response, dict) else None,
+            "ok": False,
+            "error": "Backend response could not be serialized.",
+        }
+        return json.dumps(fallback, ensure_ascii=False, separators=(",", ":"))
+
+
 def main():
     for line in sys.stdin:
         request_id = None
