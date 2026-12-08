@@ -69,6 +69,11 @@ def test_claude_uses_anthropic_sdk(monkeypatch):
     assert captured["timeout"] == 120
 
 
+def test_provider_registry_is_immutable():
+    with pytest.raises(TypeError):
+        registry.PROVIDERS["new-provider"] = registry.get_spec("gemini")
+
+
 def test_unknown_provider_is_rejected():
     with pytest.raises(ValueError, match="Unsupported"):
         registry.get_spec("unknown")
