@@ -99,6 +99,15 @@ def test_projects_list_uses_existing_core_storage(monkeypatch):
     assert bridge.dispatch("projects.list", {}) == {"projects": expected}
 
 
+def test_projects_delete_dispatches_to_core(monkeypatch):
+    monkeypatch.setattr(bridge.core, "delete_project", lambda project_id: {
+        "id": project_id, "deleted": True
+    })
+    assert bridge.dispatch("projects.delete", {"project_id": "1234abcd"}) == {
+        "id": "1234abcd", "deleted": True
+    }
+
+
 def test_projects_update_rejects_non_text_fields(monkeypatch):
     monkeypatch.setattr(bridge.core, "list_projects", lambda: [
         {"id": "1234abcd", "name": "Existing", "prompt": "", "tasks": [], "log": []}
