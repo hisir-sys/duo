@@ -48,6 +48,14 @@ def test_master_plan_rejects_invalid_or_unsafe_structure(payload):
         validate_master_plan(payload, goal="Build a feature", provider="gemini")
 
 
+def test_master_plan_rejects_case_variant_duplicate_task_ids():
+    first = task("Build")
+    second = task("build")
+    second["title"] = "A different title"
+    with pytest.raises(ValueError, match="Duplicate task id"):
+        validate_master_plan([first, second], goal="Build", provider="gemini")
+
+
 def test_master_plan_rejects_non_ascii_task_ids():
     with pytest.raises(ValueError, match="unsupported characters"):
         validate_master_plan([task("café")], goal="Build a feature", provider="gemini")
