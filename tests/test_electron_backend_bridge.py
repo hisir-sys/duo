@@ -122,6 +122,11 @@ def test_bridge_request_parser_bounds_method_name_length():
         bridge._parse_request_line(payload)
 
 
+def test_bridge_request_parser_rejects_invalid_json():
+    with pytest.raises(ValueError, match="valid JSON"):
+        bridge._parse_request_line('{"id":1,"method":')
+
+
 def test_health_reports_core_without_exposing_credentials(monkeypatch):
     monkeypatch.setattr(bridge, "_provider_state", lambda: [
         {"id": "gemini", "connected": True, "model": "gemini-test"}
