@@ -122,9 +122,11 @@ def validate_master_plan(payload, *, goal: str, provider: str) -> MasterPlan:
         task_id = _short_text(item.get("id"), f"Task {index} id", 32)
         if not __import__("re").fullmatch(r"[A-Za-z0-9_-]+", task_id):
             raise ValueError(f"Task {index} id contains unsupported characters.")
-        if task_id in seen:
+        normalized_id = task_id.casefold()
+        if normalized_id in seen_normalized:
             raise ValueError(f"Duplicate task id: {task_id}.")
         seen.add(task_id)
+        seen_normalized.add(normalized_id)
 
         role = _short_text(item.get("role"), f"Task {index} role", 20).lower()
         if role not in ROLES:
