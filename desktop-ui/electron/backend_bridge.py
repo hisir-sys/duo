@@ -420,7 +420,7 @@ def dispatch(method, args):
             rel = Path(relative)
             if rel.is_absolute() or rel.drive or not rel.parts or any(p in ("", ".", "..") for p in rel.parts):
                 raise ValueError("Unsafe rollback path.")
-            normalized = rel.as_posix()
+            normalized = rel.as_posix().casefold()
             if normalized in seen_paths:
                 raise ValueError("Rollback manifest contains duplicate file paths.")
             seen_paths.add(normalized)
