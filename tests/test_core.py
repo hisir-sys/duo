@@ -101,6 +101,13 @@ def test_load_att_rejects_non_file_paths(tmp_path):
         core.load_att(tmp_path)
 
 
+def test_load_att_rejects_oversized_file(tmp_path):
+    path = tmp_path / "large.txt"
+    path.write_bytes(b"x" * (core.MAX_ATTACHMENT_BYTES + 1))
+    with pytest.raises(ValueError, match="15 MB"):
+        core.load_att(path)
+
+
 def test_atomic_save_round_trips_json(tmp_path, monkeypatch):
     target = tmp_path / "nested" / "config.json"
     core._save(target, {"name": "DuoAI", "enabled": True})
