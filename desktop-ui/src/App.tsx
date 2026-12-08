@@ -5,6 +5,7 @@ import { workspaceProjects, workspaceFiles, workspaceTasks } from "./data/worksp
 import type { ProviderInfo } from "./types/providers";
 import type { AppPage } from "./types/app";
 import { settingsSections } from "./data/settingsSections";
+import { filterReviewRuns, formatRunTimestamp, summarizeReviewRun } from "./utils/review";
 import { Activity, Bell, BookOpen, Check, ChevronDown, Code2, FolderKanban, GitPullRequest, LayoutDashboard, Moon, Search, Settings2, ShieldCheck, Sun, Users, Workflow, Bot, BrainCircuit, FlaskConical, Sparkles, ArrowUpRight, CircleDot, GitBranch, Radio, ListChecks, FileCode2, FileText, Folder, ChevronRight, Plus, Play, Terminal, CircleCheck, CircleDashed, GitCommit, KeyRound, RefreshCw, LoaderCircle, LockKeyhole } from "lucide-react";
 
 
@@ -221,7 +222,9 @@ function ReviewCenter({ query }: { query: string }) {
     finally{setLoading(false);}
   };
   useEffect(()=>{load();},[]);
-  const selectedRun=runs.find(run=>run.run_id===selectedRunId);
+  const visibleRuns = filterReviewRuns(runs, query);
+  const selectedRun = visibleRuns.find((run:any)=>run.run_id===selectedRunId) ?? visibleRuns[0];
+  const runSummary = summarizeReviewRun(selectedRun);
   const results=(selectedRun?.results||[]).filter((item:any)=>
     (filter==="All roles"||item.role===filter.toLowerCase())&&
     [item.task_id,item.role,item.provider,item.status,item.output,item.error,(item.artifacts||[]).join(" ")].join(" ").toLowerCase().includes(query.toLowerCase())
@@ -241,8 +244,8 @@ function ReviewCenter({ query }: { query: string }) {
     <div className="review-layout">
       <section className="review-queue">
         <div className="review-section-head"><div><label>PERSISTED RUNS</label><h2>Execution history <span>{runs.length}</span></h2></div></div>
-        {runs.map(run=><button key={run.run_id} className={selectedRunId===run.run_id?"review-proposal selected":"review-proposal"} onClick={()=>setSelectedRunId(run.run_id)}>
-          <span className="review-proposal-icon"><GitCommit size={17}/></span><span className="review-proposal-copy"><strong>Run {run.run_id.slice(0,8)}</strong><small>{run.project_id==="adhoc"?"Ad hoc":("Project "+run.project_id)} · {run.status}</small><em><Bot size={12}/>{run.completed||0}/{(run.results||[]).length} completed</em></span>
+        {visibleRuns.map(run=><button key={run.run_id} className={selectedRun?.run_id===run.run_id?"review-proposal selected":"review-proposal"} onClick={()=>setSelectedRunId(run.run_id)}>
+          <span className="review-proposal-icon"><GitCommit size={17}/></span><span className="review-proposal-copy"><strong>Run {run.run_id.slice(0,8)}</strong><small>{run.project_id==="adhoc"?"Ad hoc":("Project "+run.project_id)} · {run.status}</small><em><Bot size={12}/>{run.completed||0}/{(run.results||[]).length} completed</em><em>{formatRunTimestamp(run.created_at)}</em></span>
         </button>)}
       </section>
       <section className="review-detail">
