@@ -256,6 +256,7 @@ function ReviewCenter({ query }: { query: string }) {
           <div className="review-change-stats"><span><Code2 size={14}/>{runSummary.coding} coding tasks</span><span><FlaskConical size={14}/>{runSummary.testing} testing tasks</span><span><ShieldCheck size={14}/>{runSummary.review} review tasks</span><span><FileCode2 size={14}/>{runSummary.artifacts} proposal files</span><span>{runSummary.failed} failed · {runSummary.blocked} blocked</span></div>
           <div className="review-tabs" role="group" aria-label="Filter worker results by role">{["All roles","Coding","Testing","Review","Research"].map(item=><button key={item} className={filter===item?"active":""} aria-pressed={filter===item} onClick={()=>setFilter(item)}>{item}</button>)}</div>
           <div className="review-diff-list">
+            <p className="review-summary-note" aria-live="polite">{results.length} matching worker {results.length===1?"result":"results"}</p>
             {results.map((item:any)=><article className="review-diff-file" key={item.task_id}>
               <div><FileCode2 size={14}/><strong>{item.task_id}</strong><span>{item.role} · {item.provider} · {item.status}</span></div>
               {item.error&&<p className="master-error">{item.error}</p>}
