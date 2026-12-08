@@ -209,6 +209,7 @@ function ReviewCenter({ query }: { query: string }) {
   const [runs,setRuns]=useState<any[]>([]);
   const [selectedRunId,setSelectedRunId]=useState("");
   const [filter,setFilter]=useState("All roles");
+  const [runStatus,setRunStatus]=useState("All statuses");
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState("");
   const load=async()=>{
@@ -222,7 +223,7 @@ function ReviewCenter({ query }: { query: string }) {
     finally{setLoading(false);}
   };
   useEffect(()=>{load();},[]);
-  const visibleRuns = filterReviewRuns(runs, query);
+  const visibleRuns = filterReviewRuns(runs, query, runStatus);
   const selectedRun = visibleRuns.find((run:any)=>run.run_id===selectedRunId) ?? visibleRuns[0];
   const runSummary = summarizeReviewRun(selectedRun);
   const results=(selectedRun?.results||[]).filter((item:any)=>
@@ -243,7 +244,7 @@ function ReviewCenter({ query }: { query: string }) {
     {loading&&runs.length===0?<p className="live-runs-empty">Loading persisted agent runs…</p>:!runs.length?<section className="review-detail review-no-selection"><GitPullRequest size={26}/><strong>No agent runs yet</strong><span>Create a plan and run coding, testing and review agents in Master Control Room.</span></section>:
     <div className="review-layout">
       <section className="review-queue">
-        <div className="review-section-head"><div><label>PERSISTED RUNS</label><h2>Execution history <span>{runs.length}</span></h2></div></div>
+        <div className="review-section-head"><div><label>PERSISTED RUNS</label><h2>Execution history <span>{visibleRuns.length}/{runs.length}</span></h2></div><select className="master-project-select" aria-label="Filter runs by status" value={runStatus} onChange={event=>setRunStatus(event.target.value)}><option>All statuses</option><option>running</option><option>completed</option><option>finished_with_errors</option><option>interrupted</option></select></div>
         {visibleRuns.map(run=><button key={run.run_id} className={selectedRun?.run_id===run.run_id?"review-proposal selected":"review-proposal"} onClick={()=>setSelectedRunId(run.run_id)}>
           <span className="review-proposal-icon"><GitCommit size={17}/></span><span className="review-proposal-copy"><strong>Run {run.run_id.slice(0,8)}</strong><small>{run.project_id==="adhoc"?"Ad hoc":("Project "+run.project_id)} · {run.status}</small><em><Bot size={12}/>{run.completed||0}/{(run.results||[]).length} completed</em><em>{formatRunTimestamp(run.created_at)}</em></span>
         </button>)}
