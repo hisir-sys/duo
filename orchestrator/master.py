@@ -202,13 +202,16 @@ class MasterOrchestrator:
         prompt = f"Project goal:\n{goal}\n\nProject context supplied by the user/app:\n{context or '(none)'}"
         output = self.ask_fn(provider, system, prompt, [], cfg)
         import json
-        if not isinstance(output, str):
-            raise ValueError("The Master returned invalid JSON. Please retry.")
+        if not isinstance(output, str) or len(output) > MAX_PLAN_RESPONSE_CHARS:
+            raise ValueError("The Master returned an invalid or oversized plan response. Please retry.")
         candidate = output.strip()
         if candidate.startswith("```"):
-            candidate = candidate.splitlines()[1] if len(candidate.splitlines()) > 1 else ""
-            if candidate.rstrip().endswith("```"):
-                candidate = candidate.rstrip()[:-3].strip()
+            lines = candidate.splitlines()
+            if lines and lines[0].startswith("```"):
+                lines = lines[1:]
+            if lines and lines[-1].strip() == "```":
+                lines = lines[:-1]
+            candidate = "\n".join(lines).strip()
         decoder = json.JSONDecoder()
         payload = None
         for index, char in enumerate(candidate):
