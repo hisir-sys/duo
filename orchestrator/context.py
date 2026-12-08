@@ -36,7 +36,7 @@ def inspect_project(root) -> str:
         current_path = Path(current)
         dirs[:] = sorted(
             name for name in dirs
-            if name not in IGNORED_DIRS
+            if name.casefold() not in {item.casefold() for item in IGNORED_DIRS}
             and not (current_path / name).is_symlink()
         )
         for filename in sorted(files):
