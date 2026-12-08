@@ -223,9 +223,14 @@ def _test_command(command: str, *, windows: bool | None = None) -> list[str]:
 def _test_environment():
     """Keep ordinary runtime settings but do not expose credential-like variables to project tests."""
     sensitive_tokens = ("KEY", "TOKEN", "SECRET", "PASSWORD", "CREDENTIAL", "AUTH")
+    unsafe_runtime_names = {
+        "PYTHONPATH", "PYTHONHOME", "NODE_OPTIONS", "NODE_PATH",
+        "ELECTRON_RUN_AS_NODE", "QT_PLUGIN_PATH", "QT_QPA_PLATFORM_PLUGIN_PATH",
+    }
     environment = {
         name: value for name, value in os.environ.items()
-        if not any(token in name.upper() for token in sensitive_tokens)
+        if name.upper() not in unsafe_runtime_names
+        and not any(token in name.upper() for token in sensitive_tokens)
     }
     environment["CI"] = "1"
     return environment
