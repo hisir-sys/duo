@@ -124,6 +124,11 @@ def test_model_listing_can_raise_for_connection_test():
         registry.list_models("groq", client, fallback=False)
 
 
+def test_model_listing_falls_back_when_provider_returns_no_models():
+    client = SimpleNamespace(models=SimpleNamespace(list=lambda: SimpleNamespace(data=[])))
+    assert registry.list_models("gemini", client) == list(registry.get_spec("gemini").models)
+
+
 def test_model_listing_returns_provider_models():
     client = SimpleNamespace(
         models=SimpleNamespace(
