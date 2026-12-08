@@ -66,6 +66,13 @@ def test_master_plan_rejects_duplicate_dependencies():
         validate_master_plan([task("base"), task("next", deps=["base", "base"])], goal="Build", provider="gemini")
 
 
+def test_master_plan_rejects_case_variant_duplicate_file_paths():
+    item = task("inspect")
+    item["files"] = ["src/App.tsx", "src/app.tsx"]
+    with pytest.raises(ValueError, match="duplicate file paths"):
+        validate_master_plan([item], goal="Inspect", provider="gemini")
+
+
 def test_master_plan_rejects_duplicate_file_paths():
     item = task("inspect")
     item["files"] = ["src/app.py", "src/app.py"]
