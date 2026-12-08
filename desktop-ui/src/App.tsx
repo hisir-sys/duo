@@ -288,6 +288,25 @@ function ProjectsScreen({ query, onOpenWorkspace }: { query:string; onOpenWorksp
     try{const data=await window.duoDesktop.backend.invoke("projects.create",{name:newName.trim()});setProjects(old=>[...old,data.project].sort((x,y)=>x.name.localeCompare(y.name)));setSelectedId(data.project.id);setNewName("");}
     catch(e){setError((e as Error).message);}finally{setBusy(false);}
   };
+  const duplicate=async()=>{
+    if(!selected||busy)return;
+    setBusy(true);setError("");
+    try{
+      const data=await window.duoDesktop.backend.invoke("projects.duplicate",{project_id:selected.id});
+      setProjects(old=>[...old,data.project].sort((x,y)=>x.name.localeCompare(y.name)));
+      setSelectedId(data.project.id);
+    }catch(e){setError((e as Error).message);}finally{setBusy(false);}
+  };
+  const remove=async()=>{
+    if(!selected||busy)return;
+    if(!window.confirm("Delete this local project record? Saved worker runs and workspace files will be preserved."))return;
+    setBusy(true);setError("");
+    try{
+      await window.duoDesktop.backend.invoke("projects.delete",{project_id:selected.id});
+      setProjects(old=>old.filter(item=>item.id!==selected.id));
+      setSelectedId(current=>current===selected.id?(projects.find(item=>item.id!==selected.id)?.id??null):current);
+    }catch(e){setError((e as Error).message);}finally{setBusy(false);}
+  };
   const visible=projects.filter(project=>(project.name+" "+(project.prompt||"")).toLowerCase().includes(query.toLowerCase()));
   const selected=visible.find(project=>project.id===selectedId)??visible[0];
   const totalTasks=projects.reduce((sum,p)=>sum+(p.tasks?.length||0),0);
