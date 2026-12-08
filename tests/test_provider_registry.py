@@ -134,6 +134,14 @@ def test_strict_model_listing_returns_empty_for_empty_provider_response():
     assert registry.list_models("gemini", client, fallback=False) == []
 
 
+def test_model_listing_deduplicates_and_sorts_provider_ids():
+    client = SimpleNamespace(models=SimpleNamespace(list=lambda: SimpleNamespace(data=[
+        SimpleNamespace(id="model-b"), SimpleNamespace(id="model-a"),
+        SimpleNamespace(id="model-b"), SimpleNamespace(id="model-a"),
+    ])))
+    assert registry.list_models("mistral", client) == ["model-a", "model-b"]
+
+
 def test_model_listing_returns_provider_models():
     client = SimpleNamespace(
         models=SimpleNamespace(
