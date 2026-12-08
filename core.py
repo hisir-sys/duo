@@ -222,16 +222,23 @@ def set_mem(t):
 
 
 def add_mem(lines):
-    existing = get_mem().rstrip()
-    known = {line.strip().lstrip("- ").casefold() for line in existing.splitlines()}
-    additions = []
-    for item in lines:
-        value = str(item).strip()
-        if value and value.casefold() not in known:
-            additions.append(f"- {value}")
-            known.add(value.casefold())
-    if additions:
-        set_mem(existing + "\n" + "\n".join(additions) + "\n")
+    if not isinstance(lines, (list, tuple)):
+        raise ValueError("Memory additions must be a list or tuple of text entries.")
+    if any(not isinstance(item, str) for item in lines):
+        raise ValueError("Every memory addition must be text.")
+    with _MEMORY_LOCK:
+        existing = get_mem().rstrip()
+        known = {line.strip().lstrip("- ").casefold() for line in existing.splitlines()}
+        additions = []
+        for item in lines:
+            value = item.strip()
+            if len(value) > 2000:
+                raise ValueError("Each memory entry is limited to 2,000 characters.")
+            if value and value.casefold() not in known:
+                additions.append(f"- {value}")
+                known.add(value.casefold())
+        if additions:
+            set_mem(existing + "\n" + "\n".join(additions) + "\n")
 
 
 def system_prompt(cfg):
