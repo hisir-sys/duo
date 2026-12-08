@@ -123,6 +123,14 @@ def test_load_att_bounds_plain_text_extraction(tmp_path):
     assert result["truncated"] is True
 
 
+def test_load_att_reports_untruncated_text(tmp_path):
+    path = tmp_path / "short.txt"
+    path.write_text("small attachment", encoding="utf-8")
+    result = core.load_att(path)
+    assert result["text"] == "small attachment"
+    assert result["truncated"] is False
+
+
 def test_atomic_save_round_trips_json(tmp_path, monkeypatch):
     target = tmp_path / "nested" / "config.json"
     core._save(target, {"name": "DuoAI", "enabled": True})
