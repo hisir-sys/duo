@@ -14,6 +14,7 @@ ROLES = {"coding", "testing", "review", "research"}
 MAX_TASKS = 12
 MAX_TITLE = 160
 MAX_INSTRUCTIONS = 12000
+MAX_PLAN_RESPONSE_CHARS = 200_000
 
 
 @dataclass(frozen=True)
