@@ -277,6 +277,11 @@ def test_test_environment_removes_runtime_injection_variables(monkeypatch):
     assert "GEMINI_API_KEY" not in environment
 
 
+def test_test_command_rejects_unlisted_commands():
+    with pytest.raises(ValueError, match="Unsupported test command"):
+        bridge._test_command("custom-shell")
+
+
 def test_test_runner_decodes_byte_output_on_timeout(tmp_path, monkeypatch):
     def timeout(*args, **kwargs):
         raise bridge.subprocess.TimeoutExpired(args[0], 180, output=b"partial bytes", stderr=b"stderr bytes")
