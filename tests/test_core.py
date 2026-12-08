@@ -151,6 +151,15 @@ def test_save_project_normalizes_and_bounds_project_fields(tmp_path, monkeypatch
         core.save_project({**project, "prompt": "x" * 12001})
 
 
+def test_add_mem_deduplicates_entries_and_preserves_existing_memory(tmp_path, monkeypatch):
+    monkeypatch.setattr(core, "MEM", tmp_path / "memory.md")
+    core.set_mem("# Shared memory\\n- Keep tests fast\\n")
+    core.add_mem(["Keep tests fast", "Prefer explicit errors", "  Prefer explicit errors  "])
+    content = core.get_mem()
+    assert content.count("Keep tests fast") == 1
+    assert content.count("Prefer explicit errors") == 1
+
+
 def test_memory_read_rejects_symlinked_file(tmp_path, monkeypatch):
     memory = tmp_path / "memory.md"
     outside = tmp_path / "outside.md"
