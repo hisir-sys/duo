@@ -140,6 +140,13 @@ def test_master_orchestrator_accepts_fenced_json_with_crlf():
     assert master.create_plan("Inspect", provider="gemini", cfg={}).tasks[0].id == "inspect"
 
 
+def test_master_orchestrator_accepts_multiline_fenced_json():
+    payload = json.dumps([task("inspect")], indent=2)
+    response = "Plan follows:\n```json\n" + payload + "\n```"
+    master = MasterOrchestrator(lambda *args: response, provider_names=["gemini"])
+    assert master.create_plan("Inspect", provider="gemini", cfg={}).tasks[0].id == "inspect"
+
+
 def test_master_orchestrator_accepts_fenced_json():
     response = "Here is the plan:\n```json\n" + json.dumps([task("inspect")]) + "\n```"
     master = MasterOrchestrator(lambda *args: response, provider_names=["gemini"])
