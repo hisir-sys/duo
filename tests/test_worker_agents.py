@@ -57,6 +57,7 @@ def test_failed_worker_blocks_dependent_but_not_independent_task(tmp_path):
     result = MasterWorkerTeam(ask, tmp_path).run(p, cfg={})
     statuses = {item["task_id"]: item["status"] for item in result["results"]}
     assert statuses == {"code": "failed", "dependent": "blocked", "independent": "completed"}
+    assert all(item.get("completed_at", 0) > 0 for item in result["results"])
 
 
 @pytest.mark.parametrize("path", ["../outside.py", "/absolute.py", "C:/outside.py", ""])
