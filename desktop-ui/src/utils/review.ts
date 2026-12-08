@@ -29,23 +29,26 @@ export function formatRunTimestamp(value: unknown): string {
   }).format(date);
 }
 
-export function filterReviewRuns(runs: ReviewRun[], query: string): ReviewRun[] {
+export function filterReviewRuns(runs: ReviewRun[], query: string, status = "All statuses"): ReviewRun[] {
   const normalized = query.trim().toLowerCase();
   if (!normalized) return runs;
-  return runs.filter((run) => [
-    run.run_id,
-    run.project_id ?? "",
-    run.status ?? "",
-    ...(run.results ?? []).flatMap((item) => [
-      item.task_id ?? "",
-      item.role ?? "",
-      item.provider ?? "",
-      item.status ?? "",
-      item.output ?? "",
-      item.error ?? "",
-      ...(item.artifacts ?? []),
-    ]),
-  ].join(" ").toLowerCase().includes(normalized));
+  return runs.filter((run) => {
+    if (status !== "All statuses" && run.status !== status) return false;
+    return [
+      run.run_id,
+      run.project_id ?? "",
+      run.status ?? "",
+      ...(run.results ?? []).flatMap((item) => [
+        item.task_id ?? "",
+        item.role ?? "",
+        item.provider ?? "",
+        item.status ?? "",
+        item.output ?? "",
+        item.error ?? "",
+        ...(item.artifacts ?? []),
+      ]),
+    ].join(" ").toLowerCase().includes(normalized);
+  });
 }
 
 export function summarizeReviewRun(run?: ReviewRun) {
