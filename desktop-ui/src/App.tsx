@@ -4,6 +4,7 @@ import { agents, controlNodes } from "./data/agentCatalog";
 import { workspaceProjects, workspaceFiles, workspaceTasks } from "./data/workspacePreview";
 import type { ProviderInfo } from "./types/providers";
 import type { AppPage } from "./types/app";
+import { settingsSections } from "./data/settingsSections";
 import { Activity, Bell, BookOpen, Check, ChevronDown, Code2, FolderKanban, GitPullRequest, LayoutDashboard, Moon, Search, Settings2, ShieldCheck, Sun, Users, Workflow, Bot, BrainCircuit, FlaskConical, Sparkles, ArrowUpRight, CircleDot, GitBranch, Radio, ListChecks, FileCode2, FileText, Folder, ChevronRight, Plus, Play, Terminal, CircleCheck, CircleDashed, GitCommit, KeyRound, RefreshCw, LoaderCircle, LockKeyhole } from "lucide-react";
 
 
@@ -468,7 +469,7 @@ function SettingsScreen({ query, theme, onThemeChange, lowEffects, onLowEffectsC
   const [section,setSection]=useState("Appearance");
   const [notifications,setNotifications]=useState({reviews:true,agentUpdates:true,projectActivity:false,weeklySummary:true});
   const [privacy,setPrivacy]=useState({localHistory:true,diagnostics:false});
-  const sections=[{name:"Profile",icon:Users,description:"Your workspace identity"},{name:"Appearance",icon:Sparkles,description:"Theme and motion"},{name:"AI providers",icon:KeyRound,description:"Secure API connections"},{name:"Notifications",icon:Bell,description:"Choose what appears"},{name:"Privacy & security",icon:ShieldCheck,description:"Local data and diagnostics"},{name:"Workspace",icon:FolderKanban,description:"Workspace preferences"}];
+  const sections = settingsSections;
   const visibleSections=sections.filter(item=>(item.name+" "+item.description).toLowerCase().includes(query.toLowerCase()));
   const toggle=(group:"notifications"|"privacy",key:string,value:boolean)=> {
     if(group==="notifications") setNotifications(old=>({...old,[key]:value}));
