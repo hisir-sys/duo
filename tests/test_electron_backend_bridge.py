@@ -251,6 +251,10 @@ def test_test_runner_explains_missing_test_tool(tmp_path, monkeypatch):
         bridge.dispatch("tests.run", {"project_root": str(tmp_path), "command": "pytest"})
 
 
+def test_test_command_uses_windows_npm_launcher():
+    assert bridge._test_command("npm-build", windows=True) == ["npm.cmd", "run", "build"]
+
+
 def test_test_runner_decodes_byte_output_on_timeout(tmp_path, monkeypatch):
     def timeout(*args, **kwargs):
         raise bridge.subprocess.TimeoutExpired(args[0], 180, output=b"partial bytes", stderr=b"stderr bytes")
