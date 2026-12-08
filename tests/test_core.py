@@ -96,6 +96,11 @@ def test_load_att_rejects_symlinked_files(tmp_path):
         core.load_att(link)
 
 
+def test_load_att_rejects_non_file_paths(tmp_path):
+    with pytest.raises(ValueError, match="regular, non-symlink"):
+        core.load_att(tmp_path)
+
+
 def test_atomic_save_round_trips_json(tmp_path, monkeypatch):
     target = tmp_path / "nested" / "config.json"
     core._save(target, {"name": "DuoAI", "enabled": True})
