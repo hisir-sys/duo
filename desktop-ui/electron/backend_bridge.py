@@ -108,7 +108,7 @@ def _apply_proposals(run_id, task_id, project_root):
         rel = Path(relative)
         if rel.is_absolute() or rel.drive or not rel.parts or any(p in ("", ".", "..") for p in rel.parts):
             raise ValueError("Unsafe proposed file path.")
-        normalized = rel.as_posix()
+        normalized = rel.as_posix().casefold()
         if normalized in seen_artifacts:
             raise ValueError("Proposal artifact list contains duplicate paths.")
         seen_artifacts.add(normalized)
