@@ -626,7 +626,7 @@ def main():
                 "ok": False,
                 "error": str(exc)[:2000],
             }
-        sys.stdout.write(json.dumps(response, ensure_ascii=False, separators=(",", ":")) + "\\n")
+        sys.stdout.write(_encode_response(response) + "\\n")
         sys.stdout.flush()
 
 if __name__ == "__main__":
