@@ -647,7 +647,7 @@ export default function App() {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem("duoai-theme", theme);
   }, [theme]);
-  return <div className={low ? "shell low" : "shell"}>
+  return <AppErrorBoundary><div className={low ? "shell low" : "shell"}>
     <aside className="nav-dock" aria-label="Main navigation">
       <div className="nav-rail">
         <div className="rail-brand" aria-label="DuoAI Studio"><img src="./duo-mark.svg" alt=""/></div>
@@ -739,5 +739,5 @@ export default function App() {
         </div>}
     </main>
     <button className="effects" aria-label={low ? "Disable reduced visual effects" : "Enable reduced visual effects"} aria-pressed={low} onClick={()=>setLow(v=>!v)}><i className={low ? "on" : ""}/>{low ? "Low effects on" : "Low effects off"}</button>
-  </div>;
+  </div></AppErrorBoundary>;
 }
