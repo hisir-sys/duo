@@ -302,6 +302,12 @@ def dispatch(method, args):
             raise ValueError("Project name must be 1–100 characters.")
         return {"project": core.new_project(name.strip())}
 
+    if method == "projects.delete":
+        return core.delete_project(args.get("project_id"))
+
+    if method == "projects.duplicate":
+        return {"project": core.duplicate_project(args.get("project_id"), args.get("name"))}
+
     if method == "projects.get":
         project_id = args.get("project_id")
         project = next((p for p in core.list_projects() if p["id"] == project_id), None)
