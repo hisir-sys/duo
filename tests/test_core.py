@@ -74,6 +74,16 @@ def test_get_cfg_uses_legacy_openai_model_key(tmp_path, monkeypatch):
     assert cfg["chatgpt"] if "chatgpt" in cfg else True
 
 
+def test_get_cfg_ignores_non_object_json_root(tmp_path, monkeypatch):
+    target = tmp_path / "config.json"
+    target.write_text(json.dumps(["not", "a", "settings", "object"]), encoding="utf-8")
+    monkeypatch.setattr(core, "CFG", target)
+    cfg = core.get_cfg()
+    assert cfg["lead"] == "claude"
+    assert cfg["master_provider"] == "gemini"
+    assert cfg["openai_model"] == core.MODELS["chatgpt"][0]
+
+
 def test_atomic_save_round_trips_json(tmp_path, monkeypatch):
     target = tmp_path / "nested" / "config.json"
     core._save(target, {"name": "DuoAI", "enabled": True})
