@@ -227,6 +227,12 @@ def test_duplicate_project_copies_brief_but_not_run_history(tmp_path, monkeypatc
     assert duplicate["log"] == []
 
 
+def test_duplicate_project_rejects_missing_source(tmp_path, monkeypatch):
+    monkeypatch.setattr(core, "PROJ", tmp_path)
+    with pytest.raises(ValueError, match="Project not found"):
+        core.duplicate_project("1234abcd")
+
+
 def test_memory_read_rejects_symlinked_file(tmp_path, monkeypatch):
     memory = tmp_path / "memory.md"
     outside = tmp_path / "outside.md"
