@@ -65,6 +65,12 @@ def test_inspect_project_limits_each_file_excerpt(tmp_path):
     assert len(excerpt.strip()) <= 3000
 
 
+def test_inspect_project_marks_truncated_file_excerpts(tmp_path):
+    (tmp_path / "long.py").write_text("x" * 5000, encoding="utf-8")
+    context = inspect_project(tmp_path)
+    assert "[excerpt truncated]" in context
+
+
 def test_inspect_project_bounds_context_size(tmp_path):
     for index in range(130):
         (tmp_path / f"file_{index:03}.py").write_text("x" * 1000, encoding="utf-8")
