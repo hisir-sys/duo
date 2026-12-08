@@ -134,6 +134,8 @@ def _apply_proposals(run_id, task_id, project_root):
             raise ValueError("Target path escapes the project.")
         if target.is_symlink():
             raise ValueError("Target file cannot be a symlink.")
+        if target.exists() and not target.is_file():
+            raise ValueError("Proposal target must be a regular file.")
         prepared.append((rel, proposal, target, target.exists()))
 
     applied = []
