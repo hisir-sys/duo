@@ -240,8 +240,8 @@ function ReviewCenter({ query }: { query: string }) {
       <article><span className="review-summary-icon findings"><ShieldCheck size={17}/></span><div><strong>{reviewCount.toString().padStart(2,"0")}</strong><small>Review reports</small></div></article>
       <span className="review-summary-note"><CircleDot size={13}/> Loaded from local Python storage</span>
     </section>
-    {error&&<p className="master-error">{error}</p>}
-    {loading&&runs.length===0?<p className="live-runs-empty">Loading persisted agent runs…</p>:!runs.length?<section className="review-detail review-no-selection"><GitPullRequest size={26}/><strong>No agent runs yet</strong><span>Create a plan and run coding, testing and review agents in Master Control Room.</span></section>:
+    {error&&<p className="master-error" role="alert">{error}</p>}
+    {loading&&runs.length===0?<p className="live-runs-empty" role="status" aria-live="polite">Loading persisted agent runs…</p>:!runs.length?<section className="review-detail review-no-selection"><GitPullRequest size={26}/><strong>No agent runs yet</strong><span>Create a plan and run coding, testing and review agents in Master Control Room.</span></section>:
     <div className="review-layout">
       <section className="review-queue">
         <div className="review-section-head"><div><label>PERSISTED RUNS</label><h2>Execution history <span>{visibleRuns.length}/{runs.length}</span></h2></div><select className="master-project-select" aria-label="Filter runs by status" value={runStatus} onChange={event=>setRunStatus(event.target.value)}><option>All statuses</option><option>running</option><option>completed</option><option>finished_with_errors</option><option>interrupted</option></select></div>
