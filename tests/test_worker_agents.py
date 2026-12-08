@@ -60,6 +60,17 @@ def test_failed_worker_blocks_dependent_but_not_independent_task(tmp_path):
 
 
 @pytest.mark.parametrize("path", ["../outside.py", "/absolute.py", "C:/outside.py", ""])
+def test_worker_rejects_case_variant_duplicate_artifact_paths(tmp_path):
+    output = (
+        "```python path=src/App.py\nprint('first')\n```\n"
+        "```python path=src/app.py\nprint('second')\n```"
+    )
+    agent = WorkerAgent("coding", lambda *args: output)
+    with pytest.raises(ValueError, match="duplicate proposed file paths"):
+        agent.run(planned("code"), goal="Goal", provider="gemini", cfg={},
+                  project_context="", prior_results=(), workspace=tmp_path)
+
+
 def test_artifact_path_rejects_escape(tmp_path, path):
     with pytest.raises(ValueError):
         _safe_artifact_path(tmp_path, path)
