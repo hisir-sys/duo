@@ -266,6 +266,7 @@ function ReviewCenter({ query }: { query: string }) {
           </div>
           <div className="review-safety-note"><span><ShieldCheck size={17}/></span><div><strong>Human approval remains explicit.</strong><p>These are actual persisted worker reports. Coding artifacts remain isolated until you inspect and apply them in Master Control Room; application creates backups and supports rollback.</p></div></div>
         </>}
+        {!selectedRun&&<div className="review-detail review-no-selection"><GitPullRequest size={24}/><strong>No matching run selected</strong><span>Change the search or status filter to see persisted runs.</span></div>}
       </section>
     </div>}
     <footer className="page-foot"><span>DuoAI Studio · Live review workspace</span><span>Real saved worker output · No sample approvals</span></footer>
