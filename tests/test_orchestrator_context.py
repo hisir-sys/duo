@@ -51,6 +51,20 @@ def test_inspect_project_excludes_uppercase_private_key_files(tmp_path):
     assert "PRIVATE KEY" not in context
 
 
+def test_inspect_project_ignores_symlinked_files(tmp_path):
+    outside = tmp_path.parent / "outside-context.py"
+    outside.write_text("external content", encoding="utf-8")
+    try:
+        (tmp_path / "linked.py").symlink_to(outside)
+    except OSError:
+        pytest.skip("File symlinks are unavailable on this platform.")
+    (tmp_path / "safe.py").write_text("local content", encoding="utf-8")
+    context = inspect_project(tmp_path)
+    assert "safe.py" in context
+    assert "linked.py" not in context
+    assert "external content" not in context
+
+
 def test_inspect_project_rejects_non_directory(tmp_path):
     file_path = tmp_path / "file.txt"
     file_path.write_text("text", encoding="utf-8")
