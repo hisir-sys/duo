@@ -102,6 +102,12 @@ def test_memory_save_persists_and_returns_normalized_text(monkeypatch):
     assert saved["memory"] == "# Approved context"
 
 
+def test_memory_save_rejects_non_text_payloads():
+    for value in (None, [], {}):
+        with pytest.raises(ValueError, match="Memory must be text"):
+            bridge.dispatch("memory.save", {"memory": value})
+
+
 def test_projects_list_uses_existing_core_storage(monkeypatch):
     expected = [{"id": "1234abcd", "name": "Test project", "tasks": [], "log": []}]
     monkeypatch.setattr(bridge.core, "list_projects", lambda: expected)
