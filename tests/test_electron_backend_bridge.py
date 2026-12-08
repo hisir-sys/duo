@@ -282,6 +282,19 @@ def test_test_command_rejects_unlisted_commands():
         bridge._test_command("custom-shell")
 
 
+def test_test_runner_invokes_windows_npm_without_shell(tmp_path, monkeypatch):
+    captured = {}
+    monkeypatch.setattr(bridge.os, "name", "nt")
+    def fake_run(argv, **kwargs):
+        captured.update(argv=argv, kwargs=kwargs)
+        return type("Result", (), {"returncode": 0, "stdout": "built", "stderr": ""})()
+    monkeypatch.setattr(bridge.subprocess, "run", fake_run)
+    result = bridge.dispatch("tests.run", {"project_root": str(tmp_path), "command": "npm-build"})
+    assert result["passed"] is True
+    assert captured["argv"][:3] == ["npm.cmd", "run", "build"]
+    assert captured["kwargs"]["shell"] is False
+
+
 def test_test_runner_decodes_byte_output_on_timeout(tmp_path, monkeypatch):
     def timeout(*args, **kwargs):
         raise bridge.subprocess.TimeoutExpired(args[0], 180, output=b"partial bytes", stderr=b"stderr bytes")
