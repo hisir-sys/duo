@@ -138,6 +138,15 @@ def test_worker_accepts_project_context_at_size_limit():
     assert result.status == "completed"
 
 
+def test_worker_records_completion_timestamp():
+    agent = WorkerAgent("research", lambda *args: "Done")
+    result = agent.run(planned("research_task", role="research"), goal="Goal",
+                       provider="gemini", cfg={}, project_context="",
+                       prior_results=(), workspace=Path("unused"))
+    assert isinstance(result.completed_at, float)
+    assert result.completed_at > 0
+
+
 def test_worker_rejects_empty_response():
     task = planned("code")
     agent = WorkerAgent("coding", lambda *args: " ")
