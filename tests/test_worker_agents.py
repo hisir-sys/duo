@@ -117,6 +117,16 @@ def test_worker_rejects_oversized_response():
         agent.run(task, goal="Goal", provider="gemini", cfg={}, project_context="",
                   prior_results=(), workspace=Path("unused"))
 
+    
+def test_worker_accepts_response_at_size_limit():
+    from agents.workers import MAX_OUTPUT_CHARS
+    task = planned("research_task", role="research")
+    output = "x" * MAX_OUTPUT_CHARS
+    agent = WorkerAgent("research", lambda *args: output)
+    result = agent.run(task, goal="Goal", provider="gemini", cfg={}, project_context="",
+                       prior_results=(), workspace=Path("unused"))
+    assert result.output == output
+
 
 def test_team_rejects_symlinked_workspace_parent(tmp_path):
     workspace = tmp_path / "workspaces"
