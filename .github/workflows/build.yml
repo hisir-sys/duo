@@ -88,6 +88,7 @@ jobs:
           name: DuoAI-Studio-Windows-Setup
           path: desktop-ui/release/*.exe
           if-no-files-found: error
+          retention-days: 14
       - name: Attach Electron installer to GitHub release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
@@ -141,6 +142,7 @@ jobs:
           name: DuoAI-Windows-Installer
           path: dist-installer/*.exe
           if-no-files-found: error
+          retention-days: 14
       - name: Attach installer to GitHub release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
