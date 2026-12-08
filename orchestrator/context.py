@@ -33,7 +33,7 @@ def inspect_project(root) -> str:
     count = 0
     total_chars = 0
 
-    for current, dirs, files in __import__("os").walk(base, followlinks=False):
+    for current, dirs, files in os.walk(base, followlinks=False):
         current_path = Path(current)
         dirs[:] = sorted(
             name for name in dirs
