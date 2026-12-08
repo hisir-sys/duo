@@ -53,8 +53,8 @@ def test_bridge_response_encoder_handles_non_serializable_result():
 def test_bridge_main_writes_one_real_json_line_per_request(monkeypatch):
     import io
     monkeypatch.setattr(bridge.sys, "stdin", io.StringIO(
-        '{"id":1,"method":"health","args":{}}\\n'
-        '{"id":2,"method":"health","args":{}}\\n'
+        '{"id":1,"method":"health","args":{}}\n'
+        '{"id":2,"method":"health","args":{}}\n'
     ))
     output = io.StringIO()
     monkeypatch.setattr(bridge.sys, "stdout", output)
@@ -69,7 +69,7 @@ def test_bridge_main_logs_operation_timing_without_request_payload(monkeypatch, 
     import io
     import logging
     monkeypatch.setattr(bridge.sys, "stdin", io.StringIO(
-        '{"id":1,"method":"health","args":{"secret":"private-value"}}\\n'
+        '{"id":1,"method":"health","args":{"secret":"private-value"}}\n'
     ))
     monkeypatch.setattr(bridge.sys, "stdout", io.StringIO())
     monkeypatch.setattr(bridge, "dispatch", lambda method, args: {"ok": True})
@@ -84,7 +84,7 @@ def test_bridge_main_logs_failure_type_without_exception_details(monkeypatch, ca
     import io
     import logging
     monkeypatch.setattr(bridge.sys, "stdin", io.StringIO(
-        '{"id":2,"method":"health","args":{}}\\n'
+        '{"id":2,"method":"health","args":{}}\n'
     ))
     monkeypatch.setattr(bridge.sys, "stdout", io.StringIO())
     monkeypatch.setattr(bridge, "dispatch", lambda method, args: (_ for _ in ()).throw(RuntimeError("private-secret")))
