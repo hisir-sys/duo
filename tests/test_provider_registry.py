@@ -32,7 +32,7 @@ def test_openai_compatible_provider_uses_official_endpoint(provider, base_url, m
     assert captured["max_retries"] == 2
 
 
-@pytest.mark.parametrize("timeout", [0, -1, 601, True, "120"])
+@pytest.mark.parametrize("timeout", [0, -1, 0.5, 601, True, "120"])
 def test_client_rejects_invalid_timeouts(timeout):
     with pytest.raises(ValueError, match="timeout"):
         registry.create_client("gemini", "test-key", timeout=timeout)
