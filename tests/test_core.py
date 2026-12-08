@@ -198,6 +198,20 @@ def test_delete_project_removes_only_project_record(tmp_path, monkeypatch):
     assert work.is_dir()
 
 
+def test_delete_project_rejects_symlinked_record(tmp_path, monkeypatch):
+    monkeypatch.setattr(core, "PROJ", tmp_path)
+    outside = tmp_path / "outside.json"
+    outside.write_text(json.dumps({"id": "1234abcd", "name": "external"}), encoding="utf-8")
+    link = tmp_path / "1234abcd.json"
+    try:
+        link.symlink_to(outside)
+    except OSError:
+        pytest.skip("File symlinks are unavailable on this platform.")
+    with pytest.raises(ValueError, match="cannot be a symlink"):
+        core.delete_project("1234abcd")
+    assert outside.exists()
+
+
 def test_memory_read_rejects_symlinked_file(tmp_path, monkeypatch):
     memory = tmp_path / "memory.md"
     outside = tmp_path / "outside.md"
