@@ -8,6 +8,8 @@ PROJ, WORK = HOME / "projects", HOME / "workspaces"
 for d in (PROJ, WORK):
     d.mkdir(parents=True, exist_ok=True)
 CFG, MEM, KEYS = HOME / "config.json", HOME / "memory.md", HOME / "keys.json"
+_CONFIG_LOCK = threading.RLock()
+_MEMORY_LOCK = threading.RLock()
 MODELS = {name: list(spec.models) for name, spec in provider_registry.PROVIDERS.items()}
 MK = {name: f"{name}_model" for name in MODELS}
 MK["chatgpt"] = "openai_model"  # Preserve existing DuoAI user settings.
