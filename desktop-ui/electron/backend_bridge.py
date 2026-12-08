@@ -521,17 +521,12 @@ def dispatch(method, args):
         root = Path(value).expanduser().resolve(strict=True)
         if not root.is_dir():
             raise ValueError("Project folder is not a directory.")
-        allowed = {
-            "pytest": [sys.executable, "-m", "pytest", "-q"],
-            "unittest": [sys.executable, "-m", "unittest", "discover", "-v"],
-            "npm-build": ["npm", "run", "build"],
-            "npm-test": ["npm", "test", "--", "--run"],
-        }
-        if not isinstance(command, str) or command not in allowed:
+        if not isinstance(command, str):
             raise ValueError("Unsupported test command.")
+        argv = _test_command(command)
         started = time.monotonic()
         try:
-            result = subprocess.run(allowed[command], cwd=root, capture_output=True, text=True,
+            result = subprocess.run(argv, cwd=root, capture_output=True, text=True,
                                     timeout=180, shell=False, env=_test_environment())
             combined_output = result.stdout + "\n" + result.stderr
             return {"command": command, "exit_code": result.returncode,
