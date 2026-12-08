@@ -115,6 +115,7 @@ def validate_master_plan(payload, *, goal: str, provider: str) -> MasterPlan:
 
     tasks = []
     seen = set()
+    seen_normalized = set()
     for index, item in enumerate(payload, 1):
         if not isinstance(item, dict):
             raise ValueError(f"Task {index} must be an object.")
