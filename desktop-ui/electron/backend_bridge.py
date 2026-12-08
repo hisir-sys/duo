@@ -634,8 +634,9 @@ def _parse_request_line(line):
     if isinstance(request_id, str) and len(request_id) > MAX_REQUEST_ID_CHARS:
         raise ValueError("Backend request id is too long.")
     method = request.get("method")
-    if not isinstance(method, str) or not method.strip() or len(method) > MAX_METHOD_CHARS:
-        raise ValueError("Backend method must be a non-empty string.")
+    if (not isinstance(method, str) or not method.strip() or len(method) > MAX_METHOD_CHARS
+            or any(ord(char) < 32 for char in method)):
+        raise ValueError("Backend method must be a non-empty, printable string.")
     args = request.get("args", {})
     if not isinstance(args, dict):
         raise ValueError("Request arguments must be an object.")
