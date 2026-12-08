@@ -12,9 +12,10 @@ def main() -> None:
         raise SystemExit(f"Frozen backend not found: {executable}")
     requests = [
         {"id": 1, "method": "health", "args": {}},
-        {"id": 2, "method": "projects.list", "args": {}},
-        {"id": 3, "method": "runs.list_all", "args": {}},
-        {"id": 4, "method": "memory.get", "args": {}},
+        {"id": 2, "method": "providers.list", "args": {}},
+        {"id": 3, "method": "projects.list", "args": {}},
+        {"id": 4, "method": "runs.list_all", "args": {}},
+        {"id": 5, "method": "memory.get", "args": {}},
     ]
     result = subprocess.run(
         [str(executable.resolve())],
