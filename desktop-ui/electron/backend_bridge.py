@@ -655,19 +655,32 @@ def _encode_response(response):
 
 
 def main():
+    logging.basicConfig(
+        stream=sys.stderr,
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(name)s %(message)s",
+    )
     for line in sys.stdin:
         request_id = None
+        method_name = "invalid"
+        started = time.monotonic()
         try:
             request = _parse_request_line(line)
             request_id = request["id"]
-            result = dispatch(request["method"], request["args"])
+            method_name = request["method"]
+            result = dispatch(method_name, request["args"])
             response = {"id": request_id, "ok": True, "result": result}
+            logger.info("request_completed method=%s duration_ms=%d",
+                        method_name, round((time.monotonic() - started) * 1000))
         except Exception as exc:
             response = {
                 "id": request_id,
                 "ok": False,
                 "error": str(exc)[:2000],
             }
+            logger.warning("request_failed method=%s duration_ms=%d error_type=%s",
+                           method_name, round((time.monotonic() - started) * 1000),
+                           type(exc).__name__)
         sys.stdout.write(_encode_response(response) + "\n")
         sys.stdout.flush()
 
