@@ -76,7 +76,7 @@ def test_inspect_project_limits_each_file_excerpt(tmp_path):
     (tmp_path / "large.py").write_text("A" * 100_000, encoding="utf-8")
     context = inspect_project(tmp_path)
     excerpt = context.split("--- large.py ---", 1)[1]
-    assert len(excerpt.strip()) <= 3000
+    assert len(excerpt.strip()) <= 3025  # 3,000 excerpt chars plus truncation marker
 
 
 def test_inspect_project_marks_truncated_file_excerpts(tmp_path):
