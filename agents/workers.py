@@ -143,9 +143,10 @@ def _save_artifacts(output: str, workspace: Path) -> tuple[str, ...]:
         if total > MAX_TOTAL_ARTIFACT_CHARS:
             raise ValueError("Proposed files exceed the 5 MB total limit.")
         path = _safe_artifact_path(workspace / "proposals", relative)
-        if path in seen:
+        normalized_path = relative.replace("\\", "/").casefold()
+        if normalized_path in seen:
             raise ValueError("Worker returned duplicate proposed file paths.")
-        seen.add(path)
+        seen.add(normalized_path)
         _atomic_write(path, content)
         saved.append(path.relative_to(workspace).as_posix())
     return tuple(saved)
