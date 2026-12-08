@@ -186,6 +186,18 @@ def test_add_mem_concurrent_updates_do_not_overwrite_each_other(tmp_path, monkey
     assert all(content.count(entry) == 1 for entry in entries)
 
 
+def test_delete_project_removes_only_project_record(tmp_path, monkeypatch):
+    monkeypatch.setattr(core, "PROJ", tmp_path / "projects")
+    monkeypatch.setattr(core, "WORK", tmp_path / "workspaces")
+    project = core.new_project("Delete me")
+    work = core.WORK / project["id"]
+    work.mkdir(parents=True)
+    result = core.delete_project(project["id"])
+    assert result == {"id": project["id"], "deleted": True}
+    assert not (core.PROJ / f"{project['id']}.json").exists()
+    assert work.is_dir()
+
+
 def test_memory_read_rejects_symlinked_file(tmp_path, monkeypatch):
     memory = tmp_path / "memory.md"
     outside = tmp_path / "outside.md"
