@@ -105,6 +105,11 @@ def test_bridge_request_parser_requires_request_id():
         bridge._parse_request_line('{"method":"health","args":{}}')
 
 
+def test_bridge_request_parser_rejects_boolean_request_id():
+    with pytest.raises(ValueError, match="request id"):
+        bridge._parse_request_line('{"id":true,"method":"health","args":{}}')
+
+
 def test_health_reports_core_without_exposing_credentials(monkeypatch):
     monkeypatch.setattr(bridge, "_provider_state", lambda: [
         {"id": "gemini", "connected": True, "model": "gemini-test"}
