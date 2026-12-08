@@ -227,12 +227,14 @@ def _validate_execution_plan(plan) -> None:
     by_id = {}
     for task in tasks:
         task_id = _safe_component(getattr(task, "id", None), "task id")
-        if task_id in by_id:
+        if task_id.casefold() in {existing.casefold() for existing in by_id}:
             raise ValueError("The Master plan contains duplicate task identifiers.")
         if getattr(task, "role", None) not in ROLE_GUIDANCE:
             raise ValueError(f"Task '{task_id}' has an unsupported worker role.")
         provider_registry.get_spec(getattr(task, "provider", None))
         dependencies = getattr(task, "depends_on", ())
+        if not isinstance(dependencies, (tuple, list)) or any(not isinstance(item, str) for item in dependencies):
+            raise ValueError(f"Task '{task_id}' has invalid dependencies.")
         if len(dependencies) != len(set(dependencies)):
             raise ValueError(f"Task '{task_id}' contains duplicate dependencies.")
         by_id[task_id] = task
