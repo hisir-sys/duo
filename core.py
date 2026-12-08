@@ -63,15 +63,15 @@ def get_cfg():
     saved = _load(CFG, {})
     if isinstance(saved, dict):
         c.update({k: v for k, v in saved.items() if k in c})
-    if c["lead"] not in KN:
+    if not isinstance(c.get("lead"), str) or c["lead"] not in KN:
         c["lead"] = "claude"
-    if c["master_provider"] not in KN:
+    if not isinstance(c.get("master_provider"), str) or c["master_provider"] not in KN:
         c["master_provider"] = "gemini"
-    c["coding"] = bool(c["coding"])
+    c["coding"] = bool(c.get("coding", True))
     for provider in KN:
         key = MK[provider]
-        if not isinstance(c[key], str) or not c[key].strip():
-            c[key] = MODELS[provider][0]
+        model = c.get(key)
+        c[key] = model.strip() if isinstance(model, str) and model.strip() else MODELS[provider][0]
     return c
 
 
