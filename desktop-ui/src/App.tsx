@@ -3,12 +3,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { Activity, Bell, BookOpen, Check, ChevronDown, Code2, FolderKanban, GitPullRequest, LayoutDashboard, Moon, Search, Settings2, ShieldCheck, Sun, Users, Workflow, Bot, BrainCircuit, FlaskConical, Sparkles, ArrowUpRight, CircleDot, GitBranch, Radio, ListChecks, FileCode2, FileText, Folder, ChevronRight, Plus, Play, Terminal, CircleCheck, CircleDashed, GitCommit, KeyRound, RefreshCw, LoaderCircle, LockKeyhole } from "lucide-react";
 
 
-const updates = [
-  ["OR", "Orchestrator prepared a project plan", "Website refresh · 8 minutes ago", "Planning"],
-  ["RV", "Review is waiting for your approval", "API integration · 24 minutes ago", "Review"],
-  ["CD", "Coding worker completed a proposal", "Desktop UI · 1 hour ago", "Completed"],
-  ["RS", "Research notes were added", "Provider comparison · 2 hours ago", "Research"]
-];
+
 
 const agents = [
   { id: "orchestrator", name: "Master Orchestrator", short: "Orchestrator", role: "Planning & coordination", type: "Coordination", icon: BrainCircuit, color: "blue", description: "Coordinates the work. It reads project context, breaks requests into tasks, and routes work to the right specialist.", responsibilities: ["Understand the request and project context", "Create a structured execution plan", "Assign work to specialist agents", "Collect results for a final response"], tools: ["Project context", "Task planning", "Worker routing"], model: "Configured by backend", state: "Role profile" },
@@ -559,7 +554,6 @@ export default function App() {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem("duoai-theme", theme);
   }, [theme]);
-  const visible = updates.filter((row) => row.join(" ").toLowerCase().includes(query.toLowerCase()));
   return <div className={low ? "shell low" : "shell"}>
     <aside className="nav-dock" aria-label="Main navigation">
       <div className="nav-rail">
