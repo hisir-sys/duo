@@ -14,6 +14,11 @@ def test_bridge_request_parser_accepts_valid_request():
     assert request == {"id": 7, "method": "health", "args": {}}
 
 
+def test_bridge_request_parser_rejects_non_object_json():
+    with pytest.raises(ValueError, match="JSON object"):
+        bridge._parse_request_line('["health", {}]')
+
+
 def test_health_reports_core_without_exposing_credentials(monkeypatch):
     monkeypatch.setattr(bridge, "_provider_state", lambda: [
         {"id": "gemini", "connected": True, "model": "gemini-test"}
