@@ -495,6 +495,50 @@ function DashboardRecentActivity() {
   </section>;
 }
 
+function SharedMemorySettings() {
+  const [memory, setMemory] = useState("");
+  const [savedMemory, setSavedMemory] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [status, setStatus] = useState("");
+  useEffect(() => {
+    let active = true;
+    window.duoDesktop.backend.invoke("memory.get")
+      .then(data => {
+        if (!active) return;
+        setMemory(data.memory || "");
+        setSavedMemory(data.memory || "");
+      })
+      .catch(e => { if (active) setError((e as Error).message); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
+  const save = async () => {
+    if (busy || loading) return;
+    setBusy(true); setError(""); setStatus("");
+    try {
+      const data = await window.duoDesktop.backend.invoke("memory.save", { memory });
+      setMemory(data.memory || "");
+      setSavedMemory(data.memory || "");
+      setStatus("Shared memory saved locally.");
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return <div className="settings-memory">
+    <div className="settings-panel-head"><div><label>USER-APPROVED CONTEXT</label><h2>Shared memory</h2><p>Review the notes the Python core includes in AI conversations.</p></div><span className="settings-preview-tag">LOCAL FILE</span></div>
+    <div className="settings-memory-note"><BrainCircuit size={17}/><span>Only save details you want DuoAI to reuse. This file stays in your local ~/.duoai folder.</span></div>
+    <textarea aria-label="Shared memory contents" value={memory} onChange={event => setMemory(event.target.value)} maxLength={100000} rows={16} disabled={loading || busy} placeholder="Add user-approved project context and preferences…"/>
+    <div className="settings-memory-footer"><span>{memory.length.toLocaleString()} / 100,000 characters</span><span>{memory === savedMemory ? "All changes saved" : "Unsaved changes"}</span></div>
+    {error && <p className="settings-memory-error" role="alert">{error}</p>}
+    {status && <p className="settings-memory-status" role="status">{status}</p>}
+    <button className="project-open-workspace" onClick={save} disabled={loading || busy || memory === savedMemory}>{loading ? "Loading memory…" : busy ? "Saving…" : "Save shared memory"}</button>
+  </div>;
+}
+
 function SettingsScreen({ query, theme, onThemeChange, lowEffects, onLowEffectsChange, backendStatus }: { query:string; theme:"light"|"dark"; onThemeChange:(value:"light"|"dark")=>void; lowEffects:boolean; onLowEffectsChange:(value:boolean)=>void; backendStatus:"checking"|"online"|"offline" }) {
   const [section,setSection]=useState("Appearance");
   const [notifications,setNotifications]=useState({reviews:true,agentUpdates:true,projectActivity:false,weeklySummary:true});
