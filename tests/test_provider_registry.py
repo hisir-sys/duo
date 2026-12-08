@@ -129,6 +129,11 @@ def test_model_listing_falls_back_when_provider_returns_no_models():
     assert registry.list_models("gemini", client) == list(registry.get_spec("gemini").models)
 
 
+def test_strict_model_listing_returns_empty_for_empty_provider_response():
+    client = SimpleNamespace(models=SimpleNamespace(list=lambda: SimpleNamespace(data=[])))
+    assert registry.list_models("gemini", client, fallback=False) == []
+
+
 def test_model_listing_returns_provider_models():
     client = SimpleNamespace(
         models=SimpleNamespace(
