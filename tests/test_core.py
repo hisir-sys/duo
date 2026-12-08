@@ -23,6 +23,24 @@ def test_get_cfg_ignores_unknown_saved_settings(tmp_path, monkeypatch):
     assert "unknown_setting" not in cfg
 
 
+def test_get_cfg_repairs_invalid_provider_and_model_values(tmp_path, monkeypatch):
+    target = tmp_path / "config.json"
+    target.write_text(json.dumps({
+        "lead": [],
+        "master_provider": {},
+        "coding": 0,
+        "claude_model": "   ",
+        "gemini_model": "  custom-model  ",
+    }), encoding="utf-8")
+    monkeypatch.setattr(core, "CFG", target)
+    cfg = core.get_cfg()
+    assert cfg["lead"] == "claude"
+    assert cfg["master_provider"] == "gemini"
+    assert cfg["coding"] is False
+    assert cfg["claude_model"] == core.MODELS["claude"][0]
+    assert cfg["gemini_model"] == "custom-model"
+
+
 def test_atomic_save_round_trips_json(tmp_path, monkeypatch):
     target = tmp_path / "nested" / "config.json"
     core._save(target, {"name": "DuoAI", "enabled": True})
