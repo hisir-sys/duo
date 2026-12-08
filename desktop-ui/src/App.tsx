@@ -1,4 +1,4 @@
-import { Component, useEffect, useMemo, useState } from "react";
+import { Component, useEffect, useMemo, useRef, useState } from "react";
 import type { ErrorInfo, ReactNode } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { agents, controlNodes } from "./data/agentCatalog";
@@ -613,6 +613,7 @@ function SettingsScreen({ query, theme, onThemeChange, lowEffects, onLowEffectsC
 
 export default function App() {
   const [query, setQuery] = useState("");
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const [low, setLow] = useState(false);
   const [backendStatus,setBackendStatus]=useState<"checking"|"online"|"offline">("checking");
   const [projectStats,setProjectStats]=useState({projects:0,tasks:0,outputs:0});
@@ -622,6 +623,21 @@ export default function App() {
     const saved = localStorage.getItem("duoai-theme");
     return saved === "dark" ? "dark" : "light";
   });
+  useEffect(() => {
+    const handleSearchShortcut = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const isTyping = !!target && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+      if (event.key === "/" && !isTyping && !event.metaKey && !event.ctrlKey && !event.altKey) {
+        event.preventDefault();
+        searchInputRef.current?.focus();
+      } else if (event.key === "Escape" && target === searchInputRef.current) {
+        setQuery("");
+        searchInputRef.current?.blur();
+      }
+    };
+    window.addEventListener("keydown", handleSearchShortcut);
+    return () => window.removeEventListener("keydown", handleSearchShortcut);
+  }, []);
   useEffect(() => {
     let active=true;
     const ping=()=>window.duoDesktop.backend.invoke("health").then(()=>{if(active)setBackendStatus("online");}).catch(()=>{if(active)setBackendStatus("offline");});
@@ -677,7 +693,7 @@ export default function App() {
         </nav>
         <div className="flyout-subheading">WORK QUEUE</div>
         <button className={page === "Workspace" ? "flyout-link compact active" : "flyout-link compact"} onClick={() => { setPage("Workspace"); setQuery(""); }}><ListChecks size={15}/><span>Tasks</span><small>IN WORKSPACE</small></button>
-        <label className="flyout-search"><Search size={15}/><input aria-label="Search current view" placeholder="Search this view..." value={query} onChange={e => setQuery(e.target.value)}/><kbd>/</kbd></label>
+        <label className="flyout-search"><Search size={15}/><input ref={searchInputRef} aria-label="Search current view (press / to focus, Escape to clear)" placeholder="Search this view..." value={query} onChange={e => setQuery(e.target.value)}/><kbd>/</kbd></label>
         <div className={"flyout-foot "+backendStatus}><span className="connection-dot"/><span>{backendStatus==="online"?"Python core connected":backendStatus==="checking"?"Connecting to Python…":"Python core offline"}</span><small>{backendStatus==="online"?"READY":backendStatus==="checking"?"CHECKING":"OFFLINE"}</small></div>
       </div>
     </aside>
