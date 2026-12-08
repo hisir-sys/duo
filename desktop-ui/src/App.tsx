@@ -464,7 +464,7 @@ function DashboardThroughput() {
   const total=counts.reduce((sum,value)=>sum+value,0);
   const max=Math.max(1,...counts);
   return <article className="editorial-panel throughput-panel">
-    <header className="editorial-panel-head"><div><span className="section-kicker">02 — DELIVERY RHYTHM</span><h2>Task throughput</h2><p>Completed worker tasks over the last seven days.</p></div><span className="chart-period">7 DAYS</span></header>
+    <header className="editorial-panel-head"><div><span className="section-kicker">02 — DELIVERY RHYTHM</span><h2>Task throughput</h2><p>Worker tasks grouped by their completion day over the last seven days.</p></div><span className="chart-period">7 DAYS</span></header>
     <div className="throughput-summary"><strong>{loading?"—":total}</strong><span>completed tasks<br/><b>From saved local worker runs</b></span></div>
     <div className="chart" role="img" aria-label={"Completed tasks by day: "+counts.join(", ")}>
       {counts.map((count,index)=><div key={days[index].toISOString()}><i style={{height:(count?Math.max(8,count/max*70):4)+"px"}}/><small>{days[index].toLocaleDateString(undefined,{weekday:"short"}).toUpperCase()}</small></div>)}
