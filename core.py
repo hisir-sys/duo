@@ -57,7 +57,8 @@ def _save(p, o):
 
 # ---- config, login ------------------------------------------------------
 def get_cfg():
-    c = {key: models[0] for key, models in MODELS.items()}
+    # Use persisted model-key names rather than provider identifiers.
+    c = {MK[name]: spec.models[0] for name, spec in provider_registry.PROVIDERS.items()}
     c.update({"lead": "claude", "master_provider": "gemini", "coding": True})
     saved = _load(CFG, {})
     if isinstance(saved, dict):
