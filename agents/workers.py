@@ -381,7 +381,7 @@ class MasterWorkerTeam:
                                 result = WorkerResult(
                                     task_id=task_id, role=task.role, provider=task.provider,
                                     status="failed", output="", workspace=str(task_root),
-                                    error=str(error)[:2000],
+                                    error=str(error)[:2000], completed_at=time.time(),
                                 )
                                 attempt_count = MAX_WORKER_ATTEMPTS
                             results[task_id] = result
