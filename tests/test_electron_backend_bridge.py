@@ -116,6 +116,12 @@ def test_bridge_request_parser_bounds_string_request_id():
         bridge._parse_request_line(payload)
 
 
+def test_bridge_request_parser_bounds_method_name_length():
+    payload = json.dumps({"id": 1, "method": "x" * (bridge.MAX_METHOD_CHARS + 1)})
+    with pytest.raises(ValueError, match="non-empty"):
+        bridge._parse_request_line(payload)
+
+
 def test_health_reports_core_without_exposing_credentials(monkeypatch):
     monkeypatch.setattr(bridge, "_provider_state", lambda: [
         {"id": "gemini", "connected": True, "model": "gemini-test"}
