@@ -78,8 +78,11 @@ jobs:
         shell: pwsh
         run: |
           $backend = "desktop-ui/release/win-unpacked/resources/backend/DuoAIBackend.exe"
+          $appArchive = "desktop-ui/release/win-unpacked/resources/app.asar"
           if (!(Test-Path $backend)) { throw "Packaged DuoAIBackend.exe is missing from Electron resources" }
           if ((Get-Item $backend).Length -lt 1MB) { throw "Packaged backend executable is unexpectedly small" }
+          if (!(Test-Path $appArchive)) { throw "Packaged Electron app.asar is missing" }
+          if ((Get-Item $appArchive).Length -lt 100KB) { throw "Packaged app.asar is unexpectedly small" }
       - uses: actions/upload-artifact@v4
         with:
           name: DuoAI-Studio-Windows-Setup
