@@ -57,7 +57,10 @@ def inspect_project(root) -> str:
             if path.suffix.lower() not in TEXT_SUFFIXES or total_chars >= MAX_TOTAL_CHARS:
                 continue
             try:
-                text = path.read_text("utf-8")
+                if path.is_symlink():
+                    continue
+                with path.open("r", encoding="utf-8") as handle:
+                    text = handle.read(MAX_FILE_CHARS + 1)
             except (OSError, UnicodeError):
                 continue
             remaining = MAX_TOTAL_CHARS - total_chars
