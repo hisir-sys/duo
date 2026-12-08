@@ -360,7 +360,7 @@ class MasterWorkerTeam:
                             task_id=task_id, role=task.role, provider=task.provider,
                             status="blocked",
                             output="Skipped because a dependency did not complete: " + ", ".join(failed_dependencies),
-                            workspace=str(task_root),
+                            workspace=str(task_root), completed_at=time.time(),
                         )
                         results[task_id] = result
                         attempts[task_id] = 0
