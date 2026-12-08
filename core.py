@@ -59,22 +59,23 @@ def _save(p, o):
 
 # ---- config, login ------------------------------------------------------
 def get_cfg():
-    # Use persisted model-key names rather than provider identifiers.
-    c = {MK[name]: spec.models[0] for name, spec in provider_registry.PROVIDERS.items()}
-    c.update({"lead": "claude", "master_provider": "gemini", "coding": True})
-    saved = _load(CFG, {})
-    if isinstance(saved, dict):
-        c.update({k: v for k, v in saved.items() if k in c})
-    if not isinstance(c.get("lead"), str) or c["lead"] not in KN:
-        c["lead"] = "claude"
-    if not isinstance(c.get("master_provider"), str) or c["master_provider"] not in KN:
-        c["master_provider"] = "gemini"
-    c["coding"] = bool(c.get("coding", True))
-    for provider in KN:
-        key = MK[provider]
-        model = c.get(key)
-        c[key] = model.strip() if isinstance(model, str) and model.strip() else MODELS[provider][0]
-    return c
+    with _CONFIG_LOCK:
+        # Use persisted model-key names rather than provider identifiers.
+        c = {MK[name]: spec.models[0] for name, spec in provider_registry.PROVIDERS.items()}
+        c.update({"lead": "claude", "master_provider": "gemini", "coding": True})
+        saved = _load(CFG, {})
+        if isinstance(saved, dict):
+            c.update({k: v for k, v in saved.items() if k in c})
+        if not isinstance(c.get("lead"), str) or c["lead"] not in KN:
+            c["lead"] = "claude"
+        if not isinstance(c.get("master_provider"), str) or c["master_provider"] not in KN:
+            c["master_provider"] = "gemini"
+        c["coding"] = bool(c.get("coding", True))
+        for provider in KN:
+            key = MK[provider]
+            model = c.get(key)
+            c[key] = model.strip() if isinstance(model, str) and model.strip() else MODELS[provider][0]
+        return c
 
 
 def set_cfg(c):
