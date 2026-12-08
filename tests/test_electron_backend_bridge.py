@@ -35,6 +35,12 @@ def test_bridge_request_parser_enforces_line_size_limit():
         bridge._parse_request_line(oversized)
 
 
+def test_bridge_response_encoder_returns_json_for_normal_response():
+    import json
+    encoded = bridge._encode_response({"id": "abc", "ok": True, "result": {"ready": True}})
+    assert json.loads(encoded)["result"]["ready"] is True
+
+
 def test_health_reports_core_without_exposing_credentials(monkeypatch):
     monkeypatch.setattr(bridge, "_provider_state", lambda: [
         {"id": "gemini", "connected": True, "model": "gemini-test"}
