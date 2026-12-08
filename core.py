@@ -76,7 +76,10 @@ def get_cfg():
 
 
 def set_cfg(c):
-    _save(CFG, c)
+    if not isinstance(c, dict):
+        raise ValueError("Configuration must be an object.")
+    allowed = set(MK.values()) | {"lead", "master_provider", "coding"}
+    _save(CFG, {key: value for key, value in c.items() if key in allowed})
 
 
 def migrate_legacy_keys():
