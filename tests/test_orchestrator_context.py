@@ -29,6 +29,17 @@ def test_inspect_project_excludes_credentials_and_generated_folders(tmp_path):
     assert "secret" not in context
 
 
+def test_inspect_project_ignores_case_variant_generated_directories(tmp_path):
+    generated = tmp_path / "NODE_MODULES"
+    generated.mkdir()
+    (generated / "secret-package.py").write_text("must not be included", encoding="utf-8")
+    (tmp_path / "safe.py").write_text("safe", encoding="utf-8")
+    context = inspect_project(tmp_path)
+    assert "safe.py" in context
+    assert "NODE_MODULES" not in context
+    assert "must not be included" not in context
+
+
 def test_inspect_project_excludes_uppercase_private_key_files(tmp_path):
     (tmp_path / "server.PEM").write_text("PRIVATE KEY", encoding="utf-8")
     (tmp_path / "backup.KEY").write_text("PRIVATE KEY", encoding="utf-8")
