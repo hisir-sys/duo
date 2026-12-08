@@ -596,7 +596,7 @@ export default function App() {
               <h1>A clearer view of<br/><em>what’s moving.</em></h1>
               <p>Projects, agent roles and review work — brought together in one considered workspace.</p>
             </div>
-            <div className="dashboard-heading-side"><span className="sample-pill">SAMPLE WORKSPACE DATA</span><small>Preview metrics remain labelled<br/>{backendStatus==="online"?"Python core connected":"Waiting for Python core"}</small></div>
+            <div className="dashboard-heading-side"><span className="sample-pill">LOCAL WORKSPACE DATA</span><small>Preview metrics remain labelled<br/>{backendStatus==="online"?"Python core connected":"Waiting for Python core"}</small></div>
           </section>
 
           <section className="dashboard-kpis" aria-label="Workspace metrics">
