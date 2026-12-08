@@ -85,6 +85,11 @@ def test_provider_lookup_rejects_invalid_identifier_types(provider):
         registry.get_spec(provider)
 
 
+def test_oversized_api_key_is_rejected_before_client_creation():
+    with pytest.raises(ValueError, match="4,096"):
+        registry.create_client("gemini", "x" * 4097)
+
+
 def test_empty_api_key_is_rejected():
     with pytest.raises(ValueError, match="API key"):
         registry.create_client("gemini", "  ")
