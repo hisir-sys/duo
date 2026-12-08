@@ -535,7 +535,10 @@ function SharedMemorySettings() {
     <div className="settings-memory-footer"><span>{memory.length.toLocaleString()} / 100,000 characters</span><span>{memory === savedMemory ? "All changes saved" : "Unsaved changes"}</span></div>
     {error && <p className="settings-memory-error" role="alert">{error}</p>}
     {status && <p className="settings-memory-status" role="status">{status}</p>}
-    <button className="project-open-workspace" onClick={save} disabled={loading || busy || memory === savedMemory}>{loading ? "Loading memory…" : busy ? "Saving…" : "Save shared memory"}</button>
+    <div className="settings-memory-actions">
+      <button className="project-open-workspace" onClick={save} disabled={loading || busy || memory === savedMemory}>{loading ? "Loading memory…" : busy ? "Saving…" : "Save shared memory"}</button>
+      <button className="project-open-workspace" onClick={() => { setMemory(savedMemory); setStatus("Unsaved edits discarded."); setError(""); }} disabled={loading || busy || memory === savedMemory}>Discard edits</button>
+    </div>
   </div>;
 }
 
