@@ -105,7 +105,7 @@ def test_workspace_inspect_returns_real_files_and_context(tmp_path, monkeypatch)
     monkeypatch.setattr(context, "inspect_project", lambda root: "bounded context")
     result = bridge.dispatch("workspace.inspect", {"project_root": str(tmp_path)})
     assert result["root"] == str(tmp_path.resolve())
-    assert {"path": "src/app.py", "size": 14} in result["files"]
+    assert {"path": "src/app.py", "size": 14, "readable": True} in result["files"]
     assert result["context"] == "bounded context"
 
 
