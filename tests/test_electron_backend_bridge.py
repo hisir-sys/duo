@@ -295,6 +295,12 @@ def test_test_runner_invokes_windows_npm_without_shell(tmp_path, monkeypatch):
     assert captured["kwargs"]["shell"] is False
 
 
+def test_test_runner_rejects_unknown_command_before_spawning(tmp_path, monkeypatch):
+    monkeypatch.setattr(bridge.subprocess, "run", lambda *args, **kwargs: pytest.fail("must not spawn"))
+    with pytest.raises(ValueError, match="Unsupported test command"):
+        bridge.dispatch("tests.run", {"project_root": str(tmp_path), "command": "powershell"})
+
+
 def test_test_runner_decodes_byte_output_on_timeout(tmp_path, monkeypatch):
     def timeout(*args, **kwargs):
         raise bridge.subprocess.TimeoutExpired(args[0], 180, output=b"partial bytes", stderr=b"stderr bytes")
