@@ -86,6 +86,7 @@ def _file_list(value, field: str) -> tuple[str, ...]:
         parts = path.split("/")
         sensitive = {".env", ".env.local", ".env.production", "secrets.json", "credentials.json", "key.json", "keys.json", "id_rsa", "id_ed25519"}
         if (path.startswith("/") or "\\" in path or ":" in path
+                or any(ord(char) < 32 for char in path)
                 or any(part in ("", ".", "..") for part in parts)
                 or any(part.casefold() in sensitive or part.casefold().startswith(".env.")
                        or part.casefold().endswith((".pem", ".key", ".p12", ".pfx")) for part in parts)):
