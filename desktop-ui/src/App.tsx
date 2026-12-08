@@ -668,7 +668,7 @@ export default function App() {
     <aside className="nav-dock" aria-label="Main navigation">
       <div className="nav-rail">
         <div className="rail-brand" aria-label="DuoAI Studio"><img src="./duo-mark.svg" alt=""/></div>
-        <button className={page === "Home" || page === "Projects" || page === "Agents" || page === "Master Control Room" || page === "Workspace" || page === "Review Center" ? "rail-button rail-home active" : "rail-button rail-home"} aria-label="Home" title="Home" onClick={() => { setPage("Home"); setQuery(""); }}>
+        <button className={page === "Home" || page === "Projects" || page === "Agents" || page === "Master Control Room" || page === "Workspace" || page === "Review Center" ? "rail-button rail-home active" : "rail-button rail-home"} aria-label="Home" aria-current={page !== "Settings" ? "page" : undefined} title="Home" onClick={() => { setPage("Home"); setQuery(""); }}>
           <LayoutDashboard size={19}/>
         </button>
         <div className="rail-divider"/>
@@ -677,7 +677,7 @@ export default function App() {
         <span className="rail-glyph" title="Connections · coming later"><Workflow size={18}/></span>
         <span className="rail-glyph" title="Activity · coming later"><Activity size={18}/></span>
         <div className="rail-spacer"/>
-        <button className={page === "Settings" ? "rail-button active" : "rail-button"} aria-label="Settings" title="Settings" onClick={() => { setPage("Settings"); setQuery(""); }}><Settings2 size={18}/></button>
+        <button className={page === "Settings" ? "rail-button active" : "rail-button"} aria-current={page === "Settings" ? "page" : undefined} aria-label="Settings" title="Settings" onClick={() => { setPage("Settings"); setQuery(""); }}><Settings2 size={18}/></button>
         <button className="rail-button rail-theme" aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} title={theme === "dark" ? "Light mode" : "Dark mode"} onClick={() => setTheme(current => current === "dark" ? "light" : "dark")}>{theme === "dark" ? <Sun size={18}/> : <Moon size={18}/>}</button>
       </div>
       <div className="nav-flyout">
