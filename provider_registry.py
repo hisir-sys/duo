@@ -5,6 +5,7 @@ Cerebras expose OpenAI-compatible endpoints; Claude uses the Anthropic SDK.
 """
 from dataclasses import dataclass
 from typing import Mapping
+from types import MappingProxyType
 
 
 @dataclass(frozen=True)
@@ -18,7 +19,7 @@ class ProviderSpec:
     headers: tuple[tuple[str, str], ...] = ()
 
 
-PROVIDERS: Mapping[str, ProviderSpec] = {
+PROVIDERS: Mapping[str, ProviderSpec] = MappingProxyType({
     "claude": ProviderSpec(
         "claude", "ANTHROPIC_API_KEY", "claude-sonnet-5-5",
         ("claude-sonnet-5-5", "claude-opus-5-5", "claude-haiku-5-5"),
@@ -54,7 +55,7 @@ PROVIDERS: Mapping[str, ProviderSpec] = {
         ("llama3.1-8b", "llama-3.3-70b"),
         "https://api.cerebras.ai/v1",
     ),
-}
+})
 
 
 def get_spec(provider: str) -> ProviderSpec:
