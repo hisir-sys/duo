@@ -203,6 +203,23 @@ def _apply_proposals(run_id, task_id, project_root):
     return {"applied": applied, "backup_folder": str(task_dir / "backups")}
 
 
+def _test_command(command: str, *, windows: bool | None = None) -> list[str]:
+    """Return an allow-listed command with the correct platform executable."""
+    commands = {
+        "pytest": [sys.executable, "-m", "pytest", "-q"],
+        "unittest": [sys.executable, "-m", "unittest", "discover", "-v"],
+        "npm-build": ["npm", "run", "build"],
+        "npm-test": ["npm", "test", "--", "--run"],
+    }
+    if command not in commands:
+        raise ValueError("Unsupported test command.")
+    selected = list(commands[command])
+    use_windows = os.name == "nt" if windows is None else windows
+    if use_windows and selected[0] == "npm":
+        selected[0] = "npm.cmd"
+    return selected
+
+
 def _test_environment():
     """Keep ordinary runtime settings but do not expose credential-like variables to project tests."""
     sensitive_tokens = ("KEY", "TOKEN", "SECRET", "PASSWORD", "CREDENTIAL", "AUTH")
