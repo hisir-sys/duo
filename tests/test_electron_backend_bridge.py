@@ -41,6 +41,15 @@ def test_bridge_response_encoder_returns_json_for_normal_response():
     assert json.loads(encoded)["result"]["ready"] is True
 
 
+def test_bridge_response_encoder_handles_non_serializable_result():
+    import json
+    encoded = bridge._encode_response({"id": 9, "ok": True, "result": object()})
+    response = json.loads(encoded)
+    assert response["id"] == 9
+    assert response["ok"] is False
+    assert "could not be serialized" in response["error"]
+
+
 def test_health_reports_core_without_exposing_credentials(monkeypatch):
     monkeypatch.setattr(bridge, "_provider_state", lambda: [
         {"id": "gemini", "connected": True, "model": "gemini-test"}
