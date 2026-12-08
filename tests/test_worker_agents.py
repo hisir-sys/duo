@@ -111,7 +111,7 @@ def test_worker_rejects_empty_response():
 
 
 def test_worker_rejects_oversized_response():
-    task = planned("code")
+    task = planned("research_task", role="research")
     agent = WorkerAgent("research", lambda *args: "x" * 100_001)
     with pytest.raises(ValueError, match="exceeds"):
         agent.run(task, goal="Goal", provider="gemini", cfg={}, project_context="",
