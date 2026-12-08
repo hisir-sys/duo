@@ -1,4 +1,5 @@
 """Read-only, bounded project context collection for the Master Orchestrator."""
+import os
 from pathlib import Path
 
 MAX_FILES = 120
