@@ -58,6 +58,13 @@ def test_inspect_project_rejects_non_directory(tmp_path):
         inspect_project(file_path)
 
 
+def test_inspect_project_limits_each_file_excerpt(tmp_path):
+    (tmp_path / "large.py").write_text("A" * 100_000, encoding="utf-8")
+    context = inspect_project(tmp_path)
+    excerpt = context.split("--- large.py ---", 1)[1]
+    assert len(excerpt.strip()) <= 3000
+
+
 def test_inspect_project_bounds_context_size(tmp_path):
     for index in range(130):
         (tmp_path / f"file_{index:03}.py").write_text("x" * 1000, encoding="utf-8")
