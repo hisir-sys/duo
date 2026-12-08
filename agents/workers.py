@@ -69,6 +69,7 @@ class WorkerResult:
     workspace: str
     artifacts: tuple[str, ...] = ()
     error: str = ""
+    completed_at: float | None = None
 
     def as_dict(self) -> dict:
         return asdict(self)
