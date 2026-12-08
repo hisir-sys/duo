@@ -272,6 +272,34 @@ def save_project(p):
     _save(PROJ / f"{p['id']}.json", p)
 
 
+
+def delete_project(project_id):
+    if not isinstance(project_id, str) or not re.fullmatch(r"[a-f0-9]{8}", project_id):
+        raise ValueError("Invalid project identifier.")
+    path = PROJ / f"{project_id}.json"
+    if path.is_symlink():
+        raise ValueError("Project record cannot be a symlink.")
+    if not path.is_file():
+        raise ValueError("Project not found.")
+    path.unlink()
+    return {"id": project_id, "deleted": True}
+
+
+def duplicate_project(project_id, name=None):
+    if not isinstance(project_id, str) or not re.fullmatch(r"[a-f0-9]{8}", project_id):
+        raise ValueError("Invalid project identifier.")
+    source = next((item for item in list_projects() if item["id"] == project_id), None)
+    if source is None:
+        raise ValueError("Project not found.")
+    duplicate_name = name if name is not None else f"Copy of {source['name']}"
+    if not isinstance(duplicate_name, str) or not duplicate_name.strip() or len(duplicate_name.strip()) > 100:
+        raise ValueError("Project name must contain 1–100 characters.")
+    duplicate = new_project(duplicate_name.strip())
+    duplicate["prompt"] = source.get("prompt", "")
+    save_project(duplicate)
+    return duplicate
+
+
 def list_projects():
     projects = []
     for path in PROJ.glob("*.json"):
