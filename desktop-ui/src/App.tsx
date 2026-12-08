@@ -247,6 +247,7 @@ function ReviewCenter({ query }: { query: string }) {
         {visibleRuns.map(run=><button key={run.run_id} className={selectedRun?.run_id===run.run_id?"review-proposal selected":"review-proposal"} onClick={()=>setSelectedRunId(run.run_id)}>
           <span className="review-proposal-icon"><GitCommit size={17}/></span><span className="review-proposal-copy"><strong>Run {run.run_id.slice(0,8)}</strong><small>{run.project_id==="adhoc"?"Ad hoc":("Project "+run.project_id)} · {run.status}</small><em><Bot size={12}/>{run.completed||0}/{(run.results||[]).length} completed</em><em>{formatRunTimestamp(run.created_at)}</em></span>
         </button>)}
+        {!visibleRuns.length&&<p className="review-empty">No saved runs match this search.</p>}
       </section>
       <section className="review-detail">
         {selectedRun&&<>
