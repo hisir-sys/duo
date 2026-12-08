@@ -57,6 +57,7 @@ def test_health_reports_core_without_exposing_credentials(monkeypatch):
     result = bridge.dispatch("health", {})
     assert result["ok"] is True
     assert result["backend"] == "python-core"
+    assert result["protocol_version"] == bridge.BACKEND_PROTOCOL_VERSION
     assert "api_key" not in result
     assert "secret" not in str(result).lower()
 
