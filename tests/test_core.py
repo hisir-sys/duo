@@ -142,6 +142,14 @@ def test_load_att_encodes_supported_image_bytes(tmp_path):
     assert base64.b64decode(result["b64"]) == payload
 
 
+def test_load_att_truncates_unknown_text_extensions(tmp_path):
+    path = tmp_path / "notes.log"
+    path.write_text("z" * (core.MAX_ATTACHMENT_TEXT_CHARS + 1), encoding="utf-8")
+    result = core.load_att(path)
+    assert result["truncated"] is True
+    assert len(result["text"]) == core.MAX_ATTACHMENT_TEXT_CHARS
+
+
 def test_atomic_save_round_trips_json(tmp_path, monkeypatch):
     target = tmp_path / "nested" / "config.json"
     core._save(target, {"name": "DuoAI", "enabled": True})
