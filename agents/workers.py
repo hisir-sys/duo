@@ -215,6 +215,7 @@ class WorkerAgent:
         return WorkerResult(
             task_id=task_id, role=self.role, provider=provider, status="completed",
             output=output, workspace=str(workspace), artifacts=artifacts,
+            completed_at=time.time(),
         )
 
 
