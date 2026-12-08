@@ -205,11 +205,12 @@ def create_master_plan(goal, project_context="", provider=None, project_root=Non
 
 # ---- global memory.md (read on every call, so it is always in sync) ------
 def get_mem():
-    if MEM.is_symlink():
-        raise RuntimeError("Shared memory file cannot be a symlink.")
-    if not MEM.exists():
-        _atomic_text(MEM, "# Shared memory\n\n")
-    return MEM.read_text("utf-8")
+    with _MEMORY_LOCK:
+        if MEM.is_symlink():
+            raise RuntimeError("Shared memory file cannot be a symlink.")
+        if not MEM.exists():
+            _atomic_text(MEM, "# Shared memory\n\n")
+        return MEM.read_text("utf-8")
 
 
 def set_mem(t):
