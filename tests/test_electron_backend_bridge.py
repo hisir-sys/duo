@@ -95,6 +95,11 @@ def test_bridge_main_logs_failure_type_without_exception_details(monkeypatch, ca
     assert "private-secret" not in caplog.text
 
 
+def test_bridge_request_parser_rejects_control_characters_in_method():
+    with pytest.raises(ValueError, match="printable string"):
+        bridge._parse_request_line('{"id":1,"method":"health\\u0001","args":{}}')
+
+
 def test_health_reports_core_without_exposing_credentials(monkeypatch):
     monkeypatch.setattr(bridge, "_provider_state", lambda: [
         {"id": "gemini", "connected": True, "model": "gemini-test"}
