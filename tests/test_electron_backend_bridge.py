@@ -259,6 +259,24 @@ def test_test_command_keeps_posix_npm_launcher():
     assert bridge._test_command("npm-test", windows=False) == ["npm", "test", "--", "--run"]
 
 
+def test_test_environment_removes_runtime_injection_variables(monkeypatch):
+    monkeypatch.setattr(bridge.os, "environ", {
+        "PATH": "/safe/bin",
+        "PYTHONPATH": "/untrusted/python",
+        "NODE_OPTIONS": "--require=inject.js",
+        "QT_PLUGIN_PATH": "/untrusted/qt",
+        "GEMINI_API_KEY": "secret",
+        "CI": "0",
+    })
+    environment = bridge._test_environment()
+    assert environment["PATH"] == "/safe/bin"
+    assert environment["CI"] == "1"
+    assert "PYTHONPATH" not in environment
+    assert "NODE_OPTIONS" not in environment
+    assert "QT_PLUGIN_PATH" not in environment
+    assert "GEMINI_API_KEY" not in environment
+
+
 def test_test_runner_decodes_byte_output_on_timeout(tmp_path, monkeypatch):
     def timeout(*args, **kwargs):
         raise bridge.subprocess.TimeoutExpired(args[0], 180, output=b"partial bytes", stderr=b"stderr bytes")
