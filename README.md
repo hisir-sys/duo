@@ -29,6 +29,8 @@ Projects, configuration and shared memory are stored locally under `~/.duoai`. P
 
 `pytest -q`
 
+For Windows release validation, follow the [desktop release checklist](docs/release-checklist.md).
+
 ## Build the Windows installer
 
 The repository's GitHub Actions workflow installs the fully pinned `requirements-lock.txt`, runs the tests, builds a PyInstaller application bundle and packages it into a per-user `DuoAI-Setup-1.0.0.exe` using Inno Setup. Push a version tag such as `v1.0.0` to attach the installer to a GitHub Release. The workflow also publishes the installer as a downloadable build artifact.
