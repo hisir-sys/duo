@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { agents, controlNodes } from "./data/agentCatalog";
 import { workspaceProjects, workspaceFiles, workspaceTasks } from "./data/workspacePreview";
+import type { ProviderInfo } from "./types/providers";
 import { Activity, Bell, BookOpen, Check, ChevronDown, Code2, FolderKanban, GitPullRequest, LayoutDashboard, Moon, Search, Settings2, ShieldCheck, Sun, Users, Workflow, Bot, BrainCircuit, FlaskConical, Sparkles, ArrowUpRight, CircleDot, GitBranch, Radio, ListChecks, FileCode2, FileText, Folder, ChevronRight, Plus, Play, Terminal, CircleCheck, CircleDashed, GitCommit, KeyRound, RefreshCw, LoaderCircle, LockKeyhole } from "lucide-react";
 
 
@@ -322,7 +323,6 @@ function ProjectsScreen({ query, onOpenWorkspace }: { query:string; onOpenWorksp
     <footer className="page-foot"><span>DuoAI Studio · Local project directory</span><span>Project records from the existing Python core</span></footer>
   </div>;
 }
-type ProviderInfo = { id:string; label:string; connected:boolean; model:string; models:string[]; master:boolean };
 function ProviderSettings() {
   const [providers,setProviders]=useState<ProviderInfo[]>([]);
   const [master,setMaster]=useState("gemini");
