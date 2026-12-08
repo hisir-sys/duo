@@ -128,6 +128,16 @@ def test_worker_rejects_invalid_or_oversized_project_context(context):
                   prior_results=(), workspace=Path("unused"))
 
 
+def test_worker_accepts_project_context_at_size_limit():
+    from agents.workers import MAX_PRIOR_CONTEXT_CHARS
+    context = "x" * 20000
+    agent = WorkerAgent("research", lambda *args: "Done")
+    result = agent.run(planned("research_task", role="research"), goal="Goal",
+                       provider="gemini", cfg={}, project_context=context,
+                       prior_results=(), workspace=Path("unused"))
+    assert result.status == "completed"
+
+
 def test_worker_rejects_empty_response():
     task = planned("code")
     agent = WorkerAgent("coding", lambda *args: " ")
