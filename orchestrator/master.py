@@ -153,7 +153,8 @@ def validate_master_plan(payload, *, goal: str, provider: str) -> MasterPlan:
         raise ValueError("Task titles must be unique.")
 
     for task in tasks:
-        if len(task.files) != len(set(task.files)):
+        normalized_files = [path.casefold() for path in task.files]
+        if len(normalized_files) != len(set(normalized_files)):
             raise ValueError(f"Task '{task.id}' contains duplicate file paths.")
         if len(task.depends_on) != len(set(task.depends_on)):
             raise ValueError(f"Task '{task.id}' contains duplicate dependencies.")
