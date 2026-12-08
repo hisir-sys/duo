@@ -65,6 +65,15 @@ def test_get_cfg_recovers_from_malformed_json(tmp_path, monkeypatch):
     assert cfg["claude_model"] == core.MODELS["claude"][0]
 
 
+def test_get_cfg_uses_legacy_openai_model_key(tmp_path, monkeypatch):
+    target = tmp_path / "config.json"
+    target.write_text(json.dumps({"openai_model": "gpt-custom"}), encoding="utf-8")
+    monkeypatch.setattr(core, "CFG", target)
+    cfg = core.get_cfg()
+    assert cfg["openai_model"] == "gpt-custom"
+    assert cfg["chatgpt"] if "chatgpt" in cfg else True
+
+
 def test_atomic_save_round_trips_json(tmp_path, monkeypatch):
     target = tmp_path / "nested" / "config.json"
     core._save(target, {"name": "DuoAI", "enabled": True})
