@@ -93,6 +93,15 @@ def test_runs_list_sorts_by_creation_time_and_skips_symlink_folders(tmp_path, mo
     assert [item["run_id"] for item in result] == ["b" * 32, "a" * 32]
 
 
+def test_memory_save_persists_and_returns_normalized_text(monkeypatch):
+    saved = {}
+    monkeypatch.setattr(bridge.core, "set_mem", lambda value: saved.update(memory=value))
+    monkeypatch.setattr(bridge.core, "get_mem", lambda: saved["memory"])
+    result = bridge.dispatch("memory.save", {"memory": "# Approved context"})
+    assert result == {"memory": "# Approved context"}
+    assert saved["memory"] == "# Approved context"
+
+
 def test_projects_list_uses_existing_core_storage(monkeypatch):
     expected = [{"id": "1234abcd", "name": "Test project", "tasks": [], "log": []}]
     monkeypatch.setattr(bridge.core, "list_projects", lambda: expected)
