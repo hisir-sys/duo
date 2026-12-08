@@ -108,6 +108,14 @@ def test_projects_delete_dispatches_to_core(monkeypatch):
     }
 
 
+def test_projects_duplicate_dispatches_to_core(monkeypatch):
+    expected = {"id": "87654321", "name": "Copy", "prompt": "Brief"}
+    monkeypatch.setattr(bridge.core, "duplicate_project", lambda project_id, name: expected)
+    assert bridge.dispatch("projects.duplicate", {
+        "project_id": "1234abcd", "name": "Copy"
+    }) == {"project": expected}
+
+
 def test_projects_update_rejects_non_text_fields(monkeypatch):
     monkeypatch.setattr(bridge.core, "list_projects", lambda: [
         {"id": "1234abcd", "name": "Existing", "prompt": "", "tasks": [], "log": []}
