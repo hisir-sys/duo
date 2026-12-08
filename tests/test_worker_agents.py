@@ -119,6 +119,15 @@ def test_worker_bounds_prior_result_context():
     assert "prior result truncated" in seen["prompt"]
 
 
+@pytest.mark.parametrize("context", [None, "x" * 20001])
+def test_worker_rejects_invalid_or_oversized_project_context(context):
+    agent = WorkerAgent("research", lambda *args: "Done")
+    with pytest.raises(ValueError, match="project context"):
+        agent.run(planned("research_task", role="research"), goal="Goal",
+                  provider="gemini", cfg={}, project_context=context,
+                  prior_results=(), workspace=Path("unused"))
+
+
 def test_worker_rejects_empty_response():
     task = planned("code")
     agent = WorkerAgent("coding", lambda *args: " ")
