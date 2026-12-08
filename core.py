@@ -14,6 +14,9 @@ MODELS = {name: list(spec.models) for name, spec in provider_registry.PROVIDERS.
 MK = {name: f"{name}_model" for name in MODELS}
 MK["chatgpt"] = "openai_model"  # Preserve existing DuoAI user settings.
 KN = {name: spec.key_name for name, spec in provider_registry.PROVIDERS.items()}
+MAX_ATTACHMENT_BYTES = 15 * 1024 * 1024
+MAX_ATTACHMENT_TEXT_CHARS = 30000
+ALLOWED_IMAGE_MIMES = {"image/png", "image/jpeg", "image/webp", "image/gif"}
 CODING = ("You are a principal software engineer. Design before you code, write complete, runnable, "
           "production-quality code with error handling and no placeholders, prefer simple robust solutions, "
           "and add brief tests. Put every file in a fenced block whose info string is `lang path=relative/file.ext`. "
