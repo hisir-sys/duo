@@ -6,6 +6,7 @@ Requests are allow-listed and each response is a single JSON line.
 from __future__ import annotations
 
 import json
+import hashlib
 import os
 import subprocess
 import sys
