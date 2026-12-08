@@ -247,6 +247,7 @@ def dispatch(method, args):
             "ok": True,
             "app": "DuoAI Studio",
             "backend": "python-core",
+            "protocol_version": BACKEND_PROTOCOL_VERSION,
             "providers": len(provider_registry.PROVIDERS),
             "provider_status": _provider_state(),
         }
