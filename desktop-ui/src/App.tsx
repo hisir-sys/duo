@@ -6,7 +6,7 @@ import type { ProviderInfo } from "./types/providers";
 import type { AppPage } from "./types/app";
 import { settingsSections } from "./data/settingsSections";
 import { filterReviewRuns, formatRunTimestamp, summarizeReviewRun } from "./utils/review";
-import { Activity, Bell, BookOpen, Check, ChevronDown, Code2, FolderKanban, GitPullRequest, LayoutDashboard, Moon, Search, Settings2, ShieldCheck, Sun, Users, Workflow, Bot, BrainCircuit, FlaskConical, Sparkles, ArrowUpRight, CircleDot, GitBranch, Radio, ListChecks, FileCode2, FileText, Folder, ChevronRight, Plus, Play, Terminal, CircleCheck, CircleDashed, GitCommit, KeyRound, RefreshCw, LoaderCircle, LockKeyhole } from "lucide-react";
+import { Activity, Bell, BookOpen, Check, ChevronDown, Copy, Trash2, Code2, FolderKanban, GitPullRequest, LayoutDashboard, Moon, Search, Settings2, ShieldCheck, Sun, Users, Workflow, Bot, BrainCircuit, FlaskConical, Sparkles, ArrowUpRight, CircleDot, GitBranch, Radio, ListChecks, FileCode2, FileText, Folder, ChevronRight, Plus, Play, Terminal, CircleCheck, CircleDashed, GitCommit, KeyRound, RefreshCw, LoaderCircle, LockKeyhole } from "lucide-react";
 
 
 
@@ -345,6 +345,10 @@ function ProjectsScreen({ query, onOpenWorkspace }: { query:string; onOpenWorksp
         <div className="project-inspector-section"><label>SAVED TASKS</label><strong>{(selected.tasks||[]).length}</strong></div>
         <div className="project-inspector-section"><label>LOCAL STORAGE</label><strong>~/.duoai/projects</strong></div>
         <button className="project-open-workspace" onClick={onOpenWorkspace}>Open workspace <ArrowUpRight size={15}/></button>
+        <div className="project-action-stack">
+          <button className="project-open-workspace" onClick={duplicate} disabled={busy}><Copy size={14}/> Duplicate project</button>
+          <button className="project-open-workspace" onClick={remove} disabled={busy}><Trash2 size={14}/> Delete project record</button>
+        </div>
         <small className="project-inspector-note">Project records are live. Workspace file editing is not connected yet.</small>
       </aside>:<aside className="project-inspector project-inspector-empty">Select a project to see its overview.</aside>}
     </div>
