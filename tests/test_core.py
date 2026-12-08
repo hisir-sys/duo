@@ -212,6 +212,21 @@ def test_delete_project_rejects_symlinked_record(tmp_path, monkeypatch):
     assert outside.exists()
 
 
+def test_duplicate_project_copies_brief_but_not_run_history(tmp_path, monkeypatch):
+    monkeypatch.setattr(core, "PROJ", tmp_path)
+    source = core.new_project("Original")
+    source["prompt"] = "Build a desktop app"
+    source["tasks"] = [{"title": "old task", "output": "old output"}]
+    source["log"] = ["old run"]
+    core.save_project(source)
+    duplicate = core.duplicate_project(source["id"])
+    assert duplicate["id"] != source["id"]
+    assert duplicate["name"] == "Copy of Original"
+    assert duplicate["prompt"] == "Build a desktop app"
+    assert duplicate["tasks"] == []
+    assert duplicate["log"] == []
+
+
 def test_memory_read_rejects_symlinked_file(tmp_path, monkeypatch):
     memory = tmp_path / "memory.md"
     outside = tmp_path / "outside.md"
