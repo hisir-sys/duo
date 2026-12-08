@@ -5,6 +5,15 @@ import pytest
 import core
 
 
+def test_get_cfg_builds_all_provider_model_keys(tmp_path, monkeypatch):
+    monkeypatch.setattr(core, "CFG", tmp_path / "config.json")
+    cfg = core.get_cfg()
+    assert cfg["claude_model"] == core.MODELS["claude"][0]
+    assert cfg["openai_model"] == core.MODELS["chatgpt"][0]
+    assert cfg["gemini_model"] == core.MODELS["gemini"][0]
+    assert cfg["master_provider"] == "gemini"
+
+
 def test_atomic_save_round_trips_json(tmp_path, monkeypatch):
     target = tmp_path / "nested" / "config.json"
     core._save(target, {"name": "DuoAI", "enabled": True})
