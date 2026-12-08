@@ -648,6 +648,7 @@ export default function App() {
     localStorage.setItem("duoai-theme", theme);
   }, [theme]);
   return <AppErrorBoundary><div className={low ? "shell low" : "shell"}>
+    <a className="skip-link" href="#main-content">Skip to main content</a>
     <aside className="nav-dock" aria-label="Main navigation">
       <div className="nav-rail">
         <div className="rail-brand" aria-label="DuoAI Studio"><img src="./duo-mark.svg" alt=""/></div>
