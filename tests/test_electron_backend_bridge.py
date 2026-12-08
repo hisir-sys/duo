@@ -19,6 +19,16 @@ def test_bridge_request_parser_rejects_non_object_json():
         bridge._parse_request_line('["health", {}]')
 
 
+def test_bridge_request_parser_rejects_invalid_method_and_arguments():
+    for payload in (
+        '{"id":1,"method":"","args":{}}',
+        '{"id":1,"method":7,"args":{}}',
+        '{"id":1,"method":"health","args":[]}',
+    ):
+        with pytest.raises(ValueError):
+            bridge._parse_request_line(payload)
+
+
 def test_health_reports_core_without_exposing_credentials(monkeypatch):
     monkeypatch.setattr(bridge, "_provider_state", lambda: [
         {"id": "gemini", "connected": True, "model": "gemini-test"}
