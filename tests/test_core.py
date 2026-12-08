@@ -169,6 +169,12 @@ def test_add_mem_rejects_invalid_payloads(tmp_path, monkeypatch):
         core.add_mem(["valid", 123])
 
 
+def test_add_mem_enforces_entry_size_limit(tmp_path, monkeypatch):
+    monkeypatch.setattr(core, "MEM", tmp_path / "memory.md")
+    with pytest.raises(ValueError, match="2,000 characters"):
+        core.add_mem(["x" * 2001])
+
+
 def test_memory_read_rejects_symlinked_file(tmp_path, monkeypatch):
     memory = tmp_path / "memory.md"
     outside = tmp_path / "outside.md"
