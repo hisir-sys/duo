@@ -72,6 +72,8 @@ def create_client(provider: str, api_key: str, *, timeout: int = 120, max_retrie
     """Create an SDK client without making a network request."""
     if not isinstance(api_key, str) or not api_key.strip():
         raise ValueError("A non-empty API key is required.")
+    if len(api_key.strip()) > 4096:
+        raise ValueError("API keys are limited to 4,096 characters.")
     if isinstance(timeout, bool) or not isinstance(timeout, (int, float)) or not 1 <= timeout <= 600:
         raise ValueError("Provider timeout must be between 1 and 600 seconds.")
     if isinstance(max_retries, bool) or not isinstance(max_retries, int) or not 0 <= max_retries <= 5:
