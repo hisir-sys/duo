@@ -131,6 +131,17 @@ def test_load_att_reports_untruncated_text(tmp_path):
     assert result["truncated"] is False
 
 
+def test_load_att_encodes_supported_image_bytes(tmp_path):
+    import base64
+    path = tmp_path / "sample.png"
+    payload = b"\x89PNG\r\n\x1a\nsmall-image"
+    path.write_bytes(payload)
+    result = core.load_att(path)
+    assert result["kind"] == "image"
+    assert result["mime"] == "image/png"
+    assert base64.b64decode(result["b64"]) == payload
+
+
 def test_atomic_save_round_trips_json(tmp_path, monkeypatch):
     target = tmp_path / "nested" / "config.json"
     core._save(target, {"name": "DuoAI", "enabled": True})
