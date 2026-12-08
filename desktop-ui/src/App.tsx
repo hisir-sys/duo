@@ -668,12 +668,12 @@ export default function App() {
         <div className="flyout-workspace"><span className="workspace-avatar">D</span><span><b>Personal workspace</b><small>Free workspace</small></span><ChevronDown size={14}/></div>
         <div className="flyout-heading"><span>HOME</span><small>WORKSPACE</small></div>
         <nav className="flyout-links" aria-label="Workspace destinations">
-          <button className={page === "Home" ? "flyout-link active" : "flyout-link"} onClick={() => { setPage("Home"); setQuery(""); }}><LayoutDashboard size={16}/><span>Dashboard</span></button>
-          <button className={page === "Projects" ? "flyout-link active" : "flyout-link"} onClick={() => { setPage("Projects"); setQuery(""); }}><FolderKanban size={16}/><span>Projects</span></button>
-          <button className={page === "Agents" ? "flyout-link active" : "flyout-link"} onClick={() => { setPage("Agents"); setQuery(""); }}><Users size={16}/><span>Agents</span></button>
-          <button className={page === "Master Control Room" ? "flyout-link active" : "flyout-link"} onClick={() => { setPage("Master Control Room"); setQuery(""); }}><Workflow size={16}/><span>Master Orchestrator</span><small>CORE</small></button>
-          <button className={page === "Workspace" ? "flyout-link active" : "flyout-link"} onClick={() => { setPage("Workspace"); setQuery(""); }}><Code2 size={16}/><span>Workspace</span></button>
-          <button className={page === "Review Center" ? "flyout-link active" : "flyout-link"} onClick={() => { setPage("Review Center"); setQuery(""); }}><GitPullRequest size={16}/><span>Review Center</span><i className="flyout-count">3</i></button>
+          <button className={page === "Home" ? "flyout-link active" : "flyout-link"} aria-current={page === "Home" ? "page" : undefined} onClick={() => { setPage("Home"); setQuery(""); }}><LayoutDashboard size={16}/><span>Dashboard</span></button>
+          <button className={page === "Projects" ? "flyout-link active" : "flyout-link"} aria-current={page === "Projects" ? "page" : undefined} onClick={() => { setPage("Projects"); setQuery(""); }}><FolderKanban size={16}/><span>Projects</span></button>
+          <button className={page === "Agents" ? "flyout-link active" : "flyout-link"} aria-current={page === "Agents" ? "page" : undefined} onClick={() => { setPage("Agents"); setQuery(""); }}><Users size={16}/><span>Agents</span></button>
+          <button className={page === "Master Control Room" ? "flyout-link active" : "flyout-link"} aria-current={page === "Master Control Room" ? "page" : undefined} onClick={() => { setPage("Master Control Room"); setQuery(""); }}><Workflow size={16}/><span>Master Orchestrator</span><small>CORE</small></button>
+          <button className={page === "Workspace" ? "flyout-link active" : "flyout-link"} aria-current={page === "Workspace" ? "page" : undefined} onClick={() => { setPage("Workspace"); setQuery(""); }}><Code2 size={16}/><span>Workspace</span></button>
+          <button className={page === "Review Center" ? "flyout-link active" : "flyout-link"} aria-current={page === "Review Center" ? "page" : undefined} onClick={() => { setPage("Review Center"); setQuery(""); }}><GitPullRequest size={16}/><span>Review Center</span><i className="flyout-count">3</i></button>
         </nav>
         <div className="flyout-subheading">WORK QUEUE</div>
         <button className={page === "Workspace" ? "flyout-link compact active" : "flyout-link compact"} onClick={() => { setPage("Workspace"); setQuery(""); }}><ListChecks size={15}/><span>Tasks</span><small>IN WORKSPACE</small></button>
