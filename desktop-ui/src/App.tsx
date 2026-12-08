@@ -530,9 +530,9 @@ function SharedMemorySettings() {
   };
   return <div className="settings-memory">
     <div className="settings-panel-head"><div><label>USER-APPROVED CONTEXT</label><h2>Shared memory</h2><p>Review the notes the Python core includes in AI conversations.</p></div><span className="settings-preview-tag">LOCAL FILE</span></div>
-    <div className="settings-memory-note"><BrainCircuit size={17}/><span>Only save details you want DuoAI to reuse. This file stays in your local ~/.duoai folder.</span></div>
-    <textarea aria-label="Shared memory contents" value={memory} onChange={event => setMemory(event.target.value)} maxLength={100000} rows={16} disabled={loading || busy} placeholder="Add user-approved project context and preferences…"/>
-    <div className="settings-memory-footer"><span className={memory.length > 90000 ? "near-limit" : ""}>{memory.length.toLocaleString()} / 100,000 characters</span><span>{memory === savedMemory ? "All changes saved" : "Unsaved changes"}</span></div>
+    <div className="settings-memory-note" id="shared-memory-help"><BrainCircuit size={17}/><span>Only save details you want DuoAI to reuse. This file stays in your local ~/.duoai folder.</span></div>
+    <textarea aria-label="Shared memory contents" aria-describedby="shared-memory-help shared-memory-count" value={memory} onChange={event => setMemory(event.target.value)} maxLength={100000} rows={16} disabled={loading || busy} placeholder="Add user-approved project context and preferences…"/>
+    <div className="settings-memory-footer" id="shared-memory-count"><span className={memory.length > 90000 ? "near-limit" : ""}>{memory.length.toLocaleString()} / 100,000 characters</span><span>{memory === savedMemory ? "All changes saved" : "Unsaved changes"}</span></div>
     {error && <p className="settings-memory-error" role="alert">{error}</p>}
     {status && <p className="settings-memory-status" role="status">{status}</p>}
     <div className="settings-memory-actions">
