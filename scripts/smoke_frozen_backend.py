@@ -36,6 +36,7 @@ def main() -> None:
         raise SystemExit(f"Frozen backend returned no JSON response.\n{result.stderr[-4000:]}")
     if len(lines) != len(requests):
         raise SystemExit(f"Frozen backend returned {len(lines)} responses for {len(requests)} requests.")
+    responses = []
     for expected, line in zip(requests, lines):
         try:
             response = json.loads(line)
@@ -43,6 +44,19 @@ def main() -> None:
             raise SystemExit(f"Frozen backend returned invalid JSON: {line[:1000]}") from error
         if response.get("id") != expected["id"] or response.get("ok") is not True:
             raise SystemExit(f"Frozen backend {expected['method']} check failed: {response}")
+        responses.append(response.get("result"))
+
+    health, providers, projects, runs, memory = responses
+    if health.get("backend") != "python-core" or not health.get("provider_status"):
+        raise SystemExit(f"Frozen backend health payload is incomplete: {health}")
+    if not providers.get("providers") or not isinstance(providers.get("master_provider"), str):
+        raise SystemExit(f"Frozen backend provider payload is incomplete: {providers}")
+    if not isinstance(projects.get("projects"), list):
+        raise SystemExit(f"Frozen backend project payload is invalid: {projects}")
+    if not isinstance(runs.get("runs"), list):
+        raise SystemExit(f"Frozen backend run payload is invalid: {runs}")
+    if not isinstance(memory.get("memory"), str):
+        raise SystemExit(f"Frozen backend memory payload is invalid: {memory}")
     print("Frozen DuoAI backend multi-operation smoke check passed.")
 
 
