@@ -14,6 +14,15 @@ def test_get_cfg_builds_all_provider_model_keys(tmp_path, monkeypatch):
     assert cfg["master_provider"] == "gemini"
 
 
+def test_get_cfg_ignores_unknown_saved_settings(tmp_path, monkeypatch):
+    target = tmp_path / "config.json"
+    target.write_text(json.dumps({"unknown_setting": "ignored", "gemini_model": "custom-model"}), encoding="utf-8")
+    monkeypatch.setattr(core, "CFG", target)
+    cfg = core.get_cfg()
+    assert cfg["gemini_model"] == "custom-model"
+    assert "unknown_setting" not in cfg
+
+
 def test_atomic_save_round_trips_json(tmp_path, monkeypatch):
     target = tmp_path / "nested" / "config.json"
     core._save(target, {"name": "DuoAI", "enabled": True})
