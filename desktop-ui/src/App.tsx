@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { Component, useEffect, useMemo, useState } from "react";
+import type { ErrorInfo, ReactNode } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { agents, controlNodes } from "./data/agentCatalog";
 import { workspaceProjects, workspaceFiles, workspaceTasks } from "./data/workspacePreview";
@@ -12,6 +13,29 @@ import { Activity, Bell, BookOpen, Check, ChevronDown, Copy, Trash2, Code2, Fold
 
 
 
+
+class AppErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error("DuoAI renderer error", error, info);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return <main className="app-error-boundary" role="alert">
+        <h1>DuoAI Studio hit an unexpected error.</h1>
+        <p>Your locally saved projects and worker runs have not been deleted.</p>
+        <button onClick={() => window.location.reload()}>Reload app</button>
+      </main>;
+    }
+    return this.props.children;
+  }
+}
 
 function AgentsScreen({ query }: { query: string }) {
   const [filter, setFilter] = useState("All profiles");
