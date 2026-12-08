@@ -463,6 +463,13 @@ def dispatch(method, args):
                 resolved_backup = backup.resolve(strict=True)
                 if task_dir not in resolved_backup.parents or not resolved_backup.is_file():
                     raise ValueError("A required backup is missing or outside the saved run.")
+                expected_hash = entry.get("backup_sha256")
+                if expected_hash is not None:
+                    if not isinstance(expected_hash, str) or not re.fullmatch(r"[a-f0-9]{64}", expected_hash):
+                        raise ValueError("Rollback manifest contains an invalid backup hash.")
+                    actual_hash = hashlib.sha256(backup.read_bytes()).hexdigest()
+                    if actual_hash != expected_hash:
+                        raise ValueError("A required backup failed its integrity check.")
             prepared.append((rel, target, existed_before, backup))
 
         restored = []
