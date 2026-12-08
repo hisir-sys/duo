@@ -484,7 +484,7 @@ function DashboardRecentActivity() {
     }).catch(e=>{if(active)setError((e as Error).message);}).finally(()=>{if(active)setLoading(false);});
     return ()=>{active=false;};
   },[]);
-  const entries=runs.flatMap(run=>(run.results||[]).map((item:any)=>({...item,run_id:run.run_id,created_at:run.created_at})))
+  const entries=runs.flatMap(run=>(run.results||[]).map((item:any)=>({...item,run_id:run.run_id,created_at:item.completed_at||run.created_at})))
     .sort((a,b)=>(b.created_at||0)-(a.created_at||0)).slice(0,4);
   return <section className="editorial-panel activity-panel">
     <header className="editorial-panel-head"><div><span className="section-kicker">06 — RECENT SIGNAL</span><h2>Worker activity</h2><p>Latest persisted results from local agent runs.</p></div><span className="sample-pill">LOCAL HISTORY</span></header>
