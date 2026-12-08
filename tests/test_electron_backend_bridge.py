@@ -29,6 +29,12 @@ def test_bridge_request_parser_rejects_invalid_method_and_arguments():
             bridge._parse_request_line(payload)
 
 
+def test_bridge_request_parser_enforces_line_size_limit():
+    oversized = " " * (bridge.MAX_REQUEST_CHARS + 1)
+    with pytest.raises(ValueError, match="size limit"):
+        bridge._parse_request_line(oversized)
+
+
 def test_health_reports_core_without_exposing_credentials(monkeypatch):
     monkeypatch.setattr(bridge, "_provider_state", lambda: [
         {"id": "gemini", "connected": True, "model": "gemini-test"}
