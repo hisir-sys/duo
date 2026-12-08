@@ -142,6 +142,12 @@ def test_model_listing_deduplicates_and_sorts_provider_ids():
     assert registry.list_models("mistral", client) == ["model-a", "model-b"]
 
 
+def test_model_listing_rejects_response_without_data_when_strict():
+    client = SimpleNamespace(models=SimpleNamespace(list=lambda: SimpleNamespace()))
+    with pytest.raises(AttributeError):
+        registry.list_models("gemini", client, fallback=False)
+
+
 def test_model_listing_returns_provider_models():
     client = SimpleNamespace(
         models=SimpleNamespace(
