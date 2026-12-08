@@ -645,6 +645,6 @@ export default function App() {
           <footer className="page-foot"><span>DuoAI Studio · Workspace</span><span>Project records and worker activity · Stored locally</span></footer>
         </div>}
     </main>
-    <button className="effects" onClick={()=>setLow(v=>!v)}><i className={low ? "on" : ""}/>{low ? "Low effects on" : "Low effects off"}</button>
+    <button className="effects" aria-label={low ? "Disable reduced visual effects" : "Enable reduced visual effects"} aria-pressed={low} onClick={()=>setLow(v=>!v)}><i className={low ? "on" : ""}/>{low ? "Low effects on" : "Low effects off"}</button>
   </div>;
 }
