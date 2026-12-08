@@ -71,6 +71,13 @@ def test_inspect_project_marks_truncated_file_excerpts(tmp_path):
     assert "[excerpt truncated]" in context
 
 
+def test_inspect_project_orders_file_inventory_deterministically(tmp_path):
+    (tmp_path / "zeta.py").write_text("z", encoding="utf-8")
+    (tmp_path / "alpha.py").write_text("a", encoding="utf-8")
+    context = inspect_project(tmp_path)
+    assert context.index("alpha.py") < context.index("zeta.py")
+
+
 def test_inspect_project_bounds_context_size(tmp_path):
     for index in range(130):
         (tmp_path / f"file_{index:03}.py").write_text("x" * 1000, encoding="utf-8")
