@@ -56,6 +56,15 @@ def test_set_cfg_filters_unknown_keys(tmp_path, monkeypatch):
     }
 
 
+def test_get_cfg_recovers_from_malformed_json(tmp_path, monkeypatch):
+    target = tmp_path / "config.json"
+    target.write_text("{broken", encoding="utf-8")
+    monkeypatch.setattr(core, "CFG", target)
+    cfg = core.get_cfg()
+    assert cfg["master_provider"] == "gemini"
+    assert cfg["claude_model"] == core.MODELS["claude"][0]
+
+
 def test_atomic_save_round_trips_json(tmp_path, monkeypatch):
     target = tmp_path / "nested" / "config.json"
     core._save(target, {"name": "DuoAI", "enabled": True})
