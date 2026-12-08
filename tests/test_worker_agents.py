@@ -168,6 +168,15 @@ def test_team_rejects_symlinked_workspace_parent(tmp_path):
     assert not outside.exists()
 
 
+def test_team_rejects_malformed_dependency_container(tmp_path):
+    invalid_task = SimpleNamespace(
+        id="code", role="coding", provider="gemini", depends_on=None
+    )
+    invalid = MasterPlan("Goal", "gemini", (invalid_task,), (("code",),))
+    with pytest.raises(ValueError, match="invalid dependencies"):
+        MasterWorkerTeam(lambda *args: "Done", tmp_path).run(invalid, cfg={})
+
+
 def test_team_rejects_incomplete_execution_stages(tmp_path):
     invalid = MasterPlan("Goal", "gemini", (planned("code"),), ())
     with pytest.raises(ValueError, match="no execution stages"):
