@@ -98,3 +98,21 @@ main { min-width: 0; }
   border-radius: var(--apple-radius-small);
   background: var(--apple-surface-raised);
 }
+
+
+/* Part 01 · shared surfaces */
+.editorial-panel, .kpi-card, .agent-summary article, .agent-list-panel, .agent-detail,
+.agent-flow-note, .master-console, .master-plan-panel, .master-run-panel,
+.control-map-panel, .control-detail, .workspace-project-strip, .workspace-files-panel,
+.workspace-editor-panel, .workspace-tasks-panel, .review-summary, .review-queue,
+.review-detail, .review-safety-note, .projects-summary article, .project-card,
+.project-inspector, .settings-nav, .settings-panel, .settings-info, .settings-note {
+  border-color: var(--apple-edge);
+  border-radius: var(--apple-radius-medium);
+  box-shadow: var(--apple-shadow);
+}
+.editorial-panel, .agent-list-panel, .agent-detail, .control-map-panel, .control-detail,
+.workspace-files-panel, .workspace-editor-panel, .workspace-tasks-panel,
+.review-queue, .review-detail, .project-inspector, .settings-nav, .settings-panel {
+  background: var(--apple-surface);
+}
