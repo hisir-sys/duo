@@ -79,3 +79,22 @@ main { min-width: 0; }
 :root[data-theme="dark"] .nav-flyout { border-color: var(--apple-edge-strong); }
 .rail-button, .rail-glyph, .flyout-link { transition: background .2s var(--apple-ease), color .2s var(--apple-ease), transform .2s var(--apple-ease); }
 .rail-button:hover, .flyout-link:hover { background: var(--apple-accent-soft); }
+
+
+/* Part 01 · top chrome */
+.topbar {
+  border: 1px solid var(--apple-edge);
+  border-radius: 20px;
+  background: var(--apple-surface);
+  box-shadow: var(--apple-shadow);
+  -webkit-backdrop-filter: blur(var(--apple-blur)) saturate(180%);
+  backdrop-filter: blur(var(--apple-blur)) saturate(180%);
+}
+:root[data-theme="dark"] .topbar { border-color: var(--apple-edge-strong); background: var(--apple-surface); }
+.crumb, .bridge { color: var(--apple-secondary); }
+.crumb b { color: var(--apple-ink); }
+.icon-btn, .flyout-search, .flyout-workspace {
+  border-color: var(--apple-edge);
+  border-radius: var(--apple-radius-small);
+  background: var(--apple-surface-raised);
+}
