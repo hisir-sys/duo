@@ -151,3 +151,14 @@ textarea:focus-visible, select:focus-visible {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Part 02 · rail proportions */
+.nav-dock { gap: 11px; }
+.nav-rail {
+  border-radius: 25px;
+  padding: 10px 8px;
+}
+.rail-brand { min-height: 54px; margin-bottom: 8px; }
+.rail-button { min-width: 42px; min-height: 42px; border-radius: 14px; }
+.rail-glyph { min-width: 42px; min-height: 42px; display: grid; place-items: center; }
