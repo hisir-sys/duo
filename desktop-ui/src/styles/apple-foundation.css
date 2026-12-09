@@ -133,3 +133,21 @@ textarea:focus-visible, select:focus-visible {
   outline-color: var(--apple-accent);
   box-shadow: 0 0 0 4px var(--apple-accent-soft);
 }
+
+
+/* Part 01 · resilience */
+@media (prefers-reduced-transparency: reduce) {
+  .nav-rail, .nav-flyout, .topbar, .editorial-panel, .kpi-card,
+  .agent-list-panel, .agent-detail, .workspace-files-panel,
+  .workspace-editor-panel, .workspace-tasks-panel, .review-queue,
+  .review-detail, .project-inspector, .settings-nav, .settings-panel {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--apple-surface-solid);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rail-button, .rail-glyph, .flyout-link, .icon-btn, .kpi-card {
+    transition-duration: .01ms !important;
+  }
+}
