@@ -196,3 +196,23 @@ textarea:focus-visible, select:focus-visible {
   color: var(--apple-ink);
   background: rgba(127,127,135,.09);
 }
+
+
+/* Part 02 · navigation search */
+.flyout-search {
+  min-height: 38px;
+  padding: 0 10px;
+  gap: 8px;
+  border: 1px solid var(--apple-edge);
+  border-radius: 12px;
+  background: var(--apple-surface);
+}
+.flyout-search input { min-width: 0; color: var(--apple-ink); }
+.flyout-search input::placeholder { color: var(--apple-tertiary); }
+.flyout-search kbd {
+  padding: 2px 5px;
+  border: 1px solid var(--apple-edge-strong);
+  border-radius: 5px;
+  color: var(--apple-tertiary);
+  background: var(--apple-surface-raised);
+}
