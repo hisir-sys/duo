@@ -1,0 +1,54 @@
+/* DuoAI Studio — Apple-inspired interface foundation.
+   Presentation only: no routes, state, provider calls, or backend behaviour. */
+:root {
+  --apple-canvas: #f5f5f7;
+  --apple-surface: rgba(255,255,255,.72);
+  --apple-surface-solid: #fff;
+  --apple-surface-raised: rgba(255,255,255,.86);
+  --apple-edge: rgba(29,29,31,.075);
+  --apple-edge-strong: rgba(29,29,31,.12);
+  --apple-ink: #1d1d1f;
+  --apple-secondary: #626269;
+  --apple-tertiary: #86868b;
+  --apple-accent: #3975c6;
+  --apple-accent-soft: rgba(57,117,198,.10);
+  --apple-shadow: 0 12px 36px rgba(20,28,40,.055), inset 0 1px 0 rgba(255,255,255,.82);
+  --apple-shadow-raised: 0 20px 54px rgba(20,28,40,.085), inset 0 1px 0 rgba(255,255,255,.9);
+  --apple-blur: 28px;
+  --apple-radius-large: 24px;
+  --apple-radius-medium: 18px;
+  --apple-radius-small: 12px;
+  --apple-ease: cubic-bezier(.2,.72,.24,1);
+}
+:root[data-theme="dark"] {
+  --apple-canvas: #151619;
+  --apple-surface: rgba(38,39,43,.72);
+  --apple-surface-solid: #242529;
+  --apple-surface-raised: rgba(45,46,51,.88);
+  --apple-edge: rgba(255,255,255,.085);
+  --apple-edge-strong: rgba(255,255,255,.13);
+  --apple-ink: #f5f5f7;
+  --apple-secondary: #b8b8bd;
+  --apple-tertiary: #929299;
+  --apple-accent: #8ab8f5;
+  --apple-accent-soft: rgba(138,184,245,.14);
+  --apple-shadow: 0 14px 40px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.045);
+  --apple-shadow-raised: 0 22px 58px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.06);
+}
+html, body, #root { min-height: 100%; }
+body {
+  color: var(--apple-ink);
+  background:
+    radial-gradient(ellipse at 12% -10%, rgba(255,255,255,.95), transparent 42%),
+    radial-gradient(ellipse at 92% 8%, rgba(220,226,235,.48), transparent 36%),
+    var(--apple-canvas);
+  background-attachment: fixed;
+}
+:root[data-theme="dark"] body {
+  background:
+    radial-gradient(ellipse at 12% -10%, rgba(117,132,155,.13), transparent 42%),
+    radial-gradient(ellipse at 92% 8%, rgba(83,91,110,.10), transparent 36%),
+    var(--apple-canvas);
+  background-attachment: fixed;
+}
+.shell, main { background: transparent; }
