@@ -52,3 +52,10 @@ body {
   background-attachment: fixed;
 }
 .shell, main { background: transparent; }
+
+
+/* Part 01 · canvas and app shell */
+.shell { isolation: isolate; }
+main { min-width: 0; }
+.content { color: var(--apple-ink); }
+::selection { color: var(--apple-ink); background: var(--apple-accent-soft); }
