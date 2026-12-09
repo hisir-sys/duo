@@ -59,3 +59,23 @@ body {
 main { min-width: 0; }
 .content { color: var(--apple-ink); }
 ::selection { color: var(--apple-ink); background: var(--apple-accent-soft); }
+
+
+/* Part 01 · navigation materials */
+.nav-rail, .nav-flyout {
+  border: 1px solid var(--apple-edge);
+  background: var(--apple-surface);
+  box-shadow: var(--apple-shadow);
+  -webkit-backdrop-filter: blur(var(--apple-blur)) saturate(180%);
+  backdrop-filter: blur(var(--apple-blur)) saturate(180%);
+}
+.nav-flyout {
+  background: var(--apple-surface-raised);
+  border-color: var(--apple-edge-strong);
+  border-radius: var(--apple-radius-large);
+  box-shadow: var(--apple-shadow-raised);
+}
+:root[data-theme="dark"] .nav-rail,
+:root[data-theme="dark"] .nav-flyout { border-color: var(--apple-edge-strong); }
+.rail-button, .rail-glyph, .flyout-link { transition: background .2s var(--apple-ease), color .2s var(--apple-ease), transform .2s var(--apple-ease); }
+.rail-button:hover, .flyout-link:hover { background: var(--apple-accent-soft); }
