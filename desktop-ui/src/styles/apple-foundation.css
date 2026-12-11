@@ -282,3 +282,7 @@ textarea:focus-visible, select:focus-visible {
 
 /* 03 dashboard · refinement 8/8 */
 .dashboard-main-grid, .dashboard-lower-grid { gap: 16px; }
+
+
+/* 04 typography · refinement 1/8 */
+body { font-family: Inter, -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif; letter-spacing: -.12px; }
