@@ -482,3 +482,7 @@ small, .muted, .caption { letter-spacing: .02px; }
 
 /* Part 06 · dark appearance 5/8 */
 :root[data-theme='dark'] .topbar { background: rgba(35,36,41,.76); border-color: rgba(255,255,255,.09); }
+
+
+/* Part 06 · dark appearance 6/8 */
+:root[data-theme='dark'] input, :root[data-theme='dark'] textarea, :root[data-theme='dark'] select { background: rgba(20,21,24,.72); border-color: rgba(255,255,255,.12); }
