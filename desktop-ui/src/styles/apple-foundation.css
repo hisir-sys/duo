@@ -530,3 +530,7 @@ small, .muted, .caption { letter-spacing: .02px; }
 
 /* Part 08 · controls 1/8 */
 button, [role='button'] { font: inherit; -webkit-tap-highlight-color: transparent; }
+
+
+/* Part 08 · controls 2/8 */
+button:not(:disabled) { cursor: pointer; }
