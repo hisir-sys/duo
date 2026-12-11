@@ -802,3 +802,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--apple-accent); b
 
 /* Part 16 · motion 5/8 */
 .project-card:hover, .editorial-panel:hover { box-shadow: var(--apple-shadow-raised); }
+
+
+/* Part 16 · motion 6/8 */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
