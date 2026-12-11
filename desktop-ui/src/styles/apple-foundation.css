@@ -822,3 +822,7 @@ button:focus-visible, a:focus-visible { transition: outline-offset .15s ease; }
 
 /* Part 17 · responsive layout 2/8 */
 @media (max-width: 1120px) { .dashboard-heading { align-items: flex-start; flex-direction: column; } .dashboard-heading-side { justify-items: start; } }
+
+
+/* Part 17 · responsive layout 3/8 */
+@media (max-width: 1000px) { .dashboard-kpis { grid-template-columns: repeat(2,minmax(0,1fr)); } }
