@@ -766,3 +766,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--apple-accent); b
 
 /* Part 15 · settings 4/8 */
 .settings-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+
+
+/* Part 15 · settings 5/8 */
+.settings-panel-head h2 { font-size: 17px; letter-spacing: -.5px; }
