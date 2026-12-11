@@ -758,3 +758,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--apple-accent); b
 
 /* Part 15 · settings 2/8 */
 .settings-nav { padding: 12px; }
+
+
+/* Part 15 · settings 3/8 */
+.settings-panel { padding: 22px; }
