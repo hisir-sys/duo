@@ -734,3 +734,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--apple-accent); b
 
 /* Part 14 · review center 4/8 */
 .review-item { border: 1px solid var(--apple-edge); border-radius: 14px; background: var(--apple-surface-raised); padding: 13px; }
+
+
+/* Part 14 · review center 5/8 */
+.review-item:hover { transform: translateY(-1px); border-color: var(--apple-edge-strong); }
