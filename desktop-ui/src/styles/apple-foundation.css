@@ -506,3 +506,7 @@ small, .muted, .caption { letter-spacing: .02px; }
 
 /* Part 07 · glass materials 3/8 */
 .topbar { -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%); }
+
+
+/* Part 07 · glass materials 4/8 */
+.editorial-panel, .kpi-card { position: relative; overflow: hidden; }
