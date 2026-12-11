@@ -326,3 +326,7 @@ h1, h2, h3 { text-wrap: balance; }
 
 /* 04 typography · pass 1/8 */
 body { font-family: Inter, -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif; letter-spacing: -.12px; }
+
+
+/* 04 typography · pass 2/8 */
+h1, h2, h3 { text-wrap: balance; }
