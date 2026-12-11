@@ -814,3 +814,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--apple-accent); b
 
 /* Part 16 · motion 8/8 */
 button:focus-visible, a:focus-visible { transition: outline-offset .15s ease; }
+
+
+/* Part 17 · responsive layout 1/8 */
+@media (max-width: 1280px) { .editorial-dashboard { padding-inline: 22px; } .dashboard-main-grid, .dashboard-lower-grid { gap: 13px; } }
