@@ -318,3 +318,7 @@ h1, h2, h3 { text-wrap: balance; }
 
 /* Part 03 · dashboard refinement 7/8 */
 .kpi-card strong { font-variant-numeric: tabular-nums; letter-spacing: -1.2px; }
+
+
+/* Part 03 · dashboard refinement 8/8 */
+.dashboard-main-grid, .dashboard-lower-grid { gap: 16px; }
