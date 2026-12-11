@@ -274,3 +274,7 @@ textarea:focus-visible, select:focus-visible {
 
 /* 03 dashboard · refinement 6/8 */
 .kpi-card { min-height: 138px; padding: 20px; border-radius: 20px; }
+
+
+/* 03 dashboard · refinement 7/8 */
+.kpi-card strong { font-variant-numeric: tabular-nums; letter-spacing: -1.2px; }
