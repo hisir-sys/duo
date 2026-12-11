@@ -518,3 +518,7 @@ small, .muted, .caption { letter-spacing: .02px; }
 
 /* Part 07 · glass materials 6/8 */
 :root[data-theme='dark'] .editorial-panel::before, :root[data-theme='dark'] .kpi-card::before { background: linear-gradient(90deg,transparent,rgba(255,255,255,.10),transparent); }
+
+
+/* Part 07 · glass materials 7/8 */
+.flyout-workspace, .flyout-search { -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); }
