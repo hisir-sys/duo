@@ -446,3 +446,7 @@ small, .muted, .caption { letter-spacing: .02px; }
 
 /* Part 05 · light appearance 4/8 */
 :root:not([data-theme='dark']) .nav-rail { background: rgba(255,255,255,.68); }
+
+
+/* Part 05 · light appearance 5/8 */
+:root:not([data-theme='dark']) .topbar { background: rgba(255,255,255,.72); }
