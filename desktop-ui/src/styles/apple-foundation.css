@@ -402,3 +402,7 @@ small, .muted, .caption { letter-spacing: .02px; }
 
 /* Part 04 · typography 1/8 */
 body { font-family: Inter, -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif; letter-spacing: -.12px; }
+
+
+/* Part 04 · typography 2/8 */
+h1, h2, h3 { text-wrap: balance; }
