@@ -666,3 +666,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--apple-accent); b
 
 /* Part 12 · master control 3/8 */
 .master-plan-panel, .master-run-panel { padding: 18px; }
+
+
+/* Part 12 · master control 4/8 */
+.master-task-card { border-radius: 14px; border-color: var(--apple-edge); background: var(--apple-surface-raised); }
