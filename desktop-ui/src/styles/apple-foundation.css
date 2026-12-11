@@ -842,3 +842,7 @@ button:focus-visible, a:focus-visible { transition: outline-offset .15s ease; }
 
 /* Part 17 · responsive layout 7/8 */
 @media (max-width: 760px) { .master-workers { grid-template-columns: minmax(0,1fr); } .master-stage { grid-template-columns: minmax(0,1fr); } }
+
+
+/* Part 17 · responsive layout 8/8 */
+@media (max-height: 720px) { .topbar { min-height: 54px; } .content { padding-top: 20px; } }
