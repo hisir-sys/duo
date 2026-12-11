@@ -846,3 +846,7 @@ button:focus-visible, a:focus-visible { transition: outline-offset .15s ease; }
 
 /* Part 17 · responsive layout 8/8 */
 @media (max-height: 720px) { .topbar { min-height: 54px; } .content { padding-top: 20px; } }
+
+
+/* Part 18 · accessibility 1/8 */
+:root { accent-color: var(--apple-accent); }
