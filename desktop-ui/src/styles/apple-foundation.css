@@ -558,3 +558,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--apple-accent); b
 
 /* Part 08 · controls 8/8 */
 .top-actions .astryx-button { min-height: 36px; border-radius: 12px; font-weight: 620; }
+
+
+/* Part 09 · panels 1/8 */
+.editorial-panel { padding: 22px 24px; border-radius: 22px; }
