@@ -606,3 +606,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--apple-accent); b
 
 /* Part 10 · projects 4/8 */
 .project-board-row:hover { border-color: var(--apple-edge-strong); }
+
+
+/* Part 10 · projects 5/8 */
+.projects-summary { gap: 12px; margin-bottom: 18px; }
