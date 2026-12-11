@@ -890,3 +890,7 @@ img, svg { flex-shrink: 0; }
 
 /* Part 19 · final UI QA 3/8 */
 button, input, textarea, select { font-family: inherit; }
+
+
+/* Part 19 · final UI QA 4/8 */
+@media (max-width: 760px) { .topbar { gap: 8px; padding-inline: 12px; } .top-actions { gap: 6px; } }
