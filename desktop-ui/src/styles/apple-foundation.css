@@ -634,3 +634,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--apple-accent); b
 
 /* Part 11 · agents 3/8 */
 .agent-list-panel { border-radius: 22px; padding: 20px; }
+
+
+/* Part 11 · agents 4/8 */
+.agent-list-head { align-items: center; gap: 12px; }
