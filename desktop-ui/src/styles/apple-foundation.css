@@ -786,3 +786,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--apple-accent); b
 
 /* Part 16 · motion 1/8 */
 .editorial-panel, .kpi-card, .project-card, .agent-card, .review-item { transition: transform .24s var(--apple-ease), box-shadow .24s var(--apple-ease), border-color .24s ease, background .24s ease; }
+
+
+/* Part 16 · motion 2/8 */
+.icon-btn, .rail-button, .flyout-link, .astryx-button { transition: transform .2s var(--apple-ease), background .2s ease, color .2s ease, box-shadow .2s ease; }
