@@ -466,3 +466,7 @@ small, .muted, .caption { letter-spacing: .02px; }
 
 /* Part 06 · dark appearance 1/8 */
 :root[data-theme='dark'] { color-scheme: dark; }
+
+
+/* Part 06 · dark appearance 2/8 */
+:root[data-theme='dark'] body { color: var(--apple-ink); background-color: #151619; }
