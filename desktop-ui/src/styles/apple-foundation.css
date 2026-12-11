@@ -678,3 +678,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--apple-accent); b
 
 /* Part 12 · master control 6/8 */
 .workflow-node { border-radius: 14px; border-color: var(--apple-edge); background: var(--apple-surface); }
+
+
+/* Part 12 · master control 7/8 */
+.master-console textarea, .master-path-input, .master-project-select { border-radius: 12px; background: var(--apple-surface-raised); }
