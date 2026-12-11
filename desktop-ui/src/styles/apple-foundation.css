@@ -718,3 +718,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--apple-accent); b
 
 /* Part 13 · workspace 8/8 */
 .workspace-explorer { border-radius: 20px; border-color: var(--apple-edge); }
+
+
+/* Part 14 · review center 1/8 */
+.review-summary { border: 1px solid var(--apple-edge); border-radius: 18px; background: var(--apple-surface); padding: 17px; }
