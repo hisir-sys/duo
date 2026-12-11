@@ -610,3 +610,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--apple-accent); b
 
 /* Part 10 · projects 5/8 */
 .projects-summary { gap: 12px; margin-bottom: 18px; }
+
+
+/* Part 10 · projects 6/8 */
+.projects-create input { border-radius: 11px; min-height: 38px; }
