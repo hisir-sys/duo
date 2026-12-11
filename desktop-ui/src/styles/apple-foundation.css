@@ -806,3 +806,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--apple-accent); b
 
 /* Part 16 · motion 6/8 */
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+
+/* Part 16 · motion 7/8 */
+@media (hover: none) { .project-card:hover, .agent-card:hover, .review-item:hover { transform: none; box-shadow: var(--apple-shadow); } }
