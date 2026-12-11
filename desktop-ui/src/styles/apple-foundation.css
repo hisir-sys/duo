@@ -630,3 +630,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--apple-accent); b
 
 /* Part 11 · agents 2/8 */
 .agent-card:hover { transform: translateY(-2px); box-shadow: var(--apple-shadow-raised); }
+
+
+/* Part 11 · agents 3/8 */
+.agent-list-panel { border-radius: 22px; padding: 20px; }
