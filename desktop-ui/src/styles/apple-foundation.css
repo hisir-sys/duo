@@ -858,3 +858,7 @@ button:focus-visible, a:focus-visible { transition: outline-offset .15s ease; }
 
 /* Part 18 · accessibility 3/8 */
 button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--apple-accent); outline-offset: 3px; }
+
+
+/* Part 18 · accessibility 4/8 */
+@media (prefers-contrast: more) { :root { --apple-edge: rgba(29,29,31,.24); --apple-edge-strong: rgba(29,29,31,.38); } }
