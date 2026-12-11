@@ -654,3 +654,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--apple-accent); b
 
 /* Part 11 · agents 8/8 */
 .agent-flow-note { border-radius: 15px; background: var(--apple-accent-soft); border-color: var(--apple-edge); }
+
+
+/* Part 12 · master control 1/8 */
+.master-console, .master-plan-panel, .master-run-panel { border: 1px solid var(--apple-edge); border-radius: 20px; background: var(--apple-surface); box-shadow: var(--apple-shadow); }
