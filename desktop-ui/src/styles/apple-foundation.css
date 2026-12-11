@@ -882,3 +882,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 
 /* Part 19 · final UI QA 1/8 */
 .apple-surface, .editorial-panel, .kpi-card { box-sizing: border-box; }
+
+
+/* Part 19 · final UI QA 2/8 */
+img, svg { flex-shrink: 0; }
