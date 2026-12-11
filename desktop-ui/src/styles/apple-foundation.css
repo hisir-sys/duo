@@ -658,3 +658,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--apple-accent); b
 
 /* Part 12 · master control 1/8 */
 .master-console, .master-plan-panel, .master-run-panel { border: 1px solid var(--apple-edge); border-radius: 20px; background: var(--apple-surface); box-shadow: var(--apple-shadow); }
+
+
+/* Part 12 · master control 2/8 */
+.master-console { padding: 20px; }
