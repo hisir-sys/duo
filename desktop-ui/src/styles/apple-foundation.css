@@ -406,3 +406,7 @@ body { font-family: Inter, -apple-system, BlinkMacSystemFont, 'SF Pro Text', san
 
 /* Part 04 · typography 2/8 */
 h1, h2, h3 { text-wrap: balance; }
+
+
+/* Part 04 · typography 3/8 */
+.editorial-panel-head h2, .agent-list-head h2, .settings-panel-head h2 { letter-spacing: -.55px; font-weight: 630; }
