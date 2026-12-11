@@ -538,3 +538,7 @@ button:not(:disabled) { cursor: pointer; }
 
 /* Part 08 · controls 3/8 */
 button:disabled { opacity: .52; cursor: not-allowed; }
+
+
+/* Part 08 · controls 4/8 */
+button:focus-visible, a:focus-visible { outline: 2px solid var(--apple-accent); outline-offset: 3px; }
