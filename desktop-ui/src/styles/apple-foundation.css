@@ -510,3 +510,7 @@ small, .muted, .caption { letter-spacing: .02px; }
 
 /* Part 07 · glass materials 4/8 */
 .editorial-panel, .kpi-card { position: relative; overflow: hidden; }
+
+
+/* Part 07 · glass materials 5/8 */
+.editorial-panel::before, .kpi-card::before { content: ''; position: absolute; inset: 0 0 auto; height: 1px; background: linear-gradient(90deg,transparent,rgba(255,255,255,.78),transparent); pointer-events: none; }
