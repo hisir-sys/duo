@@ -434,3 +434,7 @@ small, .muted, .caption { letter-spacing: .02px; }
 
 /* Part 05 · light appearance 1/8 */
 :root:not([data-theme='dark']) { color-scheme: light; }
+
+
+/* Part 05 · light appearance 2/8 */
+:root:not([data-theme='dark']) body { background-color: #f5f5f7; }
