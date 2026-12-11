@@ -430,3 +430,7 @@ code, pre, .mono, .home-section-index { font-family: 'JetBrains Mono', ui-monosp
 
 /* Part 04 · typography 8/8 */
 small, .muted, .caption { letter-spacing: .02px; }
+
+
+/* Part 05 · light appearance 1/8 */
+:root:not([data-theme='dark']) { color-scheme: light; }
