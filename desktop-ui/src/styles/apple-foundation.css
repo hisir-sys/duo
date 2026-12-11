@@ -886,3 +886,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 
 /* Part 19 · final UI QA 2/8 */
 img, svg { flex-shrink: 0; }
+
+
+/* Part 19 · final UI QA 3/8 */
+button, input, textarea, select { font-family: inherit; }
