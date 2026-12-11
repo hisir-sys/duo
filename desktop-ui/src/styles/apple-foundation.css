@@ -374,3 +374,7 @@ small, .muted, .caption { letter-spacing: .02px; }
 
 /* 05 light appearance · pass 5/8 */
 :root:not([data-theme='dark']) .topbar { background: rgba(255,255,255,.72); }
+
+
+/* 05 light appearance · pass 6/8 */
+:root:not([data-theme='dark']) input, :root:not([data-theme='dark']) textarea, :root:not([data-theme='dark']) select { background: rgba(255,255,255,.82); }
