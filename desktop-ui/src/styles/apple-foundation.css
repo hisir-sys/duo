@@ -578,3 +578,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--apple-accent); b
 
 /* Part 09 · panels 5/8 */
 .editorial-panel-foot { border-top: 1px solid var(--apple-edge); color: var(--apple-secondary); }
+
+
+/* Part 09 · panels 6/8 */
+.agent-summary article, .projects-summary article { border-radius: 18px; padding: 16px; }
