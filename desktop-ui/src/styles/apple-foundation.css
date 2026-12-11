@@ -502,3 +502,7 @@ small, .muted, .caption { letter-spacing: .02px; }
 
 /* Part 07 · glass materials 2/8 */
 .nav-flyout { -webkit-backdrop-filter: blur(34px) saturate(185%); backdrop-filter: blur(34px) saturate(185%); }
+
+
+/* Part 07 · glass materials 3/8 */
+.topbar { -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%); }
