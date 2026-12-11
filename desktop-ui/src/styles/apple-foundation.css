@@ -690,3 +690,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--apple-accent); b
 
 /* Part 13 · workspace 1/8 */
 .workspace-project-strip { border-radius: 18px; border-color: var(--apple-edge); background: var(--apple-surface); }
+
+
+/* Part 13 · workspace 2/8 */
+.workspace-files-panel, .workspace-editor-panel, .workspace-tasks-panel { border-radius: 20px; background: var(--apple-surface); }
