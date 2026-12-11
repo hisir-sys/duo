@@ -862,3 +862,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 
 /* Part 18 · accessibility 4/8 */
 @media (prefers-contrast: more) { :root { --apple-edge: rgba(29,29,31,.24); --apple-edge-strong: rgba(29,29,31,.38); } }
+
+
+/* Part 18 · accessibility 5/8 */
+@media (prefers-contrast: more) { :root[data-theme='dark'] { --apple-edge: rgba(255,255,255,.24); --apple-edge-strong: rgba(255,255,255,.38); } }
