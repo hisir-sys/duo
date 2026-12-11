@@ -590,3 +590,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--apple-accent); b
 
 /* Part 09 · panels 8/8 */
 .project-inspector, .agent-detail, .review-detail { padding: 22px; border-radius: 22px; }
+
+
+/* Part 10 · projects 1/8 */
+.project-card { border-radius: 20px; padding: 18px; background: var(--apple-surface); border-color: var(--apple-edge); }
