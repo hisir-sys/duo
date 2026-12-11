@@ -642,3 +642,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--apple-accent); b
 
 /* Part 11 · agents 5/8 */
 .agent-detail { border-radius: 22px; background: var(--apple-surface-raised); }
+
+
+/* Part 11 · agents 6/8 */
+.agent-summary { gap: 10px; }
