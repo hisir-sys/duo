@@ -454,3 +454,7 @@ small, .muted, .caption { letter-spacing: .02px; }
 
 /* Part 05 · light appearance 6/8 */
 :root:not([data-theme='dark']) input, :root:not([data-theme='dark']) textarea, :root:not([data-theme='dark']) select { background: rgba(255,255,255,.82); }
+
+
+/* Part 05 · light appearance 7/8 */
+:root:not([data-theme='dark']) .project-board-row, :root:not([data-theme='dark']) .agent-card { background: rgba(255,255,255,.48); }
