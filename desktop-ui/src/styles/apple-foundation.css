@@ -710,3 +710,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--apple-accent); b
 
 /* Part 13 · workspace 6/8 */
 .workspace-task { border-radius: 13px; border-color: var(--apple-edge); background: var(--apple-surface-raised); }
+
+
+/* Part 13 · workspace 7/8 */
+.workspace-editor-panel pre, .workspace-editor-panel code { border-radius: 10px; }
