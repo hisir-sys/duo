@@ -614,3 +614,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--apple-accent); b
 
 /* Part 10 · projects 6/8 */
 .projects-create input { border-radius: 11px; min-height: 38px; }
+
+
+/* Part 10 · projects 7/8 */
+.projects-create button { border-radius: 11px; min-height: 38px; padding-inline: 14px; }
