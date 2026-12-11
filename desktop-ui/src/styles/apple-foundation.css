@@ -798,3 +798,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--apple-accent); b
 
 /* Part 16 · motion 4/8 */
 .rail-button:active, .flyout-link:active, .astryx-button:active { transform: scale(.98); }
+
+
+/* Part 16 · motion 5/8 */
+.project-card:hover, .editorial-panel:hover { box-shadow: var(--apple-shadow-raised); }
