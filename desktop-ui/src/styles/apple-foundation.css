@@ -334,3 +334,7 @@ h1, h2, h3 { text-wrap: balance; }
 
 /* 04 typography · pass 3/8 */
 .editorial-panel-head h2, .agent-list-head h2, .settings-panel-head h2 { letter-spacing: -.55px; font-weight: 630; }
+
+
+/* 04 typography · pass 4/8 */
+.eyebrow, .section-kicker { font-size: 9px; font-weight: 650; letter-spacing: 1.15px; text-transform: uppercase; }
