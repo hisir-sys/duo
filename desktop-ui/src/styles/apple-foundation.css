@@ -730,3 +730,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--apple-accent); b
 
 /* Part 14 · review center 3/8 */
 .review-queue { padding: 18px; }
+
+
+/* Part 14 · review center 4/8 */
+.review-item { border: 1px solid var(--apple-edge); border-radius: 14px; background: var(--apple-surface-raised); padding: 13px; }
