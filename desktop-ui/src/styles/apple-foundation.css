@@ -574,3 +574,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--apple-accent); b
 
 /* Part 09 · panels 4/8 */
 .editorial-panel-head p { max-width: 560px; font-size: 11px; line-height: 1.6; }
+
+
+/* Part 09 · panels 5/8 */
+.editorial-panel-foot { border-top: 1px solid var(--apple-edge); color: var(--apple-secondary); }
