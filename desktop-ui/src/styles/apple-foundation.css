@@ -562,3 +562,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--apple-accent); b
 
 /* Part 09 · panels 1/8 */
 .editorial-panel { padding: 22px 24px; border-radius: 22px; }
+
+
+/* Part 09 · panels 2/8 */
+.editorial-panel-head { gap: 14px; align-items: center; }
