@@ -898,3 +898,7 @@ button, input, textarea, select { font-family: inherit; }
 
 /* Part 19 · final UI QA 5/8 */
 @media (max-width: 760px) { .dashboard-heading h1 { font-size: clamp(27px,7vw,36px); letter-spacing: -1.2px; } }
+
+
+/* Part 19 · final UI QA 6/8 */
+@media (max-width: 760px) { .editorial-panel, .agent-detail, .review-detail, .settings-panel { border-radius: 17px; } }
