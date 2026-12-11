@@ -254,3 +254,7 @@ textarea:focus-visible, select:focus-visible {
 
 /* 03 dashboard · refinement 1/8 */
 .editorial-dashboard { max-width: 1680px; margin-inline: auto; padding-top: 24px; }
+
+
+/* 03 dashboard · refinement 2/8 */
+.dashboard-heading { align-items: flex-end; gap: 24px; margin-bottom: 24px; }
