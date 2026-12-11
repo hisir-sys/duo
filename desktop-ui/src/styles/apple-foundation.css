@@ -522,3 +522,7 @@ small, .muted, .caption { letter-spacing: .02px; }
 
 /* Part 07 · glass materials 7/8 */
 .flyout-workspace, .flyout-search { -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); }
+
+
+/* Part 07 · glass materials 8/8 */
+@supports not ((backdrop-filter: blur(1px))) { .nav-rail, .nav-flyout, .topbar, .editorial-panel, .kpi-card { background: var(--apple-surface-solid); } }
