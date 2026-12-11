@@ -410,3 +410,7 @@ h1, h2, h3 { text-wrap: balance; }
 
 /* Part 04 · typography 3/8 */
 .editorial-panel-head h2, .agent-list-head h2, .settings-panel-head h2 { letter-spacing: -.55px; font-weight: 630; }
+
+
+/* Part 04 · typography 4/8 */
+.eyebrow, .section-kicker { font-size: 9px; font-weight: 650; letter-spacing: 1.15px; text-transform: uppercase; }
