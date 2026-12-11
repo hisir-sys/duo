@@ -698,3 +698,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--apple-accent); b
 
 /* Part 13 · workspace 3/8 */
 .workspace-files-panel, .workspace-editor-panel, .workspace-tasks-panel { padding: 18px; }
+
+
+/* Part 13 · workspace 4/8 */
+.workspace-file-row { min-height: 48px; border-radius: 12px; padding: 9px 11px; }
