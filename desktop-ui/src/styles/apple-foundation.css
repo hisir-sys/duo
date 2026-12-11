@@ -250,3 +250,7 @@ textarea:focus-visible, select:focus-visible {
   .flyout-heading { margin-top: 14px; }
   .flyout-subheading { margin-top: 12px; }
 }
+
+
+/* 03 dashboard · refinement 1/8 */
+.editorial-dashboard { max-width: 1680px; margin-inline: auto; padding-top: 24px; }
