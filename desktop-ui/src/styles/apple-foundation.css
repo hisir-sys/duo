@@ -342,3 +342,7 @@ h1, h2, h3 { text-wrap: balance; }
 
 /* 04 typography · pass 5/8 */
 .dashboard-heading p, .welcome p, .detail-description { line-height: 1.7; }
+
+
+/* 04 typography · pass 6/8 */
+.project-board-row strong, .agent-card strong, .review-item strong { letter-spacing: -.2px; font-weight: 620; }
