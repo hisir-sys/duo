@@ -514,3 +514,7 @@ small, .muted, .caption { letter-spacing: .02px; }
 
 /* Part 07 · glass materials 5/8 */
 .editorial-panel::before, .kpi-card::before { content: ''; position: absolute; inset: 0 0 auto; height: 1px; background: linear-gradient(90deg,transparent,rgba(255,255,255,.78),transparent); pointer-events: none; }
+
+
+/* Part 07 · glass materials 6/8 */
+:root[data-theme='dark'] .editorial-panel::before, :root[data-theme='dark'] .kpi-card::before { background: linear-gradient(90deg,transparent,rgba(255,255,255,.10),transparent); }
