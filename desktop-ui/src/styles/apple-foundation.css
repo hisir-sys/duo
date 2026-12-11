@@ -526,3 +526,7 @@ small, .muted, .caption { letter-spacing: .02px; }
 
 /* Part 07 · glass materials 8/8 */
 @supports not ((backdrop-filter: blur(1px))) { .nav-rail, .nav-flyout, .topbar, .editorial-panel, .kpi-card { background: var(--apple-surface-solid); } }
+
+
+/* Part 08 · controls 1/8 */
+button, [role='button'] { font: inherit; -webkit-tap-highlight-color: transparent; }
