@@ -706,3 +706,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--apple-accent); b
 
 /* Part 13 · workspace 5/8 */
 .workspace-file-row:hover { background: var(--apple-accent-soft); }
+
+
+/* Part 13 · workspace 6/8 */
+.workspace-task { border-radius: 13px; border-color: var(--apple-edge); background: var(--apple-surface-raised); }
