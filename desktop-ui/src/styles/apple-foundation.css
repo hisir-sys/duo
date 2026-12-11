@@ -550,3 +550,7 @@ input, textarea, select { min-height: 36px; border-radius: 11px; }
 
 /* Part 08 · controls 6/8 */
 input::placeholder, textarea::placeholder { color: var(--apple-tertiary); opacity: 1; }
+
+
+/* Part 08 · controls 7/8 */
+input:focus, textarea:focus, select:focus { border-color: var(--apple-accent); box-shadow: 0 0 0 4px var(--apple-accent-soft); outline: none; }
