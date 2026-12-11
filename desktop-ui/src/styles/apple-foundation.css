@@ -314,3 +314,7 @@ h1, h2, h3 { text-wrap: balance; }
 
 /* Part 03 · dashboard refinement 6/8 */
 .kpi-card { min-height: 138px; padding: 20px; border-radius: 20px; }
+
+
+/* Part 03 · dashboard refinement 7/8 */
+.kpi-card strong { font-variant-numeric: tabular-nums; letter-spacing: -1.2px; }
