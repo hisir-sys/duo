@@ -770,3 +770,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--apple-accent); b
 
 /* Part 15 · settings 5/8 */
 .settings-panel-head h2 { font-size: 17px; letter-spacing: -.5px; }
+
+
+/* Part 15 · settings 6/8 */
+.settings-info, .settings-note { padding: 14px 16px; background: var(--apple-surface-raised); }
