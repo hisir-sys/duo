@@ -366,3 +366,7 @@ small, .muted, .caption { letter-spacing: .02px; }
 
 /* 05 light appearance · pass 3/8 */
 :root:not([data-theme='dark']) .editorial-panel, :root:not([data-theme='dark']) .kpi-card { background: rgba(255,255,255,.76); }
+
+
+/* 05 light appearance · pass 4/8 */
+:root:not([data-theme='dark']) .nav-rail { background: rgba(255,255,255,.68); }
