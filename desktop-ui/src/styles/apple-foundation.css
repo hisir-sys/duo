@@ -462,3 +462,7 @@ small, .muted, .caption { letter-spacing: .02px; }
 
 /* Part 05 · light appearance 8/8 */
 :root:not([data-theme='dark']) .project-board-row:hover, :root:not([data-theme='dark']) .agent-card:hover { background: #fff; }
+
+
+/* Part 06 · dark appearance 1/8 */
+:root[data-theme='dark'] { color-scheme: dark; }
