@@ -906,3 +906,7 @@ button, input, textarea, select { font-family: inherit; }
 
 /* Part 19 · final UI QA 7/8 */
 @media (prefers-reduced-transparency: reduce) { .flyout-workspace, .flyout-search { backdrop-filter: none; -webkit-backdrop-filter: none; } }
+
+
+/* Part 19 · final UI QA 8/8 */
+/* End of Apple-inspired UI refinement series. Existing application behaviour remains owned by React components. */
