@@ -894,3 +894,7 @@ button, input, textarea, select { font-family: inherit; }
 
 /* Part 19 · final UI QA 4/8 */
 @media (max-width: 760px) { .topbar { gap: 8px; padding-inline: 12px; } .top-actions { gap: 6px; } }
+
+
+/* Part 19 · final UI QA 5/8 */
+@media (max-width: 760px) { .dashboard-heading h1 { font-size: clamp(27px,7vw,36px); letter-spacing: -1.2px; } }
