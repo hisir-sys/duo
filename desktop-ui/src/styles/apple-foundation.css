@@ -350,3 +350,7 @@ h1, h2, h3 { text-wrap: balance; }
 
 /* 04 typography · pass 7/8 */
 code, pre, .mono, .home-section-index { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+
+
+/* 04 typography · pass 8/8 */
+small, .muted, .caption { letter-spacing: .02px; }
