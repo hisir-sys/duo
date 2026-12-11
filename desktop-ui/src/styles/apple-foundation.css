@@ -394,3 +394,7 @@ small, .muted, .caption { letter-spacing: .02px; }
 
 /* 06 dark appearance · pass 2/8 */
 :root[data-theme='dark'] body { color: var(--apple-ink); background-color: #151619; }
+
+
+/* 06 dark appearance · pass 3/8 */
+:root[data-theme='dark'] .editorial-panel, :root[data-theme='dark'] .kpi-card { background: rgba(38,39,43,.76); border-color: rgba(255,255,255,.09); }
