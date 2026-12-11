@@ -286,3 +286,7 @@ textarea:focus-visible, select:focus-visible {
 
 /* 04 typography · refinement 1/8 */
 body { font-family: Inter, -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif; letter-spacing: -.12px; }
+
+
+/* 04 typography · refinement 2/8 */
+h1, h2, h3 { text-wrap: balance; }
