@@ -494,3 +494,7 @@ small, .muted, .caption { letter-spacing: .02px; }
 
 /* Part 06 · dark appearance 8/8 */
 :root[data-theme='dark'] .project-board-row:hover, :root[data-theme='dark'] .agent-card:hover { background: rgba(255,255,255,.075); }
+
+
+/* Part 07 · glass materials 1/8 */
+.editorial-panel, .kpi-card, .agent-list-panel, .agent-detail, .review-queue, .review-detail { -webkit-backdrop-filter: blur(26px) saturate(165%); backdrop-filter: blur(26px) saturate(165%); }
