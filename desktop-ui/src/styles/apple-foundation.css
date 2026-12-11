@@ -534,3 +534,7 @@ button, [role='button'] { font: inherit; -webkit-tap-highlight-color: transparen
 
 /* Part 08 · controls 2/8 */
 button:not(:disabled) { cursor: pointer; }
+
+
+/* Part 08 · controls 3/8 */
+button:disabled { opacity: .52; cursor: not-allowed; }
