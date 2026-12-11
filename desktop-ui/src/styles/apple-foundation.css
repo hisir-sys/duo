@@ -686,3 +686,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--apple-accent); b
 
 /* Part 12 · master control 8/8 */
 .master-console-actions { gap: 10px; align-items: center; }
+
+
+/* Part 13 · workspace 1/8 */
+.workspace-project-strip { border-radius: 18px; border-color: var(--apple-edge); background: var(--apple-surface); }
