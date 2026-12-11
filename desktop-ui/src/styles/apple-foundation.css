@@ -782,3 +782,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--apple-accent); b
 
 /* Part 15 · settings 8/8 */
 .settings-nav button[aria-current='page'] { color: var(--apple-ink); background: var(--apple-accent-soft); }
+
+
+/* Part 16 · motion 1/8 */
+.editorial-panel, .kpi-card, .project-card, .agent-card, .review-item { transition: transform .24s var(--apple-ease), box-shadow .24s var(--apple-ease), border-color .24s ease, background .24s ease; }
