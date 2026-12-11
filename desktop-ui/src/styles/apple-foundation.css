@@ -750,3 +750,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--apple-accent); b
 
 /* Part 14 · review center 8/8 */
 .review-queue details summary { cursor: pointer; color: var(--apple-secondary); }
+
+
+/* Part 15 · settings 1/8 */
+.settings-nav, .settings-panel { border-radius: 20px; background: var(--apple-surface); }
