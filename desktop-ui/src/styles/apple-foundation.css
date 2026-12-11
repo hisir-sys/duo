@@ -594,3 +594,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--apple-accent); b
 
 /* Part 10 · projects 1/8 */
 .project-card { border-radius: 20px; padding: 18px; background: var(--apple-surface); border-color: var(--apple-edge); }
+
+
+/* Part 10 · projects 2/8 */
+.project-card:hover { transform: translateY(-2px); box-shadow: var(--apple-shadow-raised); }
