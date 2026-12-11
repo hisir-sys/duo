@@ -670,3 +670,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--apple-accent); b
 
 /* Part 12 · master control 4/8 */
 .master-task-card { border-radius: 14px; border-color: var(--apple-edge); background: var(--apple-surface-raised); }
+
+
+/* Part 12 · master control 5/8 */
+.master-result { border-radius: 13px; border-color: var(--apple-edge); }
