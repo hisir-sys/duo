@@ -298,3 +298,7 @@ h1, h2, h3 { text-wrap: balance; }
 
 /* Part 03 · dashboard refinement 2/8 */
 .dashboard-heading { align-items: flex-end; gap: 24px; margin-bottom: 24px; }
+
+
+/* Part 03 · dashboard refinement 3/8 */
+.dashboard-heading h1 { font-size: clamp(30px,3.2vw,44px); line-height: 1.04; letter-spacing: -1.8px; font-weight: 650; }
