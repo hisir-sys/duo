@@ -722,3 +722,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--apple-accent); b
 
 /* Part 14 · review center 1/8 */
 .review-summary { border: 1px solid var(--apple-edge); border-radius: 18px; background: var(--apple-surface); padding: 17px; }
+
+
+/* Part 14 · review center 2/8 */
+.review-queue, .review-detail { border-radius: 20px; background: var(--apple-surface); }
