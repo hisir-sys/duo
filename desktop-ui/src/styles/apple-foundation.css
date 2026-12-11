@@ -390,3 +390,7 @@ small, .muted, .caption { letter-spacing: .02px; }
 
 /* 06 dark appearance · pass 1/8 */
 :root[data-theme='dark'] { color-scheme: dark; }
+
+
+/* 06 dark appearance · pass 2/8 */
+:root[data-theme='dark'] body { color: var(--apple-ink); background-color: #151619; }
