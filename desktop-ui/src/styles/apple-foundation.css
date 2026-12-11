@@ -490,3 +490,7 @@ small, .muted, .caption { letter-spacing: .02px; }
 
 /* Part 06 · dark appearance 7/8 */
 :root[data-theme='dark'] .project-board-row, :root[data-theme='dark'] .agent-card { background: rgba(255,255,255,.035); border-color: rgba(255,255,255,.075); }
+
+
+/* Part 06 · dark appearance 8/8 */
+:root[data-theme='dark'] .project-board-row:hover, :root[data-theme='dark'] .agent-card:hover { background: rgba(255,255,255,.075); }
