@@ -790,3 +790,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--apple-accent); b
 
 /* Part 16 · motion 2/8 */
 .icon-btn, .rail-button, .flyout-link, .astryx-button { transition: transform .2s var(--apple-ease), background .2s ease, color .2s ease, box-shadow .2s ease; }
+
+
+/* Part 16 · motion 3/8 */
+.icon-btn:hover, .astryx-button:hover { transform: translateY(-1px); }
