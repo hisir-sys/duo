@@ -478,3 +478,7 @@ small, .muted, .caption { letter-spacing: .02px; }
 
 /* Part 06 · dark appearance 4/8 */
 :root[data-theme='dark'] .nav-rail, :root[data-theme='dark'] .nav-flyout { background: rgba(35,36,41,.78); border-color: rgba(255,255,255,.1); }
+
+
+/* Part 06 · dark appearance 5/8 */
+:root[data-theme='dark'] .topbar { background: rgba(35,36,41,.76); border-color: rgba(255,255,255,.09); }
