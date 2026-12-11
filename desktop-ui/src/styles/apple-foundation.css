@@ -838,3 +838,7 @@ button:focus-visible, a:focus-visible { transition: outline-offset .15s ease; }
 
 /* Part 17 · responsive layout 6/8 */
 @media (max-width: 760px) { .projects-summary { grid-template-columns: repeat(2,minmax(0,1fr)); } .projects-create { flex-wrap: wrap; } }
+
+
+/* Part 17 · responsive layout 7/8 */
+@media (max-width: 760px) { .master-workers { grid-template-columns: minmax(0,1fr); } .master-stage { grid-template-columns: minmax(0,1fr); } }
