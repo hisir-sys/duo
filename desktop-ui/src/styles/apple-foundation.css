@@ -477,3 +477,7 @@ select{cursor:pointer}textarea{font-family:inherit}
 
 /* UI refinement 99/105 */
 @media(max-width:420px){.master-console-actions{align-items:flex-start;flex-direction:column}.top-actions .bridge{display:none}}
+
+
+/* UI refinement 100/105 */
+:root[data-theme="dark"] .workspace-file:hover,:root[data-theme="dark"] .workspace-file.active{background:var(--apple-blue-wash)}
