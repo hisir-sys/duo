@@ -397,3 +397,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 79/105 */
 .workspace-main-grid>*,.review-layout>*{min-width:0}
+
+
+/* UI refinement 80/105 */
+.settings-nav button{min-height:38px;display:flex;align-items:center;gap:9px}
