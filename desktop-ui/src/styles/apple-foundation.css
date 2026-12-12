@@ -145,3 +145,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* Part 03 · 2/7 */
 .bridge{white-space:nowrap}.bridge i{flex:none}
+
+
+/* Part 03 · 3/7 */
+.topbar-mark{transition:transform .2s var(--apple-motion)}.topbar-mark:hover{transform:translateY(-1px)}
