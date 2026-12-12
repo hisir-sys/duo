@@ -113,3 +113,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* Part 02 · 02-06 */
 .flyout-heading{margin-top:6px}.flyout-subheading{margin-top:8px;border-top:1px solid var(--apple-line)}
+
+
+/* Part 02 · 02-07 */
+.rail-button:focus-visible,.flyout-link:focus-visible{outline-offset:2px}.rail-glyph{border-radius:13px}
