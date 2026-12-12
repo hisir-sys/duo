@@ -385,3 +385,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 76/105 */
 .review-item:focus-visible{outline-offset:1px}
+
+
+/* UI refinement 77/105 */
+.review-detail small{color:var(--apple-subtle);font-size:9px}
