@@ -433,3 +433,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 88/105 */
 .top-actions button{box-shadow:inset 0 1px 0 rgba(255,255,255,.38)}
+
+
+/* UI refinement 89/105 */
+button:disabled{filter:saturate(.65)}
