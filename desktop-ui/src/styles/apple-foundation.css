@@ -69,3 +69,7 @@ input,textarea,select{border:1px solid var(--apple-line-strong);border-radius:12
 
 /* Part 01 · 01-02 */
 .shell{isolation:isolate}.content{position:relative;z-index:1}
+
+
+/* Part 01 · 01-03 */
+h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
