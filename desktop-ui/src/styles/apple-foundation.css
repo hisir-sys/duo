@@ -361,3 +361,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 70/105 */
 .workspace-editor-panel{overflow:hidden}
+
+
+/* UI refinement 71/105 */
+.workspace-code-area code{font-variant-ligatures:none}
