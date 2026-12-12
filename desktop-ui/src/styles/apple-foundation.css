@@ -481,3 +481,7 @@ select{cursor:pointer}textarea{font-family:inherit}
 
 /* UI refinement 100/105 */
 :root[data-theme="dark"] .workspace-file:hover,:root[data-theme="dark"] .workspace-file.active{background:var(--apple-blue-wash)}
+
+
+/* UI refinement 101/105 */
+:root[data-theme="dark"] .master-task-card,:root[data-theme="dark"] .master-result,:root[data-theme="dark"] .review-item{background:rgba(255,255,255,.025)}
