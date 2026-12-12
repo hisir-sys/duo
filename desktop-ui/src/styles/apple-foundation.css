@@ -185,3 +185,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* Part 03 · 12/7 */
 .kpi-progress .kpi-track i{box-shadow:0 0 10px rgba(40,120,208,.18)}
+
+
+/* Part 03 · 13/7 */
+.dashboard-heading-side{min-width:170px}
