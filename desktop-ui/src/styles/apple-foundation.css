@@ -273,3 +273,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 48/105 */
 .detail-line{display:flex;align-items:flex-start;gap:8px;padding:6px 0;color:var(--apple-muted);font-size:10px;line-height:1.5}
+
+
+/* UI refinement 49/105 */
+.agent-flow-note{display:flex;gap:12px;align-items:flex-start;padding:16px;background:var(--apple-paper)}
