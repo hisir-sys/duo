@@ -89,3 +89,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* Part 01 · 01-07 */
 .content{padding-inline:clamp(2px,1vw,12px)}.page-foot{letter-spacing:.1px}
+
+
+/* Part 02 · 02-01 */
+.nav-dock{filter:drop-shadow(0 8px 20px rgba(20,30,48,.035))}.nav-rail{min-height:calc(100vh - 28px)}
