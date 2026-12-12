@@ -489,3 +489,7 @@ select{cursor:pointer}textarea{font-family:inherit}
 
 /* UI refinement 102/105 */
 :root[data-theme="dark"] .workspace-code-area pre{color:#e5e7eb}
+
+
+/* UI refinement 103/105 */
+:root[data-theme="dark"] .capability-tags span,:root[data-theme="dark"] .control-data-chip{background:rgba(255,255,255,.035)}
