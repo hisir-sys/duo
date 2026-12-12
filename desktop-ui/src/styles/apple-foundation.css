@@ -465,3 +465,7 @@ select{cursor:pointer}textarea{font-family:inherit}
 
 /* UI refinement 96/105 */
 @media(max-width:600px){.master-stage{grid-template-columns:1fr;gap:7px}}
+
+
+/* UI refinement 97/105 */
+@media(max-width:600px){.workspace-code-area{max-height:320px}}
