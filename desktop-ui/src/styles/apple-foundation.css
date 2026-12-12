@@ -473,3 +473,7 @@ select{cursor:pointer}textarea{font-family:inherit}
 
 /* UI refinement 98/105 */
 @media(max-width:560px){.page-foot{gap:6px;margin-top:18px}}
+
+
+/* UI refinement 99/105 */
+@media(max-width:420px){.master-console-actions{align-items:flex-start;flex-direction:column}.top-actions .bridge{display:none}}
