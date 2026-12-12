@@ -337,3 +337,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 64/105 */
 .master-safety-note svg{flex:none;margin-top:1px;color:var(--apple-blue)}
+
+
+/* UI refinement 65/105 */
+.workflow-node{border:1px solid var(--apple-line);border-radius:14px;background:var(--apple-paper)}
