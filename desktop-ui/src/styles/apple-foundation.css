@@ -173,3 +173,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* Part 03 · 9/7 */
 .editorial-panel-head h2{font-size:19px;line-height:1.2}
+
+
+/* Part 03 · 10/7 */
+.sample-pill{display:inline-flex;align-items:center;gap:7px}
