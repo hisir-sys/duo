@@ -141,3 +141,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* Part 03 · 1/7 */
 .crumb{letter-spacing:.05px}.crumb b{font-weight:680}
+
+
+/* Part 03 · 2/7 */
+.bridge{white-space:nowrap}.bridge i{flex:none}
