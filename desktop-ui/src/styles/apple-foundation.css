@@ -317,3 +317,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 59/105 */
 .master-task-card b{font-size:11px;color:var(--apple-ink)}.master-task-card small{color:var(--apple-muted)}
+
+
+/* UI refinement 60/105 */
+.master-criteria{display:block;margin-top:10px;line-height:1.6}
