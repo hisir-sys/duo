@@ -313,3 +313,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 58/105 */
 .master-stage-label{color:var(--apple-subtle);font-size:9px;font-weight:700;letter-spacing:.7px}
+
+
+/* UI refinement 59/105 */
+.master-task-card b{font-size:11px;color:var(--apple-ink)}.master-task-card small{color:var(--apple-muted)}
