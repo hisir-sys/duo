@@ -309,3 +309,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 57/105 */
 .master-console-actions button{min-height:38px;padding-inline:14px}
+
+
+/* UI refinement 58/105 */
+.master-stage-label{color:var(--apple-subtle);font-size:9px;font-weight:700;letter-spacing:.7px}
