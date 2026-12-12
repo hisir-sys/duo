@@ -333,3 +333,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 63/105 */
 .master-error{padding:11px 12px;border-radius:11px;background:rgba(205,80,70,.09);color:#bd5148;font-size:10px}
+
+
+/* UI refinement 64/105 */
+.master-safety-note svg{flex:none;margin-top:1px;color:var(--apple-blue)}
