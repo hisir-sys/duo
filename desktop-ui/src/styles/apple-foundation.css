@@ -137,3 +137,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* Part 03 · 03-05 */
 .topbar-mark{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 4px 12px rgba(30,65,110,.12);font-size:12px}
+
+
+/* Part 03 · 1/7 */
+.crumb{letter-spacing:.05px}.crumb b{font-weight:680}
