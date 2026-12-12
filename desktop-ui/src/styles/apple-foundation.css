@@ -353,3 +353,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 68/105 */
 .workspace-file-icon{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:var(--apple-blue-wash);color:var(--apple-blue)}
+
+
+/* UI refinement 69/105 */
+.workspace-file.active .workspace-file-icon{background:var(--apple-blue);color:white}
