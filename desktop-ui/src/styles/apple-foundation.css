@@ -381,3 +381,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 75/105 */
 .review-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+
+
+/* UI refinement 76/105 */
+.review-item:focus-visible{outline-offset:1px}
