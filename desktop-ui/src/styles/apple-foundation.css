@@ -469,3 +469,7 @@ select{cursor:pointer}textarea{font-family:inherit}
 
 /* UI refinement 97/105 */
 @media(max-width:600px){.workspace-code-area{max-height:320px}}
+
+
+/* UI refinement 98/105 */
+@media(max-width:560px){.page-foot{gap:6px;margin-top:18px}}
