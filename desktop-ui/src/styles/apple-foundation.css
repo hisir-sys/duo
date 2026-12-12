@@ -241,3 +241,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 40/105 */
 .master-plan-panel,.master-run-panel{padding:20px}
+
+
+/* UI refinement 41/105 */
+.agent-summary article{min-width:0}
