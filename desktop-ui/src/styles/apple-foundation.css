@@ -421,3 +421,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 85/105 */
 .settings-layout>*{min-width:0}
+
+
+/* UI refinement 86/105 */
+.settings-panel-head h2{line-height:1.2}
