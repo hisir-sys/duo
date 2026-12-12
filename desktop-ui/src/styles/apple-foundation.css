@@ -425,3 +425,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 86/105 */
 .settings-panel-head h2{line-height:1.2}
+
+
+/* UI refinement 87/105 */
+.editorial-panel button,.master-console button,.master-plan-panel button,.master-run-panel button{font-weight:600;letter-spacing:-.1px}
