@@ -209,3 +209,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 32/105 */
 .kpi-card strong{line-height:1.05}
+
+
+/* UI refinement 33/105 */
+.dashboard-main-grid>*{min-width:0}
