@@ -253,3 +253,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 43/105 */
 .agent-list-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+
+
+/* UI refinement 44/105 */
+.agent-cards{display:grid;gap:7px}
