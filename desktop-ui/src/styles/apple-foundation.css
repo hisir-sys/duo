@@ -105,3 +105,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* Part 02 · 02-04 */
 .flyout-link.active svg{filter:drop-shadow(0 2px 4px var(--apple-blue-wash))}.flyout-link:active{transform:scale(.985)}
+
+
+/* Part 02 · 02-05 */
+.flyout-workspace{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}.flyout-workspace>svg{color:var(--apple-subtle)}
