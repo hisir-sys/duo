@@ -453,3 +453,7 @@ select{cursor:pointer}textarea{font-family:inherit}
 
 /* UI refinement 93/105 */
 @media(max-width:560px){.dashboard-kpis{gap:8px}.kpi-card{padding:13px}}
+
+
+/* UI refinement 94/105 */
+@media(max-width:760px){.nav-rail{gap:4px}.rail-button{border-radius:12px}}
