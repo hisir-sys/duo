@@ -217,3 +217,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 34/105 */
 .dashboard-lower-grid{margin-top:15px}
+
+
+/* UI refinement 35/105 */
+.editorial-panel-head .section-kicker{display:block;margin-bottom:5px}
