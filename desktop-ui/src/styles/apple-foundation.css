@@ -417,3 +417,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 84/105 */
 .settings-info,.settings-note{max-width:72ch}
+
+
+/* UI refinement 85/105 */
+.settings-layout>*{min-width:0}
