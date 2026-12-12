@@ -329,3 +329,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 62/105 */
 .master-result>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+
+
+/* UI refinement 63/105 */
+.master-error{padding:11px 12px;border-radius:11px;background:rgba(205,80,70,.09);color:#bd5148;font-size:10px}
