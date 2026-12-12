@@ -117,3 +117,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* Part 02 · 02-07 */
 .rail-button:focus-visible,.flyout-link:focus-visible{outline-offset:2px}.rail-glyph{border-radius:13px}
+
+
+/* Part 03 · 03-01 */
+.topbar{isolation:isolate}.topbar:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;border:1px solid rgba(255,255,255,.18)}
