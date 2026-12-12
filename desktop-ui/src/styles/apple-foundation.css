@@ -189,3 +189,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* Part 03 · 13/7 */
 .dashboard-heading-side{min-width:170px}
+
+
+/* UI refinement 28/105 */
+.editorial-panel{background-color:var(--apple-paper)}
