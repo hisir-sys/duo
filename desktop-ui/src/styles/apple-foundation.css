@@ -289,3 +289,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 52/105 */
 .connection-note{display:flex;align-items:center;gap:8px;color:var(--apple-muted);font-size:10px}
+
+
+/* UI refinement 53/105 */
+.agent-list-panel,.agent-detail{min-width:0}
