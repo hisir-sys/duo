@@ -197,3 +197,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 29/105 */
 .kpi-card:hover{border-color:var(--apple-line-strong)}
+
+
+/* UI refinement 30/105 */
+.dashboard-heading p{max-width:54ch}
