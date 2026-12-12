@@ -357,3 +357,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 69/105 */
 .workspace-file.active .workspace-file-icon{background:var(--apple-blue);color:white}
+
+
+/* UI refinement 70/105 */
+.workspace-editor-panel{overflow:hidden}
