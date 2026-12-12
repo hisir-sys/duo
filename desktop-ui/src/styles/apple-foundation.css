@@ -201,3 +201,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 30/105 */
 .dashboard-heading p{max-width:54ch}
+
+
+/* UI refinement 31/105 */
+.kpi-card>span:first-child{display:block;margin-bottom:2px}
