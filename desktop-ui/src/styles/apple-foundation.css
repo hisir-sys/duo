@@ -177,3 +177,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* Part 03 · 10/7 */
 .sample-pill{display:inline-flex;align-items:center;gap:7px}
+
+
+/* Part 03 · 11/7 */
+.project-board,.editorial-panel{min-height:100%}.dashboard-main-grid{margin-top:2px}
