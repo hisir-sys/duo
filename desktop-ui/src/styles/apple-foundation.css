@@ -169,3 +169,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* Part 03 · 8/7 */
 .project-board-row{padding:12px 14px}.project-board-row+ .project-board-row{margin-top:6px}
+
+
+/* Part 03 · 9/7 */
+.editorial-panel-head h2{font-size:19px;line-height:1.2}
