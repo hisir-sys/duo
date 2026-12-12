@@ -97,3 +97,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* Part 02 · 02-02 */
 .rail-button svg,.rail-glyph svg{width:18px;height:18px;stroke-width:1.8}.rail-button:active{transform:scale(.96)}
+
+
+/* Part 02 · 02-03 */
+.rail-brand img{filter:drop-shadow(0 3px 7px rgba(36,89,150,.14))}.rail-brand{border-bottom:1px solid transparent}
