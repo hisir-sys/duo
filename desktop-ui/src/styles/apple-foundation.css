@@ -85,3 +85,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* Part 01 · 01-06 */
 .kpi-card strong,.master-run-metrics b,.agent-summary strong{font-variant-numeric:tabular-nums}
+
+
+/* Part 01 · 01-07 */
+.content{padding-inline:clamp(2px,1vw,12px)}.page-foot{letter-spacing:.1px}
