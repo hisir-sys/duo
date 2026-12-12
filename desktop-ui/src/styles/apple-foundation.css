@@ -245,3 +245,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 41/105 */
 .agent-summary article{min-width:0}
+
+
+/* UI refinement 42/105 */
+.summary-icon{width:36px;height:36px;color:var(--apple-blue);background:var(--apple-blue-wash)}
