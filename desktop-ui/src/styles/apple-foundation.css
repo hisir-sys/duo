@@ -233,3 +233,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 38/105 */
 .editorial-panel-head p{max-width:62ch}
+
+
+/* UI refinement 39/105 */
+.project-card:hover{border-color:var(--apple-line-strong)}
