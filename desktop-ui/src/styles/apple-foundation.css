@@ -285,3 +285,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 51/105 */
 .detail-role{color:var(--apple-muted);font-size:11px}
+
+
+/* UI refinement 52/105 */
+.connection-note{display:flex;align-items:center;gap:8px;color:var(--apple-muted);font-size:10px}
