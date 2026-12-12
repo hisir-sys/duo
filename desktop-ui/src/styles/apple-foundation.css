@@ -341,3 +341,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 65/105 */
 .workflow-node{border:1px solid var(--apple-line);border-radius:14px;background:var(--apple-paper)}
+
+
+/* UI refinement 66/105 */
+.control-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.72fr);gap:14px;margin-top:15px}
