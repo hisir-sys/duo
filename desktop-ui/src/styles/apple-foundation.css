@@ -497,3 +497,7 @@ select{cursor:pointer}textarea{font-family:inherit}
 
 /* UI refinement 104/105 */
 :root[data-theme="dark"] .editorial-panel:hover,:root[data-theme="dark"] .agent-detail:hover{border-color:var(--apple-line-strong)}
+
+
+/* UI refinement 105/105 */
+:root[data-theme="dark"] .workspace-avatar{filter:brightness(.86)}
