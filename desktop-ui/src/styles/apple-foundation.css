@@ -493,3 +493,7 @@ select{cursor:pointer}textarea{font-family:inherit}
 
 /* UI refinement 103/105 */
 :root[data-theme="dark"] .capability-tags span,:root[data-theme="dark"] .control-data-chip{background:rgba(255,255,255,.035)}
+
+
+/* UI refinement 104/105 */
+:root[data-theme="dark"] .editorial-panel:hover,:root[data-theme="dark"] .agent-detail:hover{border-color:var(--apple-line-strong)}
