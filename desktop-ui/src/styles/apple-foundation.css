@@ -321,3 +321,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 60/105 */
 .master-criteria{display:block;margin-top:10px;line-height:1.6}
+
+
+/* UI refinement 61/105 */
+.master-run-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
