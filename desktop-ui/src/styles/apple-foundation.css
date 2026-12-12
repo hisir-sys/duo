@@ -249,3 +249,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 42/105 */
 .summary-icon{width:36px;height:36px;color:var(--apple-blue);background:var(--apple-blue-wash)}
+
+
+/* UI refinement 43/105 */
+.agent-list-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
