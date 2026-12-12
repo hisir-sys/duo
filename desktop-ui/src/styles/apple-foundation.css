@@ -149,3 +149,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* Part 03 · 3/7 */
 .topbar-mark{transition:transform .2s var(--apple-motion)}.topbar-mark:hover{transform:translateY(-1px)}
+
+
+/* Part 03 · 4/7 */
+.flyout-link[aria-current="page"]{font-weight:680}.rail-button[aria-current="page"]{color:var(--apple-blue)}
