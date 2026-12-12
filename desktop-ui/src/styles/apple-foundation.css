@@ -445,3 +445,7 @@ button:disabled{filter:saturate(.65)}
 
 /* UI refinement 91/105 */
 textarea::placeholder,input::placeholder{opacity:.85}
+
+
+/* UI refinement 92/105 */
+select{cursor:pointer}textarea{font-family:inherit}
