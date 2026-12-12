@@ -125,3 +125,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* Part 03 · 03-02 */
 .crumb{white-space:nowrap}.crumb b{font-size:11px}.crumb i{opacity:.65}
+
+
+/* Part 03 · 03-03 */
+.bridge{padding:7px 10px;border:1px solid var(--apple-line);border-radius:999px;background:rgba(255,255,255,.22)}
