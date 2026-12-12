@@ -257,3 +257,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 44/105 */
 .agent-cards{display:grid;gap:7px}
+
+
+/* UI refinement 45/105 */
+.agent-card.selected .agent-open{color:var(--apple-blue)}
