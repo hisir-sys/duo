@@ -229,3 +229,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 37/105 */
 .editorial-panel-head>button:hover{box-shadow:var(--apple-shadow)}
+
+
+/* UI refinement 38/105 */
+.editorial-panel-head p{max-width:62ch}
