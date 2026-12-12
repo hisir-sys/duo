@@ -461,3 +461,7 @@ select{cursor:pointer}textarea{font-family:inherit}
 
 /* UI refinement 95/105 */
 @media(max-width:560px){.agent-summary{grid-template-columns:1fr 1fr}.agent-summary article{padding:11px}}
+
+
+/* UI refinement 96/105 */
+@media(max-width:600px){.master-stage{grid-template-columns:1fr;gap:7px}}
