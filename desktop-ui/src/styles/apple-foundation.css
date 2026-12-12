@@ -345,3 +345,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 66/105 */
 .control-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.72fr);gap:14px;margin-top:15px}
+
+
+/* UI refinement 67/105 */
+.workspace-panel-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
