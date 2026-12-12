@@ -437,3 +437,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 89/105 */
 button:disabled{filter:saturate(.65)}
+
+
+/* UI refinement 90/105 */
+.icon-btn:focus-visible{color:var(--apple-blue);border-color:var(--apple-blue)}
