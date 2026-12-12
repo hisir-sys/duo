@@ -373,3 +373,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 73/105 */
 .workspace-content .master-console-actions{padding-top:12px;border-top:1px solid var(--apple-line)}
+
+
+/* UI refinement 74/105 */
+.workspace-project-mark{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;font-size:11px;font-weight:750}
