@@ -281,3 +281,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 50/105 */
 .agent-empty{text-align:center;margin-top:8px}
+
+
+/* UI refinement 51/105 */
+.detail-role{color:var(--apple-muted);font-size:11px}
