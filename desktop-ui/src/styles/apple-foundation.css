@@ -401,3 +401,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 80/105 */
 .settings-nav button{min-height:38px;display:flex;align-items:center;gap:9px}
+
+
+/* UI refinement 81/105 */
+.settings-panel>*+*{margin-top:12px}
