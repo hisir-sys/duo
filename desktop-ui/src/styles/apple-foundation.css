@@ -81,3 +81,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* Part 01 · 01-05 */
 .muted,.caption,.project-meta,.agent-card small{color:var(--apple-muted)}
+
+
+/* Part 01 · 01-06 */
+.kpi-card strong,.master-run-metrics b,.agent-summary strong{font-variant-numeric:tabular-nums}
