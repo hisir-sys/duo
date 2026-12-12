@@ -293,3 +293,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 53/105 */
 .agent-list-panel,.agent-detail{min-width:0}
+
+
+/* UI refinement 54/105 */
+.master-console-head h2{line-height:1.2}
