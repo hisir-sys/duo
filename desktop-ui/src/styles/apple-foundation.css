@@ -157,3 +157,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* Part 03 · 5/7 */
 .flyout-links{padding-block:2px}.flyout-subheading{padding-top:13px}
+
+
+/* Part 03 · 6/7 */
+.flyout-search input::placeholder{color:var(--apple-subtle);opacity:1}
