@@ -369,3 +369,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 72/105 */
 .workspace-file-list{scrollbar-width:thin;scrollbar-color:var(--apple-line-strong) transparent}
+
+
+/* UI refinement 73/105 */
+.workspace-content .master-console-actions{padding-top:12px;border-top:1px solid var(--apple-line)}
