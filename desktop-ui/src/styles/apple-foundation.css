@@ -305,3 +305,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 56/105 */
 .master-project-select{min-height:39px}
+
+
+/* UI refinement 57/105 */
+.master-console-actions button{min-height:38px;padding-inline:14px}
