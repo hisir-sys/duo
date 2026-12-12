@@ -301,3 +301,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 55/105 */
 .master-console textarea:focus{background:var(--apple-paper-strong)}
+
+
+/* UI refinement 56/105 */
+.master-project-select{min-height:39px}
