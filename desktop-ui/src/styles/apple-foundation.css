@@ -181,3 +181,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* Part 03 · 11/7 */
 .project-board,.editorial-panel{min-height:100%}.dashboard-main-grid{margin-top:2px}
+
+
+/* Part 03 · 12/7 */
+.kpi-progress .kpi-track i{box-shadow:0 0 10px rgba(40,120,208,.18)}
