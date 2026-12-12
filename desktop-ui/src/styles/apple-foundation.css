@@ -65,3 +65,7 @@ input,textarea,select{border:1px solid var(--apple-line-strong);border-radius:12
 
 /* Part 01 · 01-01 */
 .welcome em,.dashboard-heading em{color:var(--apple-blue);font-style:normal}
+
+
+/* Part 01 · 01-02 */
+.shell{isolation:isolate}.content{position:relative;z-index:1}
