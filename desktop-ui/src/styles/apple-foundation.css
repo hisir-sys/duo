@@ -101,3 +101,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* Part 02 · 02-03 */
 .rail-brand img{filter:drop-shadow(0 3px 7px rgba(36,89,150,.14))}.rail-brand{border-bottom:1px solid transparent}
+
+
+/* Part 02 · 02-04 */
+.flyout-link.active svg{filter:drop-shadow(0 2px 4px var(--apple-blue-wash))}.flyout-link:active{transform:scale(.985)}
