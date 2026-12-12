@@ -153,3 +153,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* Part 03 · 4/7 */
 .flyout-link[aria-current="page"]{font-weight:680}.rail-button[aria-current="page"]{color:var(--apple-blue)}
+
+
+/* Part 03 · 5/7 */
+.flyout-links{padding-block:2px}.flyout-subheading{padding-top:13px}
