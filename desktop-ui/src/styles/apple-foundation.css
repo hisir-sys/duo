@@ -193,3 +193,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 28/105 */
 .editorial-panel{background-color:var(--apple-paper)}
+
+
+/* UI refinement 29/105 */
+.kpi-card:hover{border-color:var(--apple-line-strong)}
