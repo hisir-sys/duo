@@ -393,3 +393,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 78/105 */
 .review-item strong{font-size:11px;font-weight:650}
+
+
+/* UI refinement 79/105 */
+.workspace-main-grid>*,.review-layout>*{min-width:0}
