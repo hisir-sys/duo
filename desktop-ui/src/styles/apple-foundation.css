@@ -221,3 +221,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 35/105 */
 .editorial-panel-head .section-kicker{display:block;margin-bottom:5px}
+
+
+/* UI refinement 36/105 */
+.editorial-panel{border-color:var(--apple-line)}
