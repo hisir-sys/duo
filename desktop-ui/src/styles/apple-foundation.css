@@ -405,3 +405,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 81/105 */
 .settings-panel>*+*{margin-top:12px}
+
+
+/* UI refinement 82/105 */
+.settings-option,.settings-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid var(--apple-line)}
