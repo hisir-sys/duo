@@ -237,3 +237,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 39/105 */
 .project-card:hover{border-color:var(--apple-line-strong)}
+
+
+/* UI refinement 40/105 */
+.master-plan-panel,.master-run-panel{padding:20px}
