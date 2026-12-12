@@ -457,3 +457,7 @@ select{cursor:pointer}textarea{font-family:inherit}
 
 /* UI refinement 94/105 */
 @media(max-width:760px){.nav-rail{gap:4px}.rail-button{border-radius:12px}}
+
+
+/* UI refinement 95/105 */
+@media(max-width:560px){.agent-summary{grid-template-columns:1fr 1fr}.agent-summary article{padding:11px}}
