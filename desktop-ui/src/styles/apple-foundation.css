@@ -365,3 +365,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 71/105 */
 .workspace-code-area code{font-variant-ligatures:none}
+
+
+/* UI refinement 72/105 */
+.workspace-file-list{scrollbar-width:thin;scrollbar-color:var(--apple-line-strong) transparent}
