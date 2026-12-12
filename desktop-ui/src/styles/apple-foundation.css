@@ -413,3 +413,7 @@ h1,h2,h3{ text-wrap:balance } p{ text-wrap:pretty }
 
 /* UI refinement 83/105 */
 .settings-backend-status{display:inline-flex;align-items:center;gap:7px;color:var(--apple-muted);font-size:10px}
+
+
+/* UI refinement 84/105 */
+.settings-info,.settings-note{max-width:72ch}
