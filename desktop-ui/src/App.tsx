@@ -42,7 +42,15 @@ function AgentsScreen({ query }: { query: string }) {
   const [selectedId, setSelectedId] = useState("orchestrator");
   const [backendHealth,setBackendHealth] = useState<any>(null);
   const [liveRuns,setLiveRuns] = useState<any[]>([]);
-  useEffect(()=>{Promise.all([window.duoDesktop.backend.invoke("health"),window.duoDesktop.backend.invoke("runs.list_all")]).then(([health,runData])=>{setBackendHealth(health);setLiveRuns(runData.runs||[]);}).catch(()=>setBackendHealth(null));},[]);
+  useEffect(()=>{
+    let active=true;
+    const refresh=()=>Promise.all([window.duoDesktop.backend.invoke("health"),window.duoDesktop.backend.invoke("runs.list_all")])
+      .then(([health,runData])=>{if(!active)return;setBackendHealth(health);setLiveRuns(runData.runs||[]);})
+      .catch(()=>{if(active){setBackendHealth({ok:false});setLiveRuns([]);}});
+    refresh();
+    const timer=window.setInterval(refresh,15000);
+    return ()=>{active=false;window.clearInterval(timer);};
+  },[]);
   const filters = ["All profiles", "Coordination", "Build", "Quality", "Research"];
   const visibleAgents = useMemo(() => agents.filter(agent => {
     const matchesFilter = filter === "All profiles" || agent.type === filter;
