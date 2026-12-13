@@ -74,6 +74,9 @@ async function callBackend(method,args={}){
   if(serialized.length>1_000_000)throw new Error("Backend arguments exceed the 1 MB limit.");
   await startBackend();
   if(!backend||backend.exitCode!==null)throw new Error("Python backend is not running.");
+  if(pending.size>=128)throw new Error("DuoAI is handling too many backend requests. Wait for an operation to finish and try again.");
+  if(nextId>=Number.MAX_SAFE_INTEGER)nextId=1;
+  while(pending.has(nextId))nextId++;
   const id=nextId++;
   return new Promise((resolve,reject)=>{
     const timer=setTimeout(()=>{
