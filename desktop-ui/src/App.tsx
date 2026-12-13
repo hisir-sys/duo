@@ -175,16 +175,32 @@ function WorkspaceScreen({ query }: { query: string }) {
   const [liveContent,setLiveContent] = useState("");
   const [liveError,setLiveError] = useState("");
   const [liveBusy,setLiveBusy] = useState(false);
+  const liveRequestRef=useRef(0);
   const chooseLiveFolder=async()=>{try{const selected=await window.duoDesktop.chooseProjectFolder();if(selected)setLiveRoot(selected);}catch(e){setLiveError((e as Error).message);}};
   const connectLive = async () => {
+    const request=++liveRequestRef.current;
     setLiveBusy(true);setLiveError("");setLiveFiles([]);setLiveSelected("");setLiveContent("");setLiveTruncated(false);
-    try { const data=await window.duoDesktop.backend.invoke("workspace.inspect",{project_root:liveRoot.trim()});setLiveRoot(data.root);setLiveFiles(data.files||[]);setLiveTruncated(!!data.truncated);setLiveSelected("");setLiveContent(""); }
-    catch(e){setLiveError((e as Error).message);} finally {setLiveBusy(false);}
+    try {
+      const data=await window.duoDesktop.backend.invoke("workspace.inspect",{project_root:liveRoot.trim()});
+      if(request!==liveRequestRef.current)return;
+      setLiveRoot(data.root);setLiveFiles(data.files||[]);setLiveTruncated(!!data.truncated);setLiveSelected("");setLiveContent("");
+    } catch(e) {
+      if(request===liveRequestRef.current)setLiveError((e as Error).message);
+    } finally {
+      if(request===liveRequestRef.current)setLiveBusy(false);
+    }
   };
   const openLiveFile = async (path:string) => {
+    const request=++liveRequestRef.current;
     setLiveBusy(true);setLiveSelected(path);setLiveContent("");setLiveError("");
-    try { const data=await window.duoDesktop.backend.invoke("workspace.read",{project_root:liveRoot,path});setLiveContent(data.content); }
-    catch(e){setLiveContent("");setLiveError((e as Error).message);} finally {setLiveBusy(false);}
+    try {
+      const data=await window.duoDesktop.backend.invoke("workspace.read",{project_root:liveRoot,path});
+      if(request===liveRequestRef.current)setLiveContent(data.content);
+    } catch(e) {
+      if(request===liveRequestRef.current){setLiveContent("");setLiveError((e as Error).message);}
+    } finally {
+      if(request===liveRequestRef.current)setLiveBusy(false);
+    }
   };
   const project = workspaceProjects.find(item => item.id === projectId) ?? workspaceProjects[0];
   const file = workspaceFiles.find(item => item.id === fileId) ?? workspaceFiles[0];
