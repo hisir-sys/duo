@@ -9,6 +9,18 @@ import { settingsSections } from "./data/settingsSections";
 import { filterReviewRuns, formatRunTimestamp, summarizeReviewRun } from "./utils/review";
 import { Activity, Bell, BookOpen, Check, ChevronDown, Copy, Trash2, Code2, FolderKanban, GitPullRequest, LayoutDashboard, Moon, Search, Settings2, ShieldCheck, Sun, Users, Workflow, Bot, BrainCircuit, FlaskConical, Sparkles, ArrowUpRight, CircleDot, GitBranch, Radio, ListChecks, FileCode2, FileText, Folder, ChevronRight, Plus, Play, Terminal, CircleCheck, CircleDashed, GitCommit, KeyRound, RefreshCw, LoaderCircle, LockKeyhole } from "lucide-react";
 
+function readLocalPreference<T extends Record<string, boolean>>(key:string, fallback:T):T {
+  try {
+    const saved=localStorage.getItem(key);
+    if(!saved)return fallback;
+    const parsed=JSON.parse(saved);
+    if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))return fallback;
+    return {...fallback,...Object.fromEntries(Object.entries(parsed).filter(([name,value])=>name in fallback&&typeof value==="boolean"))};
+  } catch {
+    return fallback;
+  }
+}
+
 
 
 
@@ -627,8 +639,10 @@ function SharedMemorySettings() {
 
 function SettingsScreen({ query, theme, onThemeChange, lowEffects, onLowEffectsChange, backendStatus }: { query:string; theme:"light"|"dark"; onThemeChange:(value:"light"|"dark")=>void; lowEffects:boolean; onLowEffectsChange:(value:boolean)=>void; backendStatus:"checking"|"online"|"offline" }) {
   const [section,setSection]=useState("Appearance");
-  const [notifications,setNotifications]=useState({reviews:true,agentUpdates:true,projectActivity:false,weeklySummary:true});
-  const [privacy,setPrivacy]=useState({localHistory:true,diagnostics:false});
+  const [notifications,setNotifications]=useState(()=>readLocalPreference("duoai-notifications",{reviews:true,agentUpdates:true,projectActivity:false,weeklySummary:true}));
+  const [privacy,setPrivacy]=useState(()=>readLocalPreference("duoai-privacy",{localHistory:true,diagnostics:false}));
+  useEffect(()=>{localStorage.setItem("duoai-notifications",JSON.stringify(notifications));},[notifications]);
+  useEffect(()=>{localStorage.setItem("duoai-privacy",JSON.stringify(privacy));},[privacy]);
   const sections = settingsSections;
   const visibleSections=sections.filter(item=>(item.name+" "+item.description).toLowerCase().includes(query.toLowerCase()));
   const toggle=(group:"notifications"|"privacy",key:string,value:boolean)=> {
@@ -645,7 +659,7 @@ function SettingsScreen({ query, theme, onThemeChange, lowEffects, onLowEffectsC
         {section==="Profile"&&<><div className="settings-panel-head"><div><label>YOUR PROFILE</label><h2>Personal workspace</h2><p>Basic identity shown in this local preview.</p></div><span className="settings-preview-tag">PREVIEW</span></div><div className="settings-profile"><span>S</span><div><strong>Studio owner</strong><small>Local preview account</small></div></div><div className="settings-info"><label>DISPLAY NAME</label><strong>Studio owner</strong><small>Profile editing and account sync are not connected yet.</small></div><div className="settings-info"><label>WORKSPACE</label><strong>Personal workspace</strong><small>Free workspace · sample information</small></div></>}
         {section==="AI providers"&&<ProviderSettings/>}
         {section==="Appearance"&&<><div className="settings-panel-head"><div><label>DISPLAY</label><h2>Appearance</h2><p>Choose a comfortable look for your workspace.</p></div><span className="settings-preview-tag">ACTIVE PREVIEW</span></div><div className="settings-group"><h3>Theme</h3><p>Switch between light and dark appearance.</p><div className="theme-choices"><button className={theme==="light"?"chosen":""} onClick={()=>onThemeChange("light")}><span className="theme-swatch light-swatch"><i/><i/><i/></span><b>Light</b>{theme==="light"&&<Check size={14}/>}</button><button className={theme==="dark"?"chosen":""} onClick={()=>onThemeChange("dark")}><span className="theme-swatch dark-swatch"><i/><i/><i/></span><b>Dark</b>{theme==="dark"&&<Check size={14}/>}</button></div></div><div className="settings-group"><h3>Motion and effects</h3><p>Reduce decorative movement and transitions.</p><Row title="Low effects mode" description="Use calmer transitions and reduce visual effects." checked={lowEffects} onChange={onLowEffectsChange}/><div className="settings-note">The operating system’s reduced-motion preference is also respected where supported.</div></div></>}
-        {section==="Notifications"&&<><div className="settings-panel-head"><div><label>UPDATES</label><h2>Notifications</h2><p>Choose which preview notifications you would like to see.</p></div><span className="settings-preview-tag">LOCAL ONLY</span></div><div className="settings-group"><h3>Activity notifications</h3><Row title="Review requests" description="When a proposal is ready for your review." checked={notifications.reviews} onChange={v=>toggle("notifications","reviews",v)}/><Row title="Agent updates" description="When an agent reports a task update." checked={notifications.agentUpdates} onChange={v=>toggle("notifications","agentUpdates",v)}/><Row title="Project activity" description="General progress and project updates." checked={notifications.projectActivity} onChange={v=>toggle("notifications","projectActivity",v)}/><Row title="Weekly summary" description="A compact overview of workspace activity." checked={notifications.weeklySummary} onChange={v=>toggle("notifications","weeklySummary",v)}/></div><div className="settings-note">These switches currently change this screen only. System notifications are not connected.</div></>}
+        {section==="Notifications"&&<><div className="settings-panel-head"><div><label>UPDATES</label><h2>Notifications</h2><p>Choose which preview notifications you would like to see.</p></div><span className="settings-preview-tag">LOCAL ONLY</span></div><div className="settings-group"><h3>Activity notifications</h3><Row title="Review requests" description="When a proposal is ready for your review." checked={notifications.reviews} onChange={v=>toggle("notifications","reviews",v)}/><Row title="Agent updates" description="When an agent reports a task update." checked={notifications.agentUpdates} onChange={v=>toggle("notifications","agentUpdates",v)}/><Row title="Project activity" description="General progress and project updates." checked={notifications.projectActivity} onChange={v=>toggle("notifications","projectActivity",v)}/><Row title="Weekly summary" description="A compact overview of workspace activity." checked={notifications.weeklySummary} onChange={v=>toggle("notifications","weeklySummary",v)}/></div><div className="settings-note">These preferences are saved on this device. System notifications are not connected yet.</div></>}
         {section==="Privacy & security"&&<><div className="settings-panel-head"><div><label>DATA CONTROLS</label><h2>Privacy & security</h2><p>Review the privacy-related options planned for the desktop app.</p></div><span className="settings-preview-tag">PREVIEW</span></div><div className="settings-group"><h3>Local data preferences</h3><Row title="Keep local activity history" description="Preference preview for keeping recent activity on this device." checked={privacy.localHistory} onChange={v=>toggle("privacy","localHistory",v)}/><Row title="Share anonymous diagnostics" description="Preference preview only; no diagnostic data is sent." checked={privacy.diagnostics} onChange={v=>toggle("privacy","diagnostics",v)}/></div><div className="settings-security-card"><ShieldCheck size={18}/><div><strong>Credential protection</strong><p>Provider credentials remain managed by the existing Python backend. This UI preview does not read, display, or change secrets.</p><small>{backendStatus==="online"?"Python core connected":backendStatus==="checking"?"Checking Python core":"Python core offline"}</small></div></div></>}
         {section==="Shared memory"&&<SharedMemorySettings/>}
         {section==="Workspace"&&<><div className="settings-panel-head"><div><label>WORKSPACE</label><h2>Workspace preferences</h2><p>Information about this local preview environment.</p></div><span className="settings-preview-tag">READ ONLY</span></div><div className="settings-info"><label>WORKSPACE NAME</label><strong>Personal workspace</strong></div><div className="settings-info"><label>DESKTOP SHELL</label><strong>Electron + React</strong></div><div className="settings-info"><label>EXISTING BACKEND</label><strong>Python · {backendStatus==="online"?"connected":backendStatus==="checking"?"checking":"offline"}</strong></div><div className="settings-note">The gradual backend migration is not part of this UI-only step. Existing Python functionality is unchanged.</div></>}
@@ -658,7 +672,7 @@ function SettingsScreen({ query, theme, onThemeChange, lowEffects, onLowEffectsC
 export default function App() {
   const [query, setQuery] = useState("");
   const searchInputRef = useRef<HTMLInputElement>(null);
-  const [low, setLow] = useState(false);
+  const [low, setLow] = useState(() => localStorage.getItem("duoai-low-effects") === "true");
   const [backendStatus,setBackendStatus]=useState<"checking"|"online"|"offline">("checking");
   const [projectStats,setProjectStats]=useState({projects:0,tasks:0,outputs:0});
   const [projectRecords,setProjectRecords]=useState<any[]>([]);
@@ -707,6 +721,9 @@ export default function App() {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem("duoai-theme", theme);
   }, [theme]);
+  useEffect(() => {
+    localStorage.setItem("duoai-low-effects", String(low));
+  }, [low]);
   return <AppErrorBoundary><div className={low ? "shell low" : "shell"}>
     <a className="skip-link" href="#main-content">Skip to main content</a>
     <aside className="nav-dock" aria-label="Main navigation">
