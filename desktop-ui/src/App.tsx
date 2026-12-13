@@ -118,7 +118,7 @@ function MasterControlRoom({ query }: { query:string }) {
   const runWorkers=async()=>{
     if(!plan)return;
     setBusy("run");setError("");setStatus("Running isolated worker agents. This may take a few minutes…");
-    try{const data=await window.duoDesktop.backend.invoke("master.run",{plan,project_id:projectId,project_context:projectContext});setRun(data.run);setStatus("Worker run finished. Proposed files remain isolated for review.");}
+    try{const data=await window.duoDesktop.backend.invoke("master.run",{plan,project_id:projectId,project_context:projectContext});setRun(data.run);const history=await window.duoDesktop.backend.invoke("runs.list_all");setSavedRuns(history.runs||[]);setStatus("Worker run finished. Proposed files remain isolated for review.");}
     catch(e){setError((e as Error).message);setStatus("");}finally{setBusy("");}
   };
   const applyProposal=async(taskId:string)=>{if(!run||!projectRoot.trim())return;if(!window.confirm("Apply this proposal to the selected folder? Existing files will be backed up."))return;setBusy("run");setError("");try{const result=await window.duoDesktop.backend.invoke("proposals.apply",{run_id:run.run_id,task_id:taskId,project_root:projectRoot.trim()});setAppliedTaskId(taskId);setStatus("Applied "+result.applied.length+" file(s). Backups: "+result.backup_folder);}catch(e){setError((e as Error).message);}finally{setBusy("");}};
