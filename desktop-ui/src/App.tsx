@@ -302,6 +302,8 @@ function ProjectsScreen({ query, onOpenWorkspace }: { query:string; onOpenWorksp
   const [projects,setProjects]=useState<any[]>([]);
   const [selectedId,setSelectedId]=useState<string|null>(null);
   const [newName,setNewName]=useState("");
+  const [editName,setEditName]=useState("");
+  const [editPrompt,setEditPrompt]=useState("");
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
   const load=async()=>{const data=await window.duoDesktop.backend.invoke("projects.list");setProjects(data.projects);setSelectedId(current=>current??data.projects[0]?.id??null);};
@@ -333,6 +335,20 @@ function ProjectsScreen({ query, onOpenWorkspace }: { query:string; onOpenWorksp
   };
   const visible=projects.filter(project=>(project.name+" "+(project.prompt||"")).toLowerCase().includes(query.toLowerCase()));
   const selected=visible.find(project=>project.id===selectedId)??visible[0];
+  useEffect(()=>{
+    setEditName(selected?.name??"");
+    setEditPrompt(selected?.prompt??"");
+  },[selected?.id]);
+  const saveProject=async()=>{
+    if(!selected||busy)return;
+    if(!editName.trim()){setError("Project name cannot be empty.");return;}
+    setBusy(true);setError("");
+    try{
+      const data=await window.duoDesktop.backend.invoke("projects.update",{project:{id:selected.id,name:editName.trim(),prompt:editPrompt}});
+      setProjects(old=>old.map(item=>item.id===selected.id?data.project:item).sort((x,y)=>x.name.localeCompare(y.name)));
+      setSelectedId(data.project.id);
+    }catch(e){setError((e as Error).message);}finally{setBusy(false);}
+  };
   const totalTasks=projects.reduce((sum,p)=>sum+(p.tasks?.length||0),0);
   const completedTasks=projects.reduce((sum,p)=>sum+(p.tasks||[]).filter((t:any)=>!!t.output).length,0);
   return <div className="content projects-content">
@@ -362,7 +378,11 @@ function ProjectsScreen({ query, onOpenWorkspace }: { query:string; onOpenWorksp
       {selected?<aside className="project-inspector">
         <div className="project-inspector-head"><span>LOCAL PROJECT</span><span>PYTHON CORE</span></div>
         <span className="project-inspector-mark blue">{selected.name.slice(0,2).toUpperCase()}</span>
-        <h2>{selected.name}</h2><p>{selected.prompt||"This project does not have a saved brief yet."}</p>
+        <label className="project-inspector-section" htmlFor="project-edit-name">PROJECT NAME</label>
+        <input id="project-edit-name" className="master-path-input" maxLength={100} value={editName} onChange={event=>setEditName(event.target.value)} />
+        <label className="project-inspector-section" htmlFor="project-edit-brief">PROJECT BRIEF</label>
+        <textarea id="project-edit-brief" className="master-path-input" rows={4} maxLength={12000} value={editPrompt} onChange={event=>setEditPrompt(event.target.value)} placeholder="Describe the project and its goals…" />
+        <button className="project-open-workspace" onClick={saveProject} disabled={busy||!editName.trim()}>Save project details</button>
         <div className="project-inspector-status"><span className="project-status in-progress">{(selected.tasks||[]).length?"Active":"New"}</span><small>{(selected.log||[]).length} saved result entries</small></div>
         <div className="project-inspector-progress"><div><span>Tasks with output</span><b>{(selected.tasks||[]).length?Math.round((selected.tasks||[]).filter((t:any)=>!!t.output).length/selected.tasks.length*100):0}%</b></div><i><span style={{width:((selected.tasks||[]).length?Math.round((selected.tasks||[]).filter((t:any)=>!!t.output).length/selected.tasks.length*100):0)+"%"}}/></i></div>
         <div className="project-inspector-section"><label>PROJECT ID</label><strong>{selected.id}</strong></div>
@@ -373,7 +393,7 @@ function ProjectsScreen({ query, onOpenWorkspace }: { query:string; onOpenWorksp
           <button className="project-open-workspace" onClick={duplicate} disabled={busy}><Copy size={14}/> Duplicate project</button>
           <button className="project-open-workspace" onClick={remove} disabled={busy}><Trash2 size={14}/> Delete project record</button>
         </div>
-        <small className="project-inspector-note">Project records are live. Workspace file editing is not connected yet.</small>
+        <small className="project-inspector-note">Project name and brief are saved to your local Python workspace. Workspace source files remain read-only here.</small>
       </aside>:<aside className="project-inspector project-inspector-empty">Select a project to see its overview.</aside>}
     </div>
     <footer className="page-foot"><span>DuoAI Studio · Local project directory</span><span>Project records from the existing Python core</span></footer>
