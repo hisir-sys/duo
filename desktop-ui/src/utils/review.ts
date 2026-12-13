@@ -31,9 +31,9 @@ export function formatRunTimestamp(value: unknown): string {
 
 export function filterReviewRuns(runs: ReviewRun[], query: string, status = "All statuses"): ReviewRun[] {
   const normalized = query.trim().toLowerCase();
-  if (!normalized) return runs;
   return runs.filter((run) => {
     if (status !== "All statuses" && run.status !== status) return false;
+    if (!normalized) return true;
     return [
       run.run_id,
       run.project_id ?? "",
