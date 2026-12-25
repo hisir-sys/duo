@@ -537,7 +537,6 @@ def dispatch(method, args):
 
 
     if method == "proposals.rollback":
-        import re
         import tempfile
         run_id, task_id, project_root = args.get("run_id"), args.get("task_id"), args.get("project_root")
         if not isinstance(run_id, str) or not re.fullmatch(r"[a-f0-9]{32}", run_id):
