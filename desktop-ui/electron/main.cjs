@@ -114,7 +114,7 @@ function createWindow(){
   });
 }
 ipcMain.handle("duo:backend",(event,method,args)=>{
-  if(event.sender!==mainWindow?.webContents)throw new Error("Untrusted renderer is not allowed to access the backend.");
+  if(event.sender!==mainWindow?.webContents||event.senderFrame!==event.sender.mainFrame)throw new Error("Untrusted renderer is not allowed to access the backend.");
   return callBackend(method,args);
 });
 ipcMain.handle("duo:choose-project-folder",async(event)=>{
