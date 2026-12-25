@@ -51,6 +51,24 @@ def test_bridge_response_encoder_handles_non_serializable_result():
     assert "could not be serialized" in response["error"]
 
 
+
+def test_bridge_response_encoder_rejects_non_finite_numbers():
+    import json
+    encoded = bridge._encode_response({"id": 3, "ok": True, "result": float("nan")})
+    response = json.loads(encoded)
+    assert response["ok"] is False
+    assert "could not be serialized" in response["error"]
+
+
+def test_bridge_response_encoder_bounds_response_size(monkeypatch):
+    import json
+    monkeypatch.setattr(bridge, "MAX_RESPONSE_CHARS", 32)
+    encoded = bridge._encode_response({"id": 4, "ok": True, "result": "x" * 100})
+    response = json.loads(encoded)
+    assert response["id"] == 4
+    assert response["ok"] is False
+    assert "exceeds the size limit" in response["error"]
+
 def test_bridge_main_writes_one_real_json_line_per_request(monkeypatch):
     import io
     monkeypatch.setattr(bridge.sys, "stdin", io.StringIO(
