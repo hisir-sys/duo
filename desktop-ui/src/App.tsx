@@ -7,7 +7,7 @@ import type { ProviderInfo } from "./types/providers";
 import type { AppPage } from "./types/app";
 import { settingsSections } from "./data/settingsSections";
 import { filterReviewRuns, formatRunTimestamp, summarizeReviewRun } from "./utils/review";
-import { Activity, Bell, BookOpen, Check, ChevronDown, Copy, Trash2, Code2, FolderKanban, GitPullRequest, LayoutDashboard, Moon, Search, Settings2, ShieldCheck, Sun, Users, Workflow, Bot, BrainCircuit, FlaskConical, Sparkles, ArrowUpRight, CircleDot, GitBranch, Radio, ListChecks, FileCode2, FileText, Folder, ChevronRight, Plus, Play, Terminal, CircleCheck, CircleDashed, GitCommit, KeyRound, RefreshCw, LoaderCircle, LockKeyhole } from "lucide-react";
+import { Activity, Bell, BookOpen, Check, ChevronDown, Copy, Trash2, Code2, FolderKanban, GitPullRequest, LayoutDashboard, Moon, Search, Settings2, ShieldCheck, Sun, Users, Workflow, Bot, BrainCircuit, FlaskConical, Sparkles, ArrowUpRight, CircleDot, GitBranch, Radio, ListChecks, FileCode2, FileText, Folder, ChevronRight, Plus, Play, Terminal, CircleCheck, CircleDashed, GitCommit, RefreshCw, LoaderCircle, LockKeyhole } from "lucide-react";
 
 function readLocalPreference<T extends Record<string, boolean>>(key:string, fallback:T):T {
   try {
