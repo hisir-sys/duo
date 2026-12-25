@@ -17,6 +17,10 @@ IGNORED_DIRS = {
 SENSITIVE_NAMES = {
     ".env", ".env.local", ".env.production", "secrets.json",
     "credentials.json", "key.json", "keys.json", "id_rsa", "id_ed25519",
+    "id_ecdsa", "id_dsa", ".netrc", ".npmrc", ".pypirc",
+    ".dockercfg", "dockerconfig.json", ".git-credentials",
+    "token.json", "auth.json", "service-account.json",
+    "secrets.yaml", "secrets.yml", "credentials.yaml", "credentials.yml",
 }
 TEXT_SUFFIXES = {
     ".py", ".pyi", ".js", ".jsx", ".ts", ".tsx", ".json", ".toml",
@@ -59,7 +63,8 @@ def inspect_project(root) -> str:
             dirs[:] = traversable_dirs
         for filename in sorted(files):
             path = current_path / filename
-            if path.is_symlink() or filename.casefold() in SENSITIVE_NAMES:
+            if (path.is_symlink() or filename.casefold() in SENSITIVE_NAMES
+                    or filename.casefold().startswith("firebase-adminsdk-")):
                 continue
             if filename.casefold().startswith(".env.") or path.suffix.casefold() in {".pem", ".key", ".p12", ".pfx"}:
                 continue
