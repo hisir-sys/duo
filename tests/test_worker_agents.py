@@ -4,6 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
+import agents.workers as workers
 from agents.workers import MasterWorkerTeam, WorkerAgent, _safe_artifact_path
 from orchestrator.master import PlannedTask, MasterPlan
 
@@ -257,3 +258,24 @@ def test_team_rejects_invalid_project_id(tmp_path):
     with pytest.raises(ValueError, match="project identifier"):
         MasterWorkerTeam(lambda *args: "Done", tmp_path).run(plan(planned("code")),
                                                                cfg={}, project_id="../outside")
+
+
+def test_artifact_save_rolls_back_prior_files_when_a_write_fails(tmp_path, monkeypatch):
+    real_write = workers._atomic_write
+    calls = 0
+
+    def fail_second_write(path, content):
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            raise OSError("simulated disk failure")
+        real_write(path, content)
+
+    monkeypatch.setattr(workers, "_atomic_write", fail_second_write)
+    output = (
+        "```python path=src/first.py\nprint('first')\n```\n"
+        "```python path=src/second.py\nprint('second')\n```"
+    )
+    with pytest.raises(OSError, match="simulated disk failure"):
+        workers._save_artifacts(output, tmp_path)
+    assert not (tmp_path / "proposals" / "src" / "first.py").exists()
