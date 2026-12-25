@@ -523,6 +523,8 @@ def dispatch(method, args):
         if not isinstance(project_root, str) or not project_root.strip():
             raise ValueError("Choose the target project folder first.")
         root = Path(project_root).expanduser().resolve(strict=True)
+        if not root.is_dir():
+            raise ValueError("Target project is not a directory.")
         found = []
         for project_id in _run_project_ids():
             project_root = core.WORK / project_id
