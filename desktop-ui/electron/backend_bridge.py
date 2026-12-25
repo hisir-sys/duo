@@ -25,7 +25,7 @@ if str(ROOT) not in sys.path:
 
 import core
 import provider_registry
-from orchestrator.master import validate_master_plan
+from orchestrator.master import MASTER_PLAN_SCHEMA_VERSION, validate_master_plan
 
 
 def _provider_state():
@@ -726,6 +726,10 @@ def dispatch(method, args):
         payload = args.get("plan")
         if not isinstance(payload, dict):
             raise ValueError("A Master plan is required.")
+        schema_version = payload.get("schema_version", MASTER_PLAN_SCHEMA_VERSION)
+        if (isinstance(schema_version, bool) or not isinstance(schema_version, int)
+                or schema_version != MASTER_PLAN_SCHEMA_VERSION):
+            raise ValueError("Unsupported Master plan schema version.")
         provider = payload.get("master_provider")
         if not isinstance(provider, str) or provider not in provider_registry.PROVIDERS or not core.get_key(provider):
             raise ValueError("Connect the selected Master provider before running workers.")
