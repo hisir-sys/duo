@@ -117,6 +117,7 @@ function AgentsScreen({ query }: { query: string }) {
 function MasterControlRoom({ query }: { query:string }) {
   const [goal,setGoal]=useState("");
   const [projectRoot,setProjectRoot]=useState("");
+  const [plannedProjectRoot,setPlannedProjectRoot]=useState("");
   const [projects,setProjects]=useState<any[]>([]);
   const [savedRuns,setSavedRuns]=useState<any[]>([]);
   const [projectId,setProjectId]=useState("adhoc");
@@ -130,10 +131,22 @@ function MasterControlRoom({ query }: { query:string }) {
   const [testBusy,setTestBusy]=useState(false);
   const [appliedTaskId,setAppliedTaskId]=useState("");
   const restoreRequest=useRef(0);
+  const updateProjectRoot=(value:string)=>{
+    setProjectRoot(value);
+    if(plan && value.trim()!==plannedProjectRoot){
+      setPlan(null);setProjectContext("");setPlannedProjectRoot("");setStatus("Project folder changed. Create a new plan to refresh its project context.");setError("");
+    }
+  };
   const makePlan=async()=>{
-    setBusy("plan");setError("");setStatus("Asking the configured Master provider to plan this work…");setRun(null);
-    try{const data=await window.duoDesktop.backend.invoke("master.plan",{goal,project_root:projectRoot.trim()||undefined});setPlan(data.plan);setProjectContext(data.project_context||"");if(data.project_root)setProjectRoot(data.project_root);setStatus("Plan created with bounded, read-only project context.");}
-    catch(e){setError((e as Error).message);setStatus("");}finally{setBusy("");}
+    setBusy("plan");setError("");setStatus("Asking the configured Master provider to plan this work…");setRun(null);setPlan(null);setProjectContext("");
+    try{
+      const requestedRoot=projectRoot.trim();
+      const data=await window.duoDesktop.backend.invoke("master.plan",{goal,project_root:requestedRoot||undefined});
+      const resolvedRoot=data.project_root||requestedRoot;
+      setPlan(data.plan);setProjectContext(data.project_context||"");setPlannedProjectRoot(resolvedRoot);
+      if(data.project_root)setProjectRoot(data.project_root);
+      setStatus("Plan created with bounded, read-only project context.");
+    }catch(e){setError((e as Error).message);setStatus("");}finally{setBusy("");}
   };
   const restoreSavedRun=async(runId:string)=>{
     const requestId=++restoreRequest.current;
@@ -155,7 +168,7 @@ function MasterControlRoom({ query }: { query:string }) {
   };
   const applyProposal=async(taskId:string)=>{if(!run||!projectRoot.trim())return;if(!window.confirm("Apply this proposal to the selected folder? Existing files will be backed up."))return;setBusy("run");setError("");try{const result=await window.duoDesktop.backend.invoke("proposals.apply",{run_id:run.run_id,task_id:taskId,project_root:projectRoot.trim()});setAppliedTaskId(taskId);setStatus("Applied "+result.applied.length+" file(s). Backups: "+result.backup_folder);}catch(e){setError((e as Error).message);}finally{setBusy("");}};
   const rollbackProposal=async(taskId:string)=>{if(!run||!projectRoot.trim())return;if(!window.confirm("Restore the original files from the saved backups?"))return;setBusy("run");setError("");try{const result=await window.duoDesktop.backend.invoke("proposals.rollback",{run_id:run.run_id,task_id:taskId,project_root:projectRoot.trim()});setAppliedTaskId("");setStatus("Rolled back "+result.rolled_back.length+" file(s).");}catch(e){setError((e as Error).message);}finally{setBusy("");}};
-  const chooseProjectFolder=async()=>{try{const selected=await window.duoDesktop.chooseProjectFolder();if(selected)setProjectRoot(selected);}catch(e){setError((e as Error).message);}};
+  const chooseProjectFolder=async()=>{try{const selected=await window.duoDesktop.chooseProjectFolder();if(selected)updateProjectRoot(selected);}catch(e){setError((e as Error).message);}};
   const runChecks=async(command:string)=>{if(!projectRoot.trim()){setError("Enter a project folder first.");return;}if(!window.confirm("Run this test/build command in the selected project? Its configured local test/build scripts will execute."))return;setTestBusy(true);setTestOutput(null);setError("");try{setTestOutput(await window.duoDesktop.backend.invoke("tests.run",{project_root:projectRoot.trim(),command}));}catch(e){setError((e as Error).message);}finally{setTestBusy(false);}};
   const visible=controlNodes.filter(node=>[node.name,node.role,node.description,node.type].join(" ").toLowerCase().includes(query.toLowerCase()));
   const stages=plan?.stages??[];
@@ -164,11 +177,11 @@ function MasterControlRoom({ query }: { query:string }) {
     <section className="welcome control-welcome"><div><label>— MASTER ORCHESTRATION</label><h1>Master Control Room.</h1><p>Plan work with the Python Master Orchestrator, then delegate approved tasks to isolated specialist workers.</p></div><span className="preview">● LIVE BACKEND OPERATIONS</span></section>
     <section className="master-console">
       <div className="master-console-head"><div><span className="section-kicker">01 — NEW EXECUTION</span><h2>What should Duo work on?</h2><p>The Master creates a dependency-aware plan using your configured providers.</p></div><span className="master-console-mark"><BrainCircuit size={21}/></span></div>
-      <textarea value={goal} onChange={e=>{setGoal(e.target.value);setPlan(null);setProjectContext("");setRun(null);setStatus("");setError("");}} placeholder="Describe the goal, constraints, expected result, and any important context…" rows={4}/>
+      <textarea value={goal} disabled={!!busy} onChange={e=>{setGoal(e.target.value);setPlan(null);setProjectContext("");setPlannedProjectRoot("");setRun(null);setStatus("");setError("");}} placeholder="Describe the goal, constraints, expected result, and any important context…" rows={4}/>
       <label className="master-path-label">SAVE RUN UNDER PROJECT</label><select className="master-project-select" value={projectId} onChange={e=>setProjectId(e.target.value)}><option value="adhoc">Ad hoc run · no project</option>{projects.map(project=><option key={project.id} value={project.id}>{project.name}</option>)}</select>
       <label className="master-path-label">REOPEN A SAVED RUN <span>PERSISTED LOCALLY</span></label><select className="master-project-select" value={run?.run_id||""} onChange={e=>restoreSavedRun(e.target.value)} disabled={!!busy}><option value="">Choose a previous run…</option>{savedRuns.map(item=><option key={item.run_id} value={item.run_id}>{item.run_id.slice(0,8)} · {item.status} · {item.completed||0} completed</option>)}</select>
       <label className="master-path-label">OPTIONAL PROJECT FOLDER <span>READ-ONLY CONTEXT INSPECTION</span></label>
-      <input className="master-path-input" value={projectRoot} onChange={e=>setProjectRoot(e.target.value)} placeholder="e.g. /home/user/Projects/my-app"/><button type="button" className="master-path-browse" onClick={chooseProjectFolder}>Browse folders…</button>
+      <input className="master-path-input" value={projectRoot} disabled={!!busy} onChange={e=>updateProjectRoot(e.target.value)} placeholder="e.g. /home/user/Projects/my-app"/><button type="button" className="master-path-browse" onClick={chooseProjectFolder} disabled={!!busy}>Browse folders…</button>
       <div className="master-console-actions"><small><LockKeyhole size={13}/> Provider keys stay in the OS credential vault</small><button onClick={makePlan} disabled={!!busy||!goal.trim()}>{busy==="plan"?<LoaderCircle size={15} className="spin"/>:<Sparkles size={15}/>} Create plan</button></div>
       {status&&<p className="master-status"><CircleDot size={13}/>{status}</p>}
       {error&&<p className="master-error">{error}</p>}
