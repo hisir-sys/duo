@@ -35,6 +35,12 @@ def test_team_uses_separate_workspaces_and_saves_coding_proposals(tmp_path):
                       cfg={}, project_id="1234abcd", project_context="read-only context")
     first, second = result["results"]
     assert result["completed"] == 2
+    assert result["goal"] == "Build a feature"
+    assert result["master_provider"] == "gemini"
+    assert result["plan_schema_version"] == 1
+    assert result["task_count"] == 2
+    run_record = json.loads((Path(first["workspace"]).parent / "run.json").read_text("utf-8"))
+    assert run_record["goal"] == "Build a feature"
     assert first["workspace"] != second["workspace"]
     assert first["artifacts"] == ("proposals/src/example.py",)
     proposed = Path(first["workspace"]) / "proposals" / "src" / "example.py"
