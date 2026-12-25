@@ -807,12 +807,16 @@ MAX_REQUEST_ID_CHARS = 128
 MAX_METHOD_CHARS = 128
 
 
+def _reject_nonfinite_json_constant(value):
+    raise ValueError(f"Invalid JSON constant: {value}")
+
+
 def _parse_request_line(line):
     if not isinstance(line, str) or len(line) > MAX_REQUEST_CHARS:
         raise ValueError("Backend request exceeds the size limit.")
     try:
-        request = json.loads(line)
-    except json.JSONDecodeError as exc:
+        request = json.loads(line, parse_constant=_reject_nonfinite_json_constant)
+    except (json.JSONDecodeError, ValueError) as exc:
         raise ValueError("Backend request is not valid JSON.") from exc
     if not isinstance(request, dict):
         raise ValueError("Backend request must be a JSON object.")
