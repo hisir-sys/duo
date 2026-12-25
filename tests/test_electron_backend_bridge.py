@@ -915,3 +915,39 @@ def test_master_run_rejects_malformed_master_provider(provider):
         bridge.dispatch("master.run", {
             "plan": {"master_provider": provider, "goal": "test", "tasks": []}
         })
+
+
+def test_runs_list_all_returns_compact_history_summaries(monkeypatch):
+    import core
+
+    run_id = "a" * 32
+    monkeypatch.setattr(core, "list_projects", lambda: [{"id": "1234abcd"}])
+    monkeypatch.setattr(bridge, "_list_runs", lambda project_id: [{
+        "run_id": run_id, "status": "completed", "completed": 2,
+        "failed": 0, "blocked": 0, "created_at": 10,
+        "goal": "Build a feature", "results": [{"output": "x" * 100_000}],
+    }])
+    result = bridge.dispatch("runs.list_all", {})
+    assert result["runs"] == [{
+        "run_id": run_id, "project_id": "adhoc", "status": "completed",
+        "completed": 2, "failed": 0, "blocked": 0, "created_at": 10,
+        "goal": "Build a feature",
+    }] * 1
+
+
+def test_runs_get_returns_the_full_saved_run(monkeypatch):
+    import core
+
+    run_id = "b" * 32
+    saved = {"run_id": run_id, "status": "completed", "results": [{"output": "worker output"}]}
+    monkeypatch.setattr(core, "list_projects", lambda: [{"id": "1234abcd"}])
+    monkeypatch.setattr(bridge, "_list_runs", lambda project_id: [saved] if project_id == "1234abcd" else [])
+    result = bridge.dispatch("runs.get", {"run_id": run_id})
+    assert result["run"]["project_id"] == "1234abcd"
+    assert result["run"]["results"][0]["output"] == "worker output"
+
+
+@pytest.mark.parametrize("run_id", [None, 7, [], {}, "not-a-run-id"])
+def test_runs_get_rejects_invalid_identifiers(run_id):
+    with pytest.raises(ValueError, match="Invalid run identifier"):
+        bridge.dispatch("runs.get", {"run_id": run_id})
