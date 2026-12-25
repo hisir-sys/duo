@@ -1071,3 +1071,9 @@ def test_runs_get_rejects_ambiguous_duplicate_run_ids(monkeypatch):
     ])
     with pytest.raises(ValueError, match="Saved worker run was not found"):
         bridge.dispatch("runs.get", {"run_id": run_id})
+
+
+@pytest.mark.parametrize("api_key", [None, [], {}, 0, False, "x" * 4097])
+def test_provider_save_rejects_malformed_api_key_values(api_key):
+    with pytest.raises(ValueError, match="Invalid API key value"):
+        bridge.dispatch("providers.save", {"provider": "gemini", "api_key": api_key})
