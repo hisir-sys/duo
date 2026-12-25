@@ -102,4 +102,9 @@ def inspect_project(root) -> str:
     lines.append(f"\nIncluded text excerpts: {len(selected)}")
     if traversal_truncated:
         lines.append("[Project context truncated by safety limits; inventory is incomplete.]")
-    return ("\n".join(lines) + "".join(selected))[:20000]
+    result = "\n".join(lines) + "".join(selected)
+    if len(result) > 20000:
+        result = result[:19900].rstrip() + (
+            "\n[Project context truncated by the 20,000-character response limit; inventory is incomplete.]"
+        )
+    return result
