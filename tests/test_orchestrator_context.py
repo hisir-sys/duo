@@ -169,3 +169,19 @@ def test_inspect_project_keeps_truncation_notice_at_response_limit(tmp_path):
     assert len(context) <= 20000
     assert "20,000-character response limit" in context
     assert "inventory is incomplete" in context
+
+
+def test_inspect_project_excludes_common_secret_files(tmp_path):
+    private_names = [".npmrc", ".pypirc", ".netrc", ".git-credentials", "token.json", "auth.json", "service-account.json", "secrets.yaml", "credentials.yml", "id_ecdsa"]
+    for name in private_names:
+        (tmp_path / name).write_text("secret-value", encoding="utf-8")
+    (tmp_path / "firebase-adminsdk-test.json").write_text("firebase-secret", encoding="utf-8")
+    (tmp_path / "safe.py").write_text("safe source", encoding="utf-8")
+
+    context = inspect_project(tmp_path)
+    assert "safe.py" in context
+    assert "secret-value" not in context
+    assert "firebase-secret" not in context
+    for name in private_names:
+        assert name not in context
+    assert "firebase-adminsdk-test.json" not in context
