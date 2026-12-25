@@ -77,7 +77,8 @@ def get_cfg():
         for provider in KN:
             key = MK[provider]
             model = c.get(key)
-            c[key] = model.strip() if isinstance(model, str) and model.strip() else MODELS[provider][0]
+            model = model.strip() if isinstance(model, str) else ""
+            c[key] = model if provider_registry.is_valid_model_id(model) else MODELS[provider][0]
         return c
 
 
@@ -86,6 +87,10 @@ def set_cfg(c):
         raise ValueError("Configuration must be an object.")
     allowed = set(MK.values()) | {"lead", "master_provider", "coding"}
     cleaned = {key: value for key, value in c.items() if key in allowed}
+    for provider in KN:
+        key = MK[provider]
+        if key in cleaned and not provider_registry.is_valid_model_id(cleaned[key]):
+            raise ValueError(f"Invalid model identifier for {provider}.")
     with _CONFIG_LOCK:
         _save(CFG, cleaned)
 
