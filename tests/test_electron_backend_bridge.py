@@ -370,6 +370,8 @@ def test_workspace_read_returns_utf8_text(tmp_path):
 
 def test_test_runner_uses_fixed_argv_and_timeout(tmp_path, monkeypatch):
     monkeypatch.setenv("OPENAI_API_KEY", "do-not-leak")
+    monkeypatch.setenv("SSH_AUTH_SOCK", "/tmp/ssh-agent.sock")
+    monkeypatch.setenv("KUBECONFIG", "/tmp/kubeconfig")
     monkeypatch.setenv("DUO_TEST_SAFE_FLAG", "kept")
     from types import SimpleNamespace
     seen = {}
@@ -388,6 +390,8 @@ def test_test_runner_uses_fixed_argv_and_timeout(tmp_path, monkeypatch):
     assert result["duration_ms"] >= 0
     assert seen["kwargs"]["env"]["CI"] == "1"
     assert "OPENAI_API_KEY" not in seen["kwargs"]["env"]
+    assert "SSH_AUTH_SOCK" not in seen["kwargs"]["env"]
+    assert "KUBECONFIG" not in seen["kwargs"]["env"]
     assert "do-not-leak" not in str(seen["kwargs"]["env"])
     assert seen["kwargs"]["env"]["DUO_TEST_SAFE_FLAG"] == "kept"
     with pytest.raises(ValueError, match="Unsupported test command"):
