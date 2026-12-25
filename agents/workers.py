@@ -131,11 +131,11 @@ def _safe_artifact_path(root: Path, relative: str) -> Path:
 
 
 def _save_artifacts(output: str, workspace: Path) -> tuple[str, ...]:
-    saved = []
+    entries = []
     total = 0
     seen = set()
     for match in ARTIFACT_RE.finditer(output):
-        if len(saved) >= MAX_ARTIFACTS:
+        if len(entries) >= MAX_ARTIFACTS:
             raise ValueError(f"Worker returned more than {MAX_ARTIFACTS} proposed files.")
         relative = match.group(1).strip("\"'")
         content = match.group(2)
@@ -151,13 +151,25 @@ def _save_artifacts(output: str, workspace: Path) -> tuple[str, ...]:
         if total > MAX_TOTAL_ARTIFACT_CHARS:
             raise ValueError("Proposed files exceed the 5 MB total limit.")
         path = _safe_artifact_path(workspace / "proposals", relative)
-        normalized_path = relative.strip().replace("\\", "/").casefold()
+        normalized_path = relative.strip().replace("\\\\", "/").casefold()
         if normalized_path in seen:
             raise ValueError("Worker returned duplicate proposed file paths.")
         seen.add(normalized_path)
-        _atomic_write(path, content)
-        saved.append(path.relative_to(workspace).as_posix())
-    return tuple(saved)
+        entries.append((path, content))
+
+    written = []
+    try:
+        for path, content in entries:
+            _atomic_write(path, content)
+            written.append(path)
+    except Exception:
+        for path in reversed(written):
+            try:
+                path.unlink()
+            except OSError:
+                pass
+        raise
+    return tuple(path.relative_to(workspace).as_posix() for path, _ in entries)
 
 
 class WorkerAgent:
