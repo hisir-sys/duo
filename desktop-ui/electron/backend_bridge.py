@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import hashlib
 import logging
+import math
 import os
 import subprocess
 import sys
@@ -60,12 +61,23 @@ def _list_runs(project_id):
                 continue
             try:
                 data = json.loads(record.read_text("utf-8"))
-                if isinstance(data, dict) and data.get("run_id") == folder.name:
-                    data.setdefault("created_at", record.stat().st_mtime)
-                    runs.append(data)
-            except (OSError, ValueError):
+                if not isinstance(data, dict) or data.get("run_id") != folder.name:
+                    continue
+                results = data.get("results", [])
+                if not isinstance(results, list):
+                    continue
+                created_at = data.get("created_at")
+                if (
+                    isinstance(created_at, bool)
+                    or not isinstance(created_at, (int, float))
+                    or not math.isfinite(created_at)
+                ):
+                    created_at = record.stat().st_mtime
+                data["created_at"] = created_at
+                runs.append(data)
+            except (OSError, ValueError, TypeError, OverflowError):
                 continue
-    return sorted(runs, key=lambda item: item.get("created_at", 0), reverse=True)[:30]
+    return sorted(runs, key=lambda item: item["created_at"], reverse=True)[:30]
 
 
 
