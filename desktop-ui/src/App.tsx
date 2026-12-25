@@ -342,7 +342,7 @@ function ReviewCenter({ query }: { query: string }) {
           <div className="review-diff-list">
             <p className="review-summary-note" aria-live="polite">{results.length} matching worker {results.length===1?"result":"results"}</p>
             {detailLoading&&<p className="live-runs-empty" role="status">Loading full worker output…</p>}
-            {results.map((item:any,index:number)=><article className="review-diff-file" key={String(item.task_id||"worker-task")+":"+index}>
+            {!detailLoading&&results.map((item:any,index:number)=><article className="review-diff-file" key={String(item.task_id||"worker-task")+":"+index}>
               <div><FileCode2 size={14}/><strong>{item.task_id}</strong><span>{item.role} · {item.provider} · {item.status}</span></div>
               {item.error&&<p className="master-error">{item.error}</p>}
               <pre>{item.output||"No worker output."}</pre>
