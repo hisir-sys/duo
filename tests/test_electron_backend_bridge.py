@@ -1005,6 +1005,39 @@ def test_master_run_rejects_malformed_master_provider(provider):
         })
 
 
+
+def test_runs_get_sanitizes_malformed_details_for_renderer(monkeypatch):
+    import core
+    run_id = "e" * 32
+    saved = {
+        "run_id": run_id, "status": [], "goal": ["not text"],
+        "master_provider": {}, "created_at": float("nan"),
+        "started_at": float("inf"), "completed_at": "invalid",
+        "duration_ms": True, "task_count": -1, "max_parallel": True,
+        "attempts": ["invalid"], "results": [None, {
+            "task_id": {}, "title": [], "role": 7, "provider": None,
+            "status": {}, "output": "x" * 150_000, "artifacts": "invalid",
+            "started_at": float("nan"), "completed_at": "invalid", "duration_ms": True,
+        }],
+    }
+    monkeypatch.setattr(core, "list_projects", lambda: [])
+    monkeypatch.setattr(bridge, "_list_runs", lambda project_id: [saved] if project_id == "adhoc" else [])
+
+    run = bridge.dispatch("runs.get", {"run_id": run_id})["run"]
+    assert run["status"] == "unknown"
+    assert run["goal"] == ""
+    assert run["master_provider"] == ""
+    assert run["created_at"] is None
+    assert run["started_at"] is None
+    assert run["completed_at"] is None
+    assert run["duration_ms"] is None
+    assert run["task_count"] == 0
+    assert run["max_parallel"] == 1
+    assert run["attempts"] == {}
+    assert run["results_truncated"] is True
+    assert len(run["results"][0]["output"]) == 100_000
+    assert run["results"][0]["artifacts"] == []
+
 def test_runs_list_all_returns_compact_history_summaries(monkeypatch):
     import core
 
