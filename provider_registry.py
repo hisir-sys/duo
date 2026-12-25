@@ -110,14 +110,23 @@ def create_client(provider: str, api_key: str, *, timeout: int = 120, max_retrie
 
 
 def list_models(provider: str, client, *, fallback: bool = True) -> list[str]:
-    """List models from the provider; use known defaults only when allowed."""
+    """List validated provider models; use known defaults only when allowed."""
     spec = get_spec(provider)
     try:
         response = client.models.list()
-        models = [
-            item.id.strip() for item in response.data
-            if is_valid_model_id(getattr(item, "id", None).strip() if isinstance(getattr(item, "id", None), str) else None)
-        ]
+        data = getattr(response, "data", None)
+        if not isinstance(data, (list, tuple)):
+            raise ValueError("Provider returned an invalid model-list response.")
+        if len(data) > 5000:
+            raise ValueError("Provider returned too many models.")
+        models = []
+        for item in data:
+            raw_id = getattr(item, "id", None)
+            if not isinstance(raw_id, str):
+                continue
+            model_id = raw_id.strip()
+            if is_valid_model_id(model_id):
+                models.append(model_id)
         if provider == "chatgpt":
             models = [
                 model for model in models
