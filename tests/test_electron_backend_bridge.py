@@ -960,3 +960,25 @@ def test_runs_get_returns_the_full_saved_run(monkeypatch):
 def test_runs_get_rejects_invalid_identifiers(run_id):
     with pytest.raises(ValueError, match="Invalid run identifier"):
         bridge.dispatch("runs.get", {"run_id": run_id})
+
+
+def test_run_project_ids_skips_malformed_and_duplicate_project_records(monkeypatch):
+    monkeypatch.setattr(bridge.core, "list_projects", lambda: [
+        None, [], {"id": None}, {"id": 7}, {"id": "../etc"},
+        {"id": "ABCDEF12"}, {"id": "1234abcd"},
+        {"id": "1234abcd"}, {"id": "87654321"},
+    ])
+    assert bridge._run_project_ids() == ["adhoc", "1234abcd", "87654321"]
+
+
+def test_run_project_ids_handles_non_list_project_index(monkeypatch):
+    monkeypatch.setattr(bridge.core, "list_projects", lambda: {"bad": "shape"})
+    assert bridge._run_project_ids() == ["adhoc"]
+
+
+def test_runs_list_all_ignores_malformed_project_records(monkeypatch):
+    monkeypatch.setattr(bridge.core, "list_projects", lambda: [None, {"id": 7}, {"id": "1234abcd"}])
+    seen = []
+    monkeypatch.setattr(bridge, "_list_runs", lambda project_id: seen.append(project_id) or [])
+    assert bridge.dispatch("runs.list_all", {}) == {"runs": []}
+    assert seen == ["adhoc", "1234abcd"]
