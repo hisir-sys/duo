@@ -23,6 +23,7 @@ def make_task(task_id, *, role="research", depends_on=()):
 def make_plan(tasks, stages):
     return SimpleNamespace(
         goal="Build a tested feature",
+        provider="gemini",
         tasks=tuple(tasks),
         stages=tuple(tuple(stage) for stage in stages),
     )
