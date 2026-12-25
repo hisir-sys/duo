@@ -540,8 +540,11 @@ def dispatch(method, args):
         target = current.resolve(strict=True)
         if root not in target.parents or not target.is_file() or target.stat().st_size > 1000000:
             raise ValueError("File is outside the project, missing, or too large.")
-        sensitive = {".env", ".env.local", ".env.production", "secrets.json", "credentials.json", "key.json", "keys.json", "id_rsa", "id_ed25519"}
-        if target.name.casefold() in sensitive or target.name.casefold().startswith(".env.") or target.suffix.casefold() in {".pem", ".key", ".p12", ".pfx"}:
+        from orchestrator.context import SENSITIVE_DIRS, SENSITIVE_NAMES
+        if (any(part.casefold() in SENSITIVE_DIRS for part in rel.parts)
+                or target.name.casefold() in SENSITIVE_NAMES
+                or target.name.casefold().startswith((".env.", "firebase-adminsdk-"))
+                or target.suffix.casefold() in {".pem", ".key", ".p12", ".pfx"}):
             raise ValueError("Sensitive files cannot be opened in the workspace viewer.")
         try:
             return {"path": relative, "content": target.read_text("utf-8")}
