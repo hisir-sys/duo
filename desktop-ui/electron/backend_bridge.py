@@ -422,14 +422,16 @@ def dispatch(method, args):
         api_key = args.get("api_key", "")
         if not isinstance(api_key, str) or len(api_key) > 4096:
             raise ValueError("Invalid API key value.")
+        model = args.get("model")
+        if model is not None:
+            if not isinstance(model, str) or not provider_registry.is_valid_model_id(model.strip()):
+                raise ValueError("Invalid model name.")
+            model = model.strip()
         if api_key:
             core.set_key(provider, api_key)
         cfg = core.get_cfg()
-        model = args.get("model")
         if model is not None:
-            if not isinstance(model, str) or not model.strip() or len(model) > 200:
-                raise ValueError("Invalid model name.")
-            cfg[core.MK[provider]] = model.strip()
+            cfg[core.MK[provider]] = model
         if args.get("make_master") is True:
             cfg["master_provider"] = provider
         core.set_cfg(cfg)
