@@ -1,4 +1,5 @@
 import importlib.util
+import json
 from pathlib import Path
 
 import pytest
@@ -832,3 +833,40 @@ def test_workspace_read_rejects_sensitive_files(tmp_path):
         bridge.dispatch("workspace.read", {
             "project_root": str(tmp_path), "path": ".env"
         })
+
+
+def test_runs_list_skips_malformed_records_and_normalizes_timestamps(tmp_path, monkeypatch):
+    import core
+
+    agents = tmp_path / "work" / "adhoc" / "agents"
+    agents.mkdir(parents=True)
+    records = {
+        "a" * 32: {"run_id": "a" * 32, "created_at": 10, "results": []},
+        "b" * 32: {"run_id": "b" * 32, "created_at": "not-a-timestamp", "results": []},
+        "c" * 32: {"run_id": "c" * 32, "created_at": float("nan"), "results": []},
+        "d" * 32: {"run_id": "d" * 32, "created_at": 40, "results": "invalid"},
+    }
+    for run_id, payload in records.items():
+        folder = agents / run_id
+        folder.mkdir()
+        (folder / "run.json").write_text(json.dumps(payload), encoding="utf-8")
+
+    monkeypatch.setattr(core, "WORK", tmp_path / "work")
+    result = bridge.dispatch("runs.list", {"project_id": "adhoc"})["runs"]
+
+    assert [item["run_id"] for item in result] == ["a" * 32, "b" * 32, "c" * 32]
+    assert all(isinstance(item["created_at"], (int, float)) for item in result)
+    assert all(item["created_at"] == item["created_at"] for item in result)
+
+
+def test_runs_list_skips_unreadable_json_records(tmp_path, monkeypatch):
+    import core
+
+    agents = tmp_path / "work" / "adhoc" / "agents"
+    agents.mkdir(parents=True)
+    folder = agents / ("e" * 32)
+    folder.mkdir()
+    (folder / "run.json").write_text("{not valid json", encoding="utf-8")
+
+    monkeypatch.setattr(core, "WORK", tmp_path / "work")
+    assert bridge.dispatch("runs.list", {"project_id": "adhoc"})["runs"] == []
