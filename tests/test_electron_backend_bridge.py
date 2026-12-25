@@ -1088,3 +1088,16 @@ def test_provider_save_allows_omitted_or_empty_key_without_replacing_secret(monk
     result = bridge.dispatch("providers.save", {"provider": "gemini", "api_key": ""})
     assert result["master_provider"] == "gemini"
     assert saved["master_provider"] == "gemini"
+
+
+def test_runs_list_skips_noncanonical_run_directory_names(tmp_path, monkeypatch):
+    import core
+
+    agents = tmp_path / "work" / "adhoc" / "agents"
+    malformed = agents / "not-a-run-id"
+    malformed.mkdir(parents=True)
+    (malformed / "run.json").write_text(json.dumps({
+        "run_id": "not-a-run-id", "created_at": 1, "results": []
+    }), encoding="utf-8")
+    monkeypatch.setattr(core, "WORK", tmp_path / "work")
+    assert bridge.dispatch("runs.list", {"project_id": "adhoc"})["runs"] == []
