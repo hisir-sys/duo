@@ -854,9 +854,11 @@ def test_runs_list_skips_malformed_records_and_normalizes_timestamps(tmp_path, m
     monkeypatch.setattr(core, "WORK", tmp_path / "work")
     result = bridge.dispatch("runs.list", {"project_id": "adhoc"})["runs"]
 
-    assert [item["run_id"] for item in result] == ["a" * 32, "b" * 32, "c" * 32]
-    assert all(isinstance(item["created_at"], (int, float)) for item in result)
-    assert all(item["created_at"] == item["created_at"] for item in result)
+    assert {item["run_id"] for item in result} == {"a" * 32, "b" * 32, "c" * 32}
+    timestamps = [item["created_at"] for item in result]
+    assert all(isinstance(value, (int, float)) for value in timestamps)
+    assert all(value == value for value in timestamps)
+    assert timestamps == sorted(timestamps, reverse=True)
 
 
 def test_runs_list_skips_unreadable_json_records(tmp_path, monkeypatch):
