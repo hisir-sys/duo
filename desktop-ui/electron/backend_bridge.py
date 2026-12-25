@@ -82,7 +82,7 @@ def _compact_run_history_item(item, project_id):
     """Keep dashboard history bounded and safe for renderer consumption."""
     results = item.get("results", [])
     compact_results = []
-    for result in results:
+    for result in results[:200]:
         if not isinstance(result, dict):
             continue
         artifacts = result.get("artifacts", [])
@@ -122,6 +122,7 @@ def _compact_run_history_item(item, project_id):
         "created_at": item.get("created_at", 0),
         "goal": goal[:500] if isinstance(goal, str) else "",
         "results": compact_results,
+        "results_truncated": len(results) > 200,
     }
 
 
