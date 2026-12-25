@@ -134,7 +134,16 @@ function MasterControlRoom({ query }: { query:string }) {
     try{const data=await window.duoDesktop.backend.invoke("master.plan",{goal,project_root:projectRoot.trim()||undefined});setPlan(data.plan);setProjectContext(data.project_context||"");if(data.project_root)setProjectRoot(data.project_root);setStatus("Plan created with bounded, read-only project context.");}
     catch(e){setError((e as Error).message);setStatus("");}finally{setBusy("");}
   };
-  const restoreSavedRun=(runId:string)=>{const saved=savedRuns.find(item=>item.run_id===runId);if(saved){setRun(saved);setProjectId(saved.project_id||"adhoc");setStatus("Restored saved run "+saved.run_id.slice(0,8)+". Choose the target folder to inspect or apply its proposals.");setError("");}};
+  const restoreSavedRun=async(runId:string)=>{
+    if(!runId)return;
+    setBusy("run");setError("");setStatus("Loading saved worker run…");
+    try{
+      const data=await window.duoDesktop.backend.invoke("runs.get",{run_id:runId});
+      setRun(data.run);setProjectId(data.run.project_id||"adhoc");
+      setStatus("Restored saved run "+runId.slice(0,8)+". Choose the target folder to inspect or apply its proposals.");
+    }catch(e){setError((e as Error).message);setStatus("");}
+    finally{setBusy("");}
+  };
   const runWorkers=async()=>{
     if(!plan)return;
     setBusy("run");setError("");setStatus("Running isolated worker agents. This may take a few minutes…");
