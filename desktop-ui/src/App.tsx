@@ -135,8 +135,8 @@ function MasterControlRoom({ query }: { query:string }) {
     catch(e){setError((e as Error).message);setStatus("");}finally{setBusy("");}
   };
   const restoreSavedRun=async(runId:string)=>{
-    if(!runId)return;
-    setBusy("run");setError("");setStatus("Loading saved worker run…");
+    if(!runId){setRun(null);setError("");setStatus("Choose a saved run to restore.");return;}
+    setBusy("run");setRun(null);setError("");setStatus("Loading saved worker run…");
     try{
       const data=await window.duoDesktop.backend.invoke("runs.get",{run_id:runId});
       setRun(data.run);setProjectId(data.run.project_id||"adhoc");
