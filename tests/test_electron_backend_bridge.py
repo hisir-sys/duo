@@ -1475,3 +1475,16 @@ def test_proposal_apply_refuses_preexisting_backup_files(tmp_path, monkeypatch):
         })
     assert backup.read_text(encoding="utf-8") == "preserve this"
     assert target.read_text(encoding="utf-8") == "old"
+
+
+def test_workspace_read_rejects_credential_directories_and_files(tmp_path):
+    private = tmp_path / ".aws"
+    private.mkdir()
+    (private / "credentials").write_text("aws-secret", encoding="utf-8")
+    (tmp_path / ".npmrc").write_text("npm-token", encoding="utf-8")
+    (tmp_path / "token.json").write_text("token-secret", encoding="utf-8")
+    (tmp_path / "firebase-adminsdk-test.json").write_text("firebase-secret", encoding="utf-8")
+
+    for relative in [".aws/credentials", ".npmrc", "token.json", "firebase-adminsdk-test.json"]:
+        with pytest.raises(ValueError, match="Sensitive files"):
+            bridge.dispatch("workspace.read", {"project_root": str(tmp_path), "path": relative})
