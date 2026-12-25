@@ -1314,3 +1314,30 @@ def test_proposal_apply_rejects_symlinked_backup_directory(tmp_path, monkeypatch
         })
     assert target.read_text(encoding="utf-8") == "old"
     assert list(outside.iterdir()) == []
+
+
+def test_proposal_rollback_rejects_oversized_manifest(tmp_path, monkeypatch):
+    import core
+
+    run_id = "c" * 32
+    task_id = "coding_task"
+    work = tmp_path / "duo-work"
+    run_dir = work / "adhoc" / "agents" / run_id
+    task_dir = run_dir / task_id
+    task_dir.mkdir(parents=True)
+    (run_dir / "run.json").write_text(json.dumps({
+        "run_id": run_id,
+        "results": [{
+            "task_id": task_id, "role": "coding", "workspace": str(task_dir),
+        }],
+    }), encoding="utf-8")
+    with (task_dir / "applied.json").open("wb") as handle:
+        handle.truncate(10_000_001)
+    monkeypatch.setattr(core, "WORK", work)
+    monkeypatch.setattr(core, "list_projects", lambda: [])
+    target = tmp_path / "target-project"
+    target.mkdir()
+    with pytest.raises(ValueError, match="Rollback manifest is too large"):
+        bridge.dispatch("proposals.rollback", {
+            "run_id": run_id, "task_id": task_id, "project_root": str(target),
+        })
