@@ -143,6 +143,7 @@ def test_inspect_project_bounds_directory_depth(tmp_path, monkeypatch):
     assert "at-limit.py" in context
     assert "too-deep.py" not in context
     assert "excluded" not in context
+    assert "inventory is incomplete" in context
 
 
 def test_inspect_project_bounds_number_of_visited_directories(tmp_path, monkeypatch):
@@ -156,3 +157,4 @@ def test_inspect_project_bounds_number_of_visited_directories(tmp_path, monkeypa
     assert "a.py" in context
     assert "b.py" not in context
     assert "c.py" not in context
+    assert "inventory is incomplete" in context
