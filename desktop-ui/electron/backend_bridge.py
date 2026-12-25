@@ -364,9 +364,9 @@ def dispatch(method, args):
     if method == "providers.save":
         provider = _require_provider(args)
         api_key = args.get("api_key", "")
+        if not isinstance(api_key, str) or len(api_key) > 4096:
+            raise ValueError("Invalid API key value.")
         if api_key:
-            if not isinstance(api_key, str) or len(api_key) > 4096:
-                raise ValueError("Invalid API key value.")
             core.set_key(provider, api_key)
         cfg = core.get_cfg()
         model = args.get("model")
