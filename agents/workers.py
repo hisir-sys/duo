@@ -14,6 +14,7 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path, PureWindowsPath
+from threading import Semaphore
 from typing import Callable, Mapping
 
 import provider_registry
@@ -25,6 +26,7 @@ MAX_ARTIFACTS = 30
 MAX_ARTIFACT_CHARS = 1_000_000
 MAX_TOTAL_ARTIFACT_CHARS = 5_000_000
 MAX_PARALLEL_WORKERS = 3
+MAX_PARALLEL_PER_PROVIDER = 2
 MAX_WORKER_ATTEMPTS = 2
 PROJECT_ID_RE = re.compile(r"^[a-f0-9]{8}$")
 TASK_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,32}$")
@@ -363,6 +365,10 @@ class MasterWorkerTeam:
         tasks = {task.id: task for task in plan.tasks}
         results: dict[str, WorkerResult] = {}
         attempts: dict[str, int] = {}
+        provider_semaphores = {
+            provider: Semaphore(MAX_PARALLEL_PER_PROVIDER)
+            for provider in {task.provider for task in plan.tasks}
+        }
         state_path = run_root / "run.json"
 
         def checkpoint(status: str) -> dict:
@@ -405,11 +411,12 @@ class MasterWorkerTeam:
             last_error = "Worker failed."
             for attempt in range(1, MAX_WORKER_ATTEMPTS + 1):
                 try:
-                    result = agent.run(
-                        task, goal=plan.goal, provider=task.provider, cfg=cfg,
-                        project_context=project_context, prior_results=prior,
-                        workspace=task_root,
-                    )
+                    with provider_semaphores[task.provider]:
+                        result = agent.run(
+                            task, goal=plan.goal, provider=task.provider, cfg=cfg,
+                            project_context=project_context, prior_results=prior,
+                            workspace=task_root,
+                        )
                     result = replace(
                         result, started_at=started_at, completed_at=time.time(),
                         duration_ms=max(0, round((time.monotonic() - started_monotonic) * 1000)),
