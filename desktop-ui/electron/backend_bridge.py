@@ -99,13 +99,30 @@ def _compact_run_history_item(item, project_id):
             valid_timestamp = False
         if not valid_timestamp:
             completed_at = None
+        started_at = result.get("started_at")
+        try:
+            valid_start = (
+                not isinstance(started_at, bool)
+                and isinstance(started_at, (int, float))
+                and math.isfinite(started_at)
+            )
+        except (OverflowError, TypeError, ValueError):
+            valid_start = False
+        if not valid_start:
+            started_at = None
+        duration_ms = result.get("duration_ms")
+        if (isinstance(duration_ms, bool) or not isinstance(duration_ms, int)
+                or duration_ms < 0):
+            duration_ms = None
         compact_results.append({
             "task_id": result.get("task_id", "")[:120] if isinstance(result.get("task_id", ""), str) else "",
             "role": result.get("role", "")[:40] if isinstance(result.get("role", ""), str) else "",
             "provider": result.get("provider", "")[:60] if isinstance(result.get("provider", ""), str) else "",
             "status": result.get("status", "")[:40] if isinstance(result.get("status", ""), str) else "",
             "artifacts": [path[:500] for path in artifacts[:10] if isinstance(path, str)],
+            "started_at": started_at,
             "completed_at": completed_at,
+            "duration_ms": duration_ms,
         })
     def count(name):
         value = item.get(name, 0)
