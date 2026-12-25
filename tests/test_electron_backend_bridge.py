@@ -274,6 +274,16 @@ def test_provider_operations_reject_unknown_provider():
         bridge.dispatch("providers.test", {"provider": "unknown"})
 
 
+
+def test_provider_connection_errors_redact_saved_api_key(monkeypatch):
+    import core
+    monkeypatch.setattr(core, "test_provider_connection", lambda provider: (_ for _ in ()).throw(RuntimeError("invalid key super-secret-token")))
+    monkeypatch.setattr(core, "get_key", lambda provider: "super-secret-token")
+    with pytest.raises(ValueError) as error:
+        bridge.dispatch("providers.test", {"provider": "gemini"})
+    assert "super-secret-token" not in str(error.value)
+    assert "[redacted]" in str(error.value)
+
 def test_master_run_requires_a_plan():
     with pytest.raises(ValueError, match="Master plan"):
         bridge.dispatch("master.run", {})
