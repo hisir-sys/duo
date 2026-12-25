@@ -10,6 +10,7 @@ import hashlib
 import logging
 import math
 import os
+import re
 import subprocess
 import sys
 import time
@@ -703,7 +704,7 @@ def dispatch(method, args):
 
     if method == "runs.get":
         run_id = args.get("run_id")
-        if not isinstance(run_id, str) or not __import__("re").fullmatch(r"[a-f0-9]{32}", run_id):
+        if not isinstance(run_id, str) or not re.fullmatch(r"[a-f0-9]{32}", run_id):
             raise ValueError("Invalid run identifier.")
         project_ids = _run_project_ids()
         matches = [
