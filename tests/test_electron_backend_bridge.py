@@ -900,3 +900,10 @@ def test_runs_list_rejects_symlinked_agents_directory(tmp_path, monkeypatch):
 def test_runs_list_rejects_non_string_project_identifiers(project_id):
     with pytest.raises(ValueError, match="Invalid project identifier"):
         bridge.dispatch("runs.list", {"project_id": project_id})
+
+
+@pytest.mark.parametrize("provider", [None, 7, [], {}, "unknown-provider"])
+@pytest.mark.parametrize("method", ["providers.save", "providers.remove", "providers.test"])
+def test_provider_operations_reject_malformed_provider_identifiers(method, provider):
+    with pytest.raises(ValueError, match="Unsupported provider"):
+        bridge.dispatch(method, {"provider": provider})
