@@ -140,7 +140,11 @@ def _list_runs(project_id):
         return runs
     if root.exists():
         for folder in root.iterdir():
-            if folder.is_symlink() or not folder.is_dir():
+            if (
+                folder.is_symlink()
+                or not folder.is_dir()
+                or not re.fullmatch(r"[a-f0-9]{32}", folder.name)
+            ):
                 continue
             record = folder / "run.json"
             if record.is_symlink() or not record.is_file():
