@@ -627,9 +627,34 @@ def dispatch(method, args):
         project_ids = ["adhoc"] + [project["id"] for project in core.list_projects()]
         runs = []
         for project_id in project_ids:
-            runs.extend(_list_runs(project_id))
+            for item in _list_runs(project_id):
+                runs.append({
+                    "run_id": item["run_id"],
+                    "project_id": project_id,
+                    "status": item.get("status", "unknown"),
+                    "completed": item.get("completed", 0),
+                    "failed": item.get("failed", 0),
+                    "blocked": item.get("blocked", 0),
+                    "created_at": item.get("created_at", 0),
+                    "goal": item.get("goal", ""),
+                })
         runs.sort(key=lambda item: item.get("created_at", 0), reverse=True)
         return {"runs": runs[:60]}
+
+    if method == "runs.get":
+        run_id = args.get("run_id")
+        if not isinstance(run_id, str) or not __import__("re").fullmatch(r"[a-f0-9]{32}", run_id):
+            raise ValueError("Invalid run identifier.")
+        project_ids = ["adhoc"] + [project["id"] for project in core.list_projects()]
+        matches = [
+            {**item, "project_id": project_id}
+            for project_id in project_ids
+            for item in _list_runs(project_id)
+            if item.get("run_id") == run_id
+        ]
+        if len(matches) != 1:
+            raise ValueError("Saved worker run was not found.")
+        return {"run": matches[0]}
 
     raise ValueError("Unsupported backend operation.")
 
