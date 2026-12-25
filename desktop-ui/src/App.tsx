@@ -309,9 +309,10 @@ function ReviewCenter({ query }: { query: string }) {
   },[selectedSummary?.run_id]);
   const selectedRun = detailRun?.run_id===selectedSummary?.run_id ? detailRun : selectedSummary;
   const runSummary = summarizeReviewRun(selectedRun);
+  const normalizedQuery=query.trim().toLowerCase();
   const results=(selectedRun?.results||[]).filter((item:any)=>
     (filter==="All roles"||item.role===filter.toLowerCase())&&
-    [item.task_id,item.role,item.provider,item.status,item.output,item.error,(item.artifacts||[]).join(" ")].join(" ").toLowerCase().includes(query.toLowerCase())
+    [item.task_id,item.role,item.provider,item.status,item.output,item.error,(item.artifacts||[]).join(" ")].join(" ").toLowerCase().includes(normalizedQuery)
   );
   const reviewCount=runs.reduce((count,run)=>count+(run.results||[]).filter((item:any)=>item.role==="review").length,0);
   const codingCount=runs.reduce((count,run)=>count+(run.results||[]).filter((item:any)=>item.role==="coding"&&item.artifacts?.length).length,0);
