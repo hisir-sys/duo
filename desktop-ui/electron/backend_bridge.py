@@ -314,11 +314,26 @@ def _apply_proposals(run_id, task_id, project_root):
             handle.flush()
             os.fsync(handle.fileno())
         os.replace(temporary_manifest, manifest_path)
-    except Exception:
+    except Exception as manifest_error:
         try:
             os.unlink(temporary_manifest)
         except OSError:
             pass
+        rollback_errors = []
+        for entry in reversed(manifest):
+            target = root / Path(entry["path"])
+            try:
+                if entry["existed_before"]:
+                    backup = task_dir / entry["backup"]
+                    if not backup.is_file() or backup.is_symlink():
+                        raise ValueError("A required transaction backup is missing.")
+                    shutil.copy2(backup, target)
+                else:
+                    target.unlink(missing_ok=True)
+            except Exception as rollback_error:
+                rollback_errors.append(str(rollback_error))
+        if rollback_errors:
+            raise RuntimeError("Writing the proposal manifest failed and automatic rollback was incomplete: " + "; ".join(rollback_errors)) from manifest_error
         raise
     return {"applied": applied, "backup_folder": str(task_dir / "backups")}
 
