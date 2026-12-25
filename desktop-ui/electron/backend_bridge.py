@@ -48,6 +48,8 @@ def _provider_state():
 
 
 def _list_runs(project_id):
+    if not isinstance(project_id, str):
+        raise ValueError("Invalid project identifier.")
     if project_id != "adhoc" and (len(project_id) != 8 or any(c not in "0123456789abcdef" for c in project_id)):
         raise ValueError("Invalid project identifier.")
     project_root = core.WORK / project_id
