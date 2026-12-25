@@ -36,6 +36,12 @@ def test_bridge_request_parser_enforces_line_size_limit():
         bridge._parse_request_line(oversized)
 
 
+
+@pytest.mark.parametrize("constant", ["NaN", "Infinity", "-Infinity"])
+def test_bridge_request_parser_rejects_nonstandard_numeric_constants(constant):
+    with pytest.raises(ValueError, match="not valid JSON"):
+        bridge._parse_request_line('{"id":1,"method":"health","args":{"value":' + constant + '}}')
+
 def test_bridge_response_encoder_returns_json_for_normal_response():
     import json
     encoded = bridge._encode_response({"id": "abc", "ok": True, "result": {"ready": True}})
