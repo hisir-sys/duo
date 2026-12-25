@@ -3,6 +3,8 @@ import os
 from pathlib import Path
 
 MAX_FILES = 120
+MAX_DEPTH = 12
+MAX_DIRECTORIES = 2000
 MAX_TOTAL_CHARS = 16000
 MAX_FILE_CHARS = 3000
 IGNORED_DIRS = {
@@ -34,14 +36,23 @@ def inspect_project(root) -> str:
     selected = []
     count = 0
     total_chars = 0
+    visited_directories = 0
 
     for current, dirs, files in os.walk(base, followlinks=False):
+        visited_directories += 1
+        if visited_directories > MAX_DIRECTORIES:
+            break
         current_path = Path(current)
-        dirs[:] = sorted(
-            name for name in dirs
-            if name.casefold() not in {item.casefold() for item in IGNORED_DIRS}
-            and not (current_path / name).is_symlink()
-        )
+        depth = len(current_path.relative_to(base).parts)
+        if depth >= MAX_DEPTH:
+            dirs[:] = []
+        else:
+            ignored = {item.casefold() for item in IGNORED_DIRS}
+            dirs[:] = sorted(
+                name for name in dirs
+                if name.casefold() not in ignored
+                and not (current_path / name).is_symlink()
+            )
         for filename in sorted(files):
             path = current_path / filename
             if path.is_symlink() or filename.casefold() in SENSITIVE_NAMES:
