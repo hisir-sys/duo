@@ -926,7 +926,7 @@ def test_runs_list_all_returns_compact_history_summaries(monkeypatch):
         "run_id": run_id, "status": "completed", "completed": 2,
         "failed": 0, "blocked": 0, "created_at": 10,
         "goal": "Build a feature", "results": [{"output": "x" * 100_000}],
-    }])
+    }] if project_id == "adhoc" else [])
     result = bridge.dispatch("runs.list_all", {})
     assert result["runs"] == [{
         "run_id": run_id, "project_id": "adhoc", "status": "completed",
