@@ -870,3 +870,25 @@ def test_runs_list_skips_unreadable_json_records(tmp_path, monkeypatch):
 
     monkeypatch.setattr(core, "WORK", tmp_path / "work")
     assert bridge.dispatch("runs.list", {"project_id": "adhoc"})["runs"] == []
+
+
+def test_runs_list_rejects_symlinked_agents_directory(tmp_path, monkeypatch):
+    import core
+
+    work = tmp_path / "work"
+    project_agents = work / "adhoc" / "agents"
+    project_agents.parent.mkdir(parents=True)
+    outside = tmp_path / "outside-agents"
+    outside.mkdir()
+    external_run = outside / ("f" * 32)
+    external_run.mkdir()
+    (external_run / "run.json").write_text(json.dumps({
+        "run_id": "f" * 32, "created_at": 100, "results": []
+    }), encoding="utf-8")
+    try:
+        project_agents.symlink_to(outside, target_is_directory=True)
+    except OSError:
+        pytest.skip("Directory symlinks are not available on this platform.")
+
+    monkeypatch.setattr(core, "WORK", work)
+    assert bridge.dispatch("runs.list", {"project_id": "adhoc"})["runs"] == []
