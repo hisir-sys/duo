@@ -363,6 +363,9 @@ def _test_environment():
     unsafe_runtime_names = {
         "PYTHONPATH", "PYTHONHOME", "NODE_OPTIONS", "NODE_PATH",
         "ELECTRON_RUN_AS_NODE", "QT_PLUGIN_PATH", "QT_QPA_PLATFORM_PLUGIN_PATH",
+        "SSH_AUTH_SOCK", "GPG_AGENT_INFO", "KUBECONFIG", "DOCKER_CONFIG",
+        "CLOUDSDK_CONFIG", "AWS_CONFIG_FILE", "BOTO_CONFIG",
+        "GIT_ASKPASS", "SSH_ASKPASS", "GIT_CONFIG_GLOBAL", "GIT_CONFIG_SYSTEM",
     }
     environment = {
         name: value for name, value in os.environ.items()
