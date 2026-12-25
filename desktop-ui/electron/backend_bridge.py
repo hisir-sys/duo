@@ -205,7 +205,9 @@ def _apply_proposals(run_id, task_id, project_root):
     if run_dir.parent != (core.WORK / project_id / "agents").resolve():
         raise ValueError("Invalid worker run location.")
     data = json.loads(record.read_text("utf-8"))
-    item = next((r for r in data.get("results", []) if r.get("task_id") == task_id and r.get("role") == "coding"), None)
+    if not isinstance(data, dict) or data.get("run_id") != run_id or not isinstance(data.get("results"), list):
+        raise ValueError("Saved worker run record is invalid.")
+    item = next((r for r in data["results"] if isinstance(r, dict) and r.get("task_id") == task_id and r.get("role") == "coding"), None)
     if not item or item.get("status") != "completed" or not item.get("artifacts"):
         raise ValueError("This task has no completed coding proposals.")
     task_dir = Path(item.get("workspace", "")).resolve(strict=True)
@@ -544,7 +546,9 @@ def dispatch(method, args):
         if run_dir.parent != (core.WORK / project_id / "agents").resolve():
             raise ValueError("Invalid worker run location.")
         data = json.loads(record.read_text("utf-8"))
-        item = next((r for r in data.get("results", []) if r.get("task_id") == task_id and r.get("role") == "coding"), None)
+        if not isinstance(data, dict) or data.get("run_id") != run_id or not isinstance(data.get("results"), list):
+            raise ValueError("Saved worker run record is invalid.")
+        item = next((r for r in data["results"] if isinstance(r, dict) and r.get("task_id") == task_id and r.get("role") == "coding"), None)
         if not item:
             raise ValueError("Coding task was not found.")
         task_dir = Path(item.get("workspace", "")).resolve(strict=True)
@@ -558,6 +562,8 @@ def dispatch(method, args):
         if manifest_path.stat().st_size > 10_000_000:
             raise ValueError("Rollback manifest is too large.")
         manifest = json.loads(manifest_path.read_text("utf-8"))
+        if not isinstance(manifest, dict):
+            raise ValueError("Rollback manifest must be an object.")
         if manifest.get("project_root") != str(root):
             raise ValueError("Rollback must target the same project folder used for applying.")
         entries = manifest.get("files")
