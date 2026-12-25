@@ -328,9 +328,9 @@ class MasterWorkerTeam:
             raise ValueError("Invalid project identifier.")
         if not isinstance(project_context, str) or len(project_context) > 20000:
             raise ValueError("Worker project context must be text of at most 20,000 characters.")
-        _validate_execution_plan(plan)
         if isinstance(max_parallel, bool) or not isinstance(max_parallel, int) or not 1 <= max_parallel <= MAX_PARALLEL_WORKERS:
             raise ValueError(f"Worker concurrency must be between 1 and {MAX_PARALLEL_WORKERS}.")
+        _validate_execution_plan(plan)
 
         run_id = uuid.uuid4().hex
         created_at = time.time()
