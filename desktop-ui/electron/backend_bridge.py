@@ -47,6 +47,14 @@ def _provider_state():
     return result
 
 
+def _require_provider(args):
+    """Validate provider identifiers before using them as registry keys."""
+    provider = args.get("provider")
+    if not isinstance(provider, str) or provider not in provider_registry.PROVIDERS:
+        raise ValueError("Unsupported provider.")
+    return provider
+
+
 def _list_runs(project_id):
     if not isinstance(project_id, str):
         raise ValueError("Invalid project identifier.")
@@ -283,9 +291,7 @@ def dispatch(method, args):
         }
 
     if method == "providers.save":
-        provider = args.get("provider")
-        if provider not in provider_registry.PROVIDERS:
-            raise ValueError("Unsupported provider.")
+        provider = _require_provider(args)
         api_key = args.get("api_key", "")
         if api_key:
             if not isinstance(api_key, str) or len(api_key) > 4096:
@@ -303,17 +309,13 @@ def dispatch(method, args):
         return {"providers": _provider_state(), "master_provider": cfg["master_provider"]}
 
     if method == "providers.remove":
-        provider = args.get("provider")
-        if provider not in provider_registry.PROVIDERS:
-            raise ValueError("Unsupported provider.")
+        provider = _require_provider(args)
         core.del_key(provider)
         cfg = core.get_cfg()
         return {"providers": _provider_state(), "master_provider": cfg.get("master_provider", "gemini")}
 
     if method == "providers.test":
-        provider = args.get("provider")
-        if provider not in provider_registry.PROVIDERS:
-            raise ValueError("Unsupported provider.")
+        provider = _require_provider(args)
         models = core.test_provider_connection(provider)
         return {"provider": provider, "connected": True, "models": models}
 
