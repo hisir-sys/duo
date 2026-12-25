@@ -162,6 +162,20 @@ def test_master_orchestrator_accepts_multiline_fenced_json():
     assert master.create_plan("Inspect", provider="gemini", cfg={}).tasks[0].id == "inspect"
 
 
+
+def test_master_orchestrator_rejects_trailing_non_json_content():
+    response = json.dumps([task("inspect")]) + "\nextra commentary"
+    master = MasterOrchestrator(lambda *args: response, provider_names=["gemini"])
+    with pytest.raises(ValueError, match="invalid JSON"):
+        master.create_plan("Inspect", provider="gemini", cfg={})
+
+
+def test_master_orchestrator_rejects_second_json_document():
+    response = json.dumps([task("inspect")]) + " " + json.dumps([])
+    master = MasterOrchestrator(lambda *args: response, provider_names=["gemini"])
+    with pytest.raises(ValueError, match="invalid JSON"):
+        master.create_plan("Inspect", provider="gemini", cfg={})
+
 def test_master_orchestrator_rejects_oversized_response():
     response = " " * 200_001
     master = MasterOrchestrator(lambda *args: response, provider_names=["gemini"])
