@@ -56,6 +56,21 @@ def test_set_cfg_filters_unknown_keys(tmp_path, monkeypatch):
     }
 
 
+
+def test_get_cfg_repairs_unsafe_saved_model_identifier(tmp_path, monkeypatch):
+    target = tmp_path / "config.json"
+    target.write_text(json.dumps({"gemini_model": "../outside"}), encoding="utf-8")
+    monkeypatch.setattr(core, "CFG", target)
+    assert core.get_cfg()["gemini_model"] == core.MODELS["gemini"][0]
+
+
+def test_set_cfg_rejects_unsafe_model_identifier(tmp_path, monkeypatch):
+    target = tmp_path / "config.json"
+    monkeypatch.setattr(core, "CFG", target)
+    with pytest.raises(ValueError, match="Invalid model identifier"):
+        core.set_cfg({"gemini_model": "model\\nname"})
+    assert not target.exists()
+
 def test_get_cfg_recovers_from_malformed_json(tmp_path, monkeypatch):
     target = tmp_path / "config.json"
     target.write_text("{broken", encoding="utf-8")
