@@ -17,7 +17,7 @@ from pathlib import Path, PureWindowsPath
 from typing import Callable, Mapping
 
 import provider_registry
-from orchestrator.master import MAX_INSTRUCTIONS, MAX_TASKS, MAX_TITLE
+from orchestrator.master import MASTER_PLAN_SCHEMA_VERSION, MAX_INSTRUCTIONS, MAX_TASKS, MAX_TITLE
 
 MAX_OUTPUT_CHARS = 100_000
 MAX_PRIOR_CONTEXT_CHARS = 24_000
@@ -351,6 +351,10 @@ class MasterWorkerTeam:
                 "created_at": created_at,
                 "project_id": project_id,
                 "workspace": str(run_root),
+                "goal": plan.goal,
+                "master_provider": plan.provider,
+                "plan_schema_version": MASTER_PLAN_SCHEMA_VERSION,
+                "task_count": len(tasks),
                 "status": status,
                 "max_parallel": max_parallel,
                 "results": [results[task_id].as_dict() for task_id in tasks if task_id in results],
