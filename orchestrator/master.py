@@ -15,6 +15,7 @@ MAX_TASKS = 12
 MAX_TITLE = 160
 MAX_INSTRUCTIONS = 12000
 MAX_PLAN_RESPONSE_CHARS = 200_000
+MASTER_PLAN_SCHEMA_VERSION = 1
 
 
 @dataclass(frozen=True)
@@ -38,6 +39,7 @@ class MasterPlan:
 
     def as_dict(self) -> dict:
         return {
+            "schema_version": MASTER_PLAN_SCHEMA_VERSION,
             "goal": self.goal,
             "master_provider": self.provider,
             "tasks": [
