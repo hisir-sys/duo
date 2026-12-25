@@ -169,6 +169,94 @@ def _compact_run_history_item(item, project_id):
     }
 
 
+def _full_run_for_renderer(item, project_id):
+    """Return a bounded, typed run detail object for the Electron renderer."""
+    def text_value(value, limit):
+        return value[:limit] if isinstance(value, str) else ""
+
+    def timestamp(value):
+        try:
+            if (isinstance(value, bool) or not isinstance(value, (int, float))
+                    or not math.isfinite(value)):
+                return None
+            return value
+        except (OverflowError, TypeError, ValueError):
+            return None
+
+    def nonnegative_int(value):
+        return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else 0
+
+    raw_results = item.get("results", [])
+    if not isinstance(raw_results, list):
+        raw_results = []
+    results = []
+    for result in raw_results[:12]:
+        if not isinstance(result, dict):
+            continue
+        artifacts = result.get("artifacts", [])
+        if not isinstance(artifacts, list):
+            artifacts = []
+        duration = result.get("duration_ms")
+        if isinstance(duration, bool) or not isinstance(duration, int) or duration < 0:
+            duration = None
+        results.append({
+            "task_id": text_value(result.get("task_id"), 120),
+            "title": text_value(result.get("title"), 160),
+            "role": text_value(result.get("role"), 40),
+            "provider": text_value(result.get("provider"), 60),
+            "status": text_value(result.get("status"), 40) or "unknown",
+            "output": text_value(result.get("output"), 100_000),
+            "error": text_value(result.get("error"), 2_000),
+            "workspace": text_value(result.get("workspace"), 2_048),
+            "artifacts": [path[:500] for path in artifacts[:30] if isinstance(path, str)],
+            "started_at": timestamp(result.get("started_at")),
+            "completed_at": timestamp(result.get("completed_at")),
+            "duration_ms": duration,
+        })
+    attempts = item.get("attempts", {})
+    if not isinstance(attempts, dict):
+        attempts = {}
+    attempts = {
+        key[:120]: value for key, value in list(attempts.items())[:12]
+        if isinstance(key, str) and isinstance(value, int)
+        and not isinstance(value, bool) and 0 <= value <= 5
+    }
+    schema_version = item.get("plan_schema_version", MASTER_PLAN_SCHEMA_VERSION)
+    if isinstance(schema_version, bool) or not isinstance(schema_version, int):
+        schema_version = MASTER_PLAN_SCHEMA_VERSION
+    duration = item.get("duration_ms")
+    if isinstance(duration, bool) or not isinstance(duration, int) or duration < 0:
+        duration = None
+    max_parallel = item.get("max_parallel", 1)
+    if isinstance(max_parallel, bool) or not isinstance(max_parallel, int) or not 1 <= max_parallel <= 3:
+        max_parallel = 1
+    return {
+        "run_id": item.get("run_id", ""),
+        "project_id": project_id,
+        "status": text_value(item.get("status"), 40) or "unknown",
+        "created_at": timestamp(item.get("created_at")),
+        "started_at": timestamp(item.get("started_at")),
+        "updated_at": timestamp(item.get("updated_at")),
+        "completed_at": timestamp(item.get("completed_at")),
+        "duration_ms": duration,
+        "goal": text_value(item.get("goal"), 12_000),
+        "master_provider": text_value(item.get("master_provider"), 60),
+        "plan_schema_version": schema_version,
+        "task_count": nonnegative_int(item.get("task_count")),
+        "max_parallel": max_parallel,
+        "completed": nonnegative_int(item.get("completed")),
+        "failed": nonnegative_int(item.get("failed")),
+        "blocked": nonnegative_int(item.get("blocked")),
+        "pending": nonnegative_int(item.get("pending")),
+        "workspace": text_value(item.get("workspace"), 2_048),
+        "attempts": attempts,
+        "results": results,
+        "results_truncated": len(raw_results) > len(results),
+        "source_project_modified": item.get("source_project_modified") is True,
+        "commands_executed": item.get("commands_executed") is True,
+    }
+
+
 def _list_runs(project_id):
     if not isinstance(project_id, str):
         raise ValueError("Invalid project identifier.")
@@ -855,7 +943,7 @@ def dispatch(method, args):
         ]
         if len(matches) != 1:
             raise ValueError("Saved worker run was not found.")
-        return {"run": matches[0]}
+        return {"run": _full_run_for_renderer(matches[0], matches[0]["project_id"])}
 
     raise ValueError("Unsupported backend operation.")
 
