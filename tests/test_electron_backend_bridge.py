@@ -255,6 +255,14 @@ def test_master_run_requires_a_plan():
         bridge.dispatch("master.run", {})
 
 
+
+@pytest.mark.parametrize("schema_version", [0, 2, "1", True, None])
+def test_master_run_rejects_unsupported_schema_version(schema_version):
+    with pytest.raises(ValueError, match="Unsupported Master plan schema version"):
+        bridge.dispatch("master.run", {
+            "plan": {"schema_version": schema_version, "master_provider": "gemini", "goal": "test", "tasks": []}
+        })
+
 def test_unknown_operations_are_rejected():
     with pytest.raises(ValueError, match="Unsupported backend operation"):
         bridge.dispatch("os.execute", {"command": "not allowed"})
