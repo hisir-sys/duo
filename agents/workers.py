@@ -199,6 +199,14 @@ class WorkerAgent:
             raise ValueError("Worker task title is invalid.")
         if not isinstance(instructions, str) or not instructions.strip() or len(instructions) > MAX_INSTRUCTIONS:
             raise ValueError("Worker task instructions are invalid.")
+        criteria = getattr(task, "acceptance_criteria", None)
+        files = getattr(task, "files", None)
+        if (not isinstance(criteria, (tuple, list)) or not 1 <= len(criteria) <= 10
+                or any(not isinstance(item, str) or not item.strip() or len(item) > 500 for item in criteria)):
+            raise ValueError("Worker task acceptance criteria are invalid.")
+        if (not isinstance(files, (tuple, list)) or len(files) > 50
+                or any(not isinstance(path, str) or not path.strip() or len(path) > 300 for path in files)):
+            raise ValueError("Worker task file references are invalid.")
         if not isinstance(goal, str) or not goal.strip() or len(goal) > 12000:
             raise ValueError("Worker goal must be text of at most 12,000 characters.")
         if not isinstance(project_context, str) or len(project_context) > 20000:
