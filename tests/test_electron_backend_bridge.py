@@ -1209,3 +1209,23 @@ def test_proposal_rollback_rejects_file_as_target_root(tmp_path):
         bridge.dispatch("proposals.rollback", {
             "run_id": "3" * 32, "task_id": "coding_task", "project_root": str(target),
         })
+
+
+@pytest.mark.parametrize("method", ["proposals.apply", "proposals.rollback"])
+def test_proposal_operations_skip_oversized_run_records(tmp_path, monkeypatch, method):
+    import core
+
+    run_id = "2" * 32
+    work = tmp_path / "duo-work"
+    run_dir = work / "adhoc" / "agents" / run_id
+    run_dir.mkdir(parents=True)
+    with (run_dir / "run.json").open("wb") as handle:
+        handle.truncate(10_000_001)
+    monkeypatch.setattr(core, "WORK", work)
+    monkeypatch.setattr(core, "list_projects", lambda: [])
+    target = tmp_path / "target-project"
+    target.mkdir()
+    with pytest.raises(ValueError, match="Saved worker run was not found"):
+        bridge.dispatch(method, {
+            "run_id": run_id, "task_id": "coding_task", "project_root": str(target),
+        })
