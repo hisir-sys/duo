@@ -69,6 +69,7 @@ class WorkerResult:
     workspace: str
     artifacts: tuple[str, ...] = ()
     error: str = ""
+    title: str = ""
     started_at: float | None = None
     completed_at: float | None = None
     duration_ms: int | None = None
@@ -233,7 +234,7 @@ class WorkerAgent:
         artifacts = _save_artifacts(output, workspace) if self.role == "coding" else ()
         return WorkerResult(
             task_id=task_id, role=self.role, provider=provider, status="completed",
-            output=output, workspace=str(workspace), artifacts=artifacts,
+            output=output, workspace=str(workspace), artifacts=artifacts, title=task.title,
             started_at=started_at, completed_at=time.time(),
             duration_ms=max(0, round((time.monotonic() - started_monotonic) * 1000)),
         )
@@ -400,6 +401,7 @@ class MasterWorkerTeam:
             return WorkerResult(
                 task_id=task_id, role=task.role, provider=task.provider,
                 status="failed", output="", workspace=str(task_root), error=last_error,
+                title=task.title,
                 started_at=started_at, completed_at=time.time(),
                 duration_ms=max(0, round((time.monotonic() - started_monotonic) * 1000)),
             ), MAX_WORKER_ATTEMPTS
@@ -421,7 +423,7 @@ class MasterWorkerTeam:
                         task_root.mkdir(parents=True, exist_ok=False)
                         result = WorkerResult(
                             task_id=task_id, role=task.role, provider=task.provider,
-                            status="blocked",
+                            status="blocked", title=task.title,
                             output="Skipped because a dependency did not complete: " + ", ".join(failed_dependencies),
                             workspace=str(task_root), completed_at=time.time(),
                         )
