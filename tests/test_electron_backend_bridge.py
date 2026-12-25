@@ -1172,3 +1172,31 @@ def test_proposal_apply_rejects_symlinked_project_storage_root(tmp_path, monkeyp
         bridge.dispatch("proposals.apply", {
             "run_id": run_id, "task_id": "coding_task", "project_root": str(target),
         })
+
+
+def test_proposal_rollback_rejects_symlinked_agents_root(tmp_path, monkeypatch):
+    import json
+    import core
+
+    run_id = "4" * 32
+    work = tmp_path / "duo-work"
+    project_agents = work / "adhoc" / "agents"
+    project_agents.parent.mkdir(parents=True)
+    outside = tmp_path / "outside-agents"
+    run_dir = outside / run_id
+    run_dir.mkdir(parents=True)
+    (run_dir / "run.json").write_text(json.dumps({
+        "run_id": run_id, "results": [],
+    }), encoding="utf-8")
+    try:
+        project_agents.symlink_to(outside, target_is_directory=True)
+    except OSError:
+        pytest.skip("Directory symlinks are unavailable on this platform.")
+    monkeypatch.setattr(core, "WORK", work)
+    monkeypatch.setattr(core, "list_projects", lambda: [])
+    target = tmp_path / "target-project"
+    target.mkdir()
+    with pytest.raises(ValueError, match="Saved worker run was not found"):
+        bridge.dispatch("proposals.rollback", {
+            "run_id": run_id, "task_id": "coding_task", "project_root": str(target),
+        })
