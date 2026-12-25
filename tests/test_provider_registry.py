@@ -144,7 +144,7 @@ def test_model_listing_deduplicates_and_sorts_provider_ids():
 
 def test_model_listing_rejects_response_without_data_when_strict():
     client = SimpleNamespace(models=SimpleNamespace(list=lambda: SimpleNamespace()))
-    with pytest.raises(AttributeError):
+    with pytest.raises(ValueError, match="invalid model-list response"):
         registry.list_models("gemini", client, fallback=False)
 
 
@@ -168,3 +168,30 @@ def test_model_identifier_validator_rejects_unsafe_values(model_id):
 @pytest.mark.parametrize("model_id", ["gpt-4o", "claude/sonnet-5", "provider:model.v2"])
 def test_model_identifier_validator_accepts_provider_ids(model_id):
     assert registry.is_valid_model_id(model_id) is True
+
+
+def test_model_listing_rejects_oversized_provider_response_without_fallback():
+    data = [SimpleNamespace(id=f"model-{index}") for index in range(5001)]
+    client = SimpleNamespace(models=SimpleNamespace(
+        list=lambda: SimpleNamespace(data=data)
+    ))
+    with pytest.raises(ValueError, match="too many models"):
+        registry.list_models("gemini", client, fallback=False)
+
+
+@pytest.mark.parametrize("data", [None, "not-a-list", {"id": "model-a"}])
+def test_model_listing_rejects_malformed_provider_data(data):
+    client = SimpleNamespace(models=SimpleNamespace(
+        list=lambda: SimpleNamespace(data=data)
+    ))
+    with pytest.raises(ValueError, match="invalid model-list response"):
+        registry.list_models("gemini", client, fallback=False)
+
+
+def test_model_listing_uses_defaults_for_malformed_response_when_allowed():
+    client = SimpleNamespace(models=SimpleNamespace(
+        list=lambda: SimpleNamespace(data={"unexpected": "shape"})
+    ))
+    assert registry.list_models("gemini", client) == list(
+        registry.get_spec("gemini").models
+    )
