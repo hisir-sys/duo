@@ -352,9 +352,14 @@ class MasterWorkerTeam:
         state_path = run_root / "run.json"
 
         def checkpoint(status: str) -> dict:
+            updated_at = time.time()
             summary = {
                 "run_id": run_id,
                 "created_at": created_at,
+                "started_at": created_at,
+                "updated_at": updated_at,
+                "completed_at": updated_at if status != "running" else None,
+                "duration_ms": max(0, round((updated_at - created_at) * 1000)),
                 "project_id": project_id,
                 "workspace": str(run_root),
                 "goal": plan.goal,
