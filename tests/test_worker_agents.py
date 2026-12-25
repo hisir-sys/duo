@@ -279,3 +279,28 @@ def test_artifact_save_rolls_back_prior_files_when_a_write_fails(tmp_path, monke
     with pytest.raises(OSError, match="simulated disk failure"):
         workers._save_artifacts(output, tmp_path)
     assert not (tmp_path / "proposals" / "src" / "first.py").exists()
+
+
+def test_team_rejects_invalid_plan_goal_before_workspace_creation(tmp_path):
+    workspace = tmp_path / "workspaces"
+    invalid = MasterPlan("", "gemini", (planned("code"),), (("code",),))
+    with pytest.raises(ValueError, match="invalid project goal"):
+        MasterWorkerTeam(lambda *args: "Done", workspace).run(invalid, cfg={})
+    assert not workspace.exists()
+
+
+@pytest.mark.parametrize("field,value", [("title", ""), ("instructions", ""), ("acceptance_criteria", ())])
+def test_team_rejects_invalid_task_metadata_before_workspace_creation(tmp_path, field, value):
+    valid = planned("code")
+    task = SimpleNamespace(
+        id=valid.id, role=valid.role, provider=valid.provider,
+        depends_on=valid.depends_on, title=valid.title,
+        instructions=valid.instructions, acceptance_criteria=valid.acceptance_criteria,
+        files=valid.files,
+    )
+    setattr(task, field, value)
+    invalid = MasterPlan("Goal", "gemini", (task,), (("code",),))
+    workspace = tmp_path / "workspaces"
+    with pytest.raises(ValueError, match="invalid"):
+        MasterWorkerTeam(lambda *args: "Done", workspace).run(invalid, cfg={})
+    assert not workspace.exists()
