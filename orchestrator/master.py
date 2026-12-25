@@ -219,14 +219,17 @@ class MasterOrchestrator:
             candidate = "\n".join(lines).strip()
         decoder = json.JSONDecoder()
         payload = None
+        payload_end = None
         for index, char in enumerate(candidate):
             if char == "[":
                 try:
-                    payload = decoder.raw_decode(candidate[index:])[0]
+                    payload, consumed = decoder.raw_decode(candidate[index:])
+                    payload_end = index + consumed
                     break
                 except json.JSONDecodeError:
                     continue
-        if not isinstance(payload, list):
+        if (not isinstance(payload, list) or payload_end is None
+                or candidate[payload_end:].strip()):
             raise ValueError("The Master returned invalid JSON. Please retry.")
         plan = validate_master_plan(payload, goal=goal, provider=provider)
         invalid = [task.provider for task in plan.tasks if task.provider not in self.provider_names]
