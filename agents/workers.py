@@ -17,7 +17,7 @@ from pathlib import Path, PureWindowsPath
 from typing import Callable, Mapping
 
 import provider_registry
-from orchestrator.master import MAX_TASKS
+from orchestrator.master import MAX_INSTRUCTIONS, MAX_TASKS, MAX_TITLE
 
 MAX_OUTPUT_CHARS = 100_000
 MAX_PRIOR_CONTEXT_CHARS = 24_000
@@ -235,6 +235,10 @@ class WorkerAgent:
 
 
 def _validate_execution_plan(plan) -> None:
+    goal = getattr(plan, "goal", None)
+    if not isinstance(goal, str) or not goal.strip() or len(goal) > 12000:
+        raise ValueError("The Master plan contains an invalid project goal.")
+    provider_registry.get_spec(getattr(plan, "provider", None))
     tasks = getattr(plan, "tasks", None)
     stages = getattr(plan, "stages", None)
     if not isinstance(tasks, (tuple, list)) or not tasks:
@@ -248,6 +252,16 @@ def _validate_execution_plan(plan) -> None:
             raise ValueError("The Master plan contains duplicate task identifiers.")
         if getattr(task, "role", None) not in ROLE_GUIDANCE:
             raise ValueError(f"Task '{task_id}' has an unsupported worker role.")
+        title = getattr(task, "title", None)
+        instructions = getattr(task, "instructions", None)
+        criteria = getattr(task, "acceptance_criteria", None)
+        if not isinstance(title, str) or not title.strip() or len(title) > MAX_TITLE:
+            raise ValueError(f"Task '{task_id}' has an invalid title.")
+        if not isinstance(instructions, str) or not instructions.strip() or len(instructions) > MAX_INSTRUCTIONS:
+            raise ValueError(f"Task '{task_id}' has invalid instructions.")
+        if (not isinstance(criteria, (tuple, list)) or not 1 <= len(criteria) <= 10
+                or any(not isinstance(item, str) or not item.strip() or len(item) > 500 for item in criteria)):
+            raise ValueError(f"Task '{task_id}' has invalid acceptance criteria.")
         provider_registry.get_spec(getattr(task, "provider", None))
         dependencies = getattr(task, "depends_on", ())
         if not isinstance(dependencies, (tuple, list)) or any(not isinstance(item, str) for item in dependencies):
