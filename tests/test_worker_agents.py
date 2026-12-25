@@ -60,7 +60,6 @@ def test_failed_worker_blocks_dependent_but_not_independent_task(tmp_path):
     assert all(item.get("completed_at", 0) > 0 for item in result["results"])
 
 
-@pytest.mark.parametrize("path", ["../outside.py", "/absolute.py", "C:/outside.py", ""])
 def test_worker_rejects_case_variant_duplicate_artifact_paths(tmp_path):
     output = (
         "```python path=src/App.py\nprint('first')\n```\n"
@@ -78,6 +77,7 @@ def test_artifact_path_rejects_invalid_windows_names(tmp_path, path):
         _safe_artifact_path(tmp_path, path)
 
 
+@pytest.mark.parametrize("path", ["../outside.py", "/absolute.py", "C:/outside.py", ""])
 def test_artifact_path_rejects_escape(tmp_path, path):
     with pytest.raises(ValueError):
         _safe_artifact_path(tmp_path, path)
