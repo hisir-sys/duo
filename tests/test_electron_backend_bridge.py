@@ -1341,3 +1341,42 @@ def test_proposal_rollback_rejects_oversized_manifest(tmp_path, monkeypatch):
         bridge.dispatch("proposals.rollback", {
             "run_id": run_id, "task_id": task_id, "project_root": str(target),
         })
+
+
+def test_proposal_apply_rolls_back_if_manifest_persistence_fails(tmp_path, monkeypatch):
+    import core
+
+    run_id = "b" * 32
+    task_id = "coding_task"
+    work = tmp_path / "duo-work"
+    run_dir = work / "adhoc" / "agents" / run_id
+    task_dir = run_dir / task_id
+    proposal = task_dir / "proposals" / "app.py"
+    proposal.parent.mkdir(parents=True)
+    proposal.write_text("new", encoding="utf-8")
+    (run_dir / "run.json").write_text(json.dumps({
+        "run_id": run_id,
+        "results": [{
+            "task_id": task_id, "role": "coding", "status": "completed",
+            "workspace": str(task_dir), "artifacts": ["proposals/app.py"],
+        }],
+    }), encoding="utf-8")
+    monkeypatch.setattr(core, "WORK", work)
+    monkeypatch.setattr(core, "list_projects", lambda: [])
+    project = tmp_path / "selected-project"
+    project.mkdir()
+    target = project / "app.py"
+    target.write_text("old", encoding="utf-8")
+    real_replace = bridge.os.replace
+
+    def fail_manifest_replace(source, destination):
+        if Path(destination).name == "applied.json":
+            raise OSError("simulated manifest persistence failure")
+        return real_replace(source, destination)
+
+    monkeypatch.setattr(bridge.os, "replace", fail_manifest_replace)
+    with pytest.raises(OSError, match="manifest persistence failure"):
+        bridge.dispatch("proposals.apply", {
+            "run_id": run_id, "task_id": task_id, "project_root": str(project),
+        })
+    assert target.read_text(encoding="utf-8") == "old"
