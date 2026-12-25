@@ -14,7 +14,7 @@ import re
 import subprocess
 import sys
 import time
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 BACKEND_PROTOCOL_VERSION = 1
 logger = logging.getLogger("duo.backend")
@@ -532,8 +532,13 @@ def dispatch(method, args):
         if not isinstance(value, str) or not isinstance(relative, str):
             raise ValueError("Project folder and relative file path are required.")
         root = Path(value).expanduser().resolve(strict=True)
-        rel = Path(relative.replace("\\", "/"))
-        if rel.is_absolute() or rel.drive or not rel.parts or any(p in ("", ".", "..") for p in rel.parts):
+        normalized = relative.replace("\\", "/")
+        raw_parts = normalized.split("/")
+        if any(part in ("", ".", "..") for part in raw_parts):
+            raise ValueError("Unsafe relative file path.")
+        rel = Path(*raw_parts)
+        if (rel.is_absolute() or rel.drive or PureWindowsPath(normalized).drive
+                or PureWindowsPath(normalized).is_absolute() or not rel.parts):
             raise ValueError("Unsafe relative file path.")
         current = root
         for part in rel.parts:
