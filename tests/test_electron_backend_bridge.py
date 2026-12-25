@@ -1114,3 +1114,38 @@ def test_runs_list_skips_oversized_history_records(tmp_path, monkeypatch):
         handle.truncate(10_000_001)
     monkeypatch.setattr(core, "WORK", tmp_path / "work")
     assert bridge.dispatch("runs.list", {"project_id": "adhoc"})["runs"] == []
+
+
+def test_proposal_apply_rejects_symlinked_agents_root(tmp_path, monkeypatch):
+    import json
+    import core
+
+    run_id = "6" * 32
+    work = tmp_path / "duo-work"
+    project_agents = work / "adhoc" / "agents"
+    project_agents.parent.mkdir(parents=True)
+    outside = tmp_path / "outside-agents"
+    run_dir = outside / run_id
+    task_dir = run_dir / "coding_task"
+    (task_dir / "proposals").mkdir(parents=True)
+    (task_dir / "proposals" / "app.py").write_text("external", encoding="utf-8")
+    (run_dir / "run.json").write_text(json.dumps({
+        "run_id": run_id,
+        "results": [{
+            "task_id": "coding_task", "role": "coding", "status": "completed",
+            "workspace": str(task_dir), "artifacts": ["proposals/app.py"],
+        }],
+    }), encoding="utf-8")
+    try:
+        project_agents.symlink_to(outside, target_is_directory=True)
+    except OSError:
+        pytest.skip("Directory symlinks are unavailable on this platform.")
+    monkeypatch.setattr(core, "WORK", work)
+    monkeypatch.setattr(core, "list_projects", lambda: [])
+    target = tmp_path / "target-project"
+    target.mkdir()
+    with pytest.raises(ValueError, match="Saved worker run was not found"):
+        bridge.dispatch("proposals.apply", {
+            "run_id": run_id, "task_id": "coding_task", "project_root": str(target),
+        })
+    assert not (target / "app.py").exists()
