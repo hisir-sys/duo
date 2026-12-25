@@ -12,7 +12,7 @@ import tempfile
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path, PureWindowsPath
 from typing import Callable, Mapping
 
@@ -375,6 +375,8 @@ class MasterWorkerTeam:
             return summary
 
         def execute(task_id: str) -> tuple[WorkerResult, int]:
+            started_monotonic = time.monotonic()
+            started_at = time.time()
             task = tasks[task_id]
             task_root = run_root / _safe_component(task_id, "task id")
             task_root.mkdir(parents=True, exist_ok=False)
@@ -388,13 +390,18 @@ class MasterWorkerTeam:
                         project_context=project_context, prior_results=prior,
                         workspace=task_root,
                     )
+                    result = replace(
+                        result, started_at=started_at, completed_at=time.time(),
+                        duration_ms=max(0, round((time.monotonic() - started_monotonic) * 1000)),
+                    )
                     return result, attempt
                 except Exception as error:
                     last_error = str(error)[:2000]
             return WorkerResult(
                 task_id=task_id, role=task.role, provider=task.provider,
                 status="failed", output="", workspace=str(task_root), error=last_error,
-                completed_at=time.time(),
+                started_at=started_at, completed_at=time.time(),
+                duration_ms=max(0, round((time.monotonic() - started_monotonic) * 1000)),
             ), MAX_WORKER_ATTEMPTS
 
         checkpoint("running")
