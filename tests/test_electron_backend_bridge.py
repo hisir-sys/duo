@@ -982,3 +982,52 @@ def test_runs_list_all_ignores_malformed_project_records(monkeypatch):
     monkeypatch.setattr(bridge, "_list_runs", lambda project_id: seen.append(project_id) or [])
     assert bridge.dispatch("runs.list_all", {}) == {"runs": []}
     assert seen == ["adhoc", "1234abcd"]
+
+
+def test_compact_run_history_normalizes_malformed_metadata():
+    run = {
+        "run_id": "c" * 32, "status": {"unexpected": True},
+        "completed": True, "failed": -3, "blocked": "2",
+        "created_at": 1, "goal": ["not", "text"],
+        "results": [
+            None,
+            {
+                "task_id": ["bad"], "role": 4, "provider": None,
+                "status": {}, "artifacts": ["safe.py", None, "x" * 600],
+                "completed_at": float("nan"),
+            },
+        ],
+    }
+    result = bridge._compact_run_history_item(run, "adhoc")
+    assert result["status"] == "unknown"
+    assert result["completed"] == 0
+    assert result["failed"] == 0
+    assert result["blocked"] == 0
+    assert result["goal"] == ""
+    assert result["results"] == [{
+        "task_id": "", "role": "", "provider": "", "status": "",
+        "artifacts": ["safe.py", "x" * 500], "completed_at": None,
+    }]
+
+
+def test_compact_run_history_limits_artifact_count_and_text_fields():
+    run = {
+        "run_id": "d" * 32, "status": "s" * 100,
+        "completed": 3, "failed": 0, "blocked": 1,
+        "created_at": 2, "goal": "g" * 800,
+        "results": [{
+            "task_id": "t" * 200, "role": "r" * 80,
+            "provider": "p" * 100, "status": "s" * 80,
+            "artifacts": [f"file_{index}.py" for index in range(15)],
+            "completed_at": 5,
+        }],
+    }
+    result = bridge._compact_run_history_item(run, "adhoc")
+    summary = result["results"][0]
+    assert len(result["status"]) == 40
+    assert len(result["goal"]) == 500
+    assert len(summary["task_id"]) == 120
+    assert len(summary["role"]) == 40
+    assert len(summary["provider"]) == 60
+    assert len(summary["status"]) == 40
+    assert len(summary["artifacts"]) == 10
