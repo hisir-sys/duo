@@ -376,6 +376,17 @@ def _test_environment():
     return environment
 
 
+def _redact_provider_error(provider, error):
+    message = str(error)
+    try:
+        secret = core.get_key(provider)
+    except Exception:
+        secret = None
+    if isinstance(secret, str) and secret:
+        message = message.replace(secret, "[redacted]")
+    return message[:1000] or "Provider connection failed."
+
+
 def dispatch(method, args):
     if not isinstance(args, dict):
         raise ValueError("Request arguments must be an object.")
@@ -425,7 +436,10 @@ def dispatch(method, args):
 
     if method == "providers.test":
         provider = _require_provider(args)
-        models = core.test_provider_connection(provider)
+        try:
+            models = core.test_provider_connection(provider)
+        except Exception as exc:
+            raise ValueError(_redact_provider_error(provider, exc)) from exc
         return {"provider": provider, "connected": True, "models": models}
 
     if method == "projects.list":
