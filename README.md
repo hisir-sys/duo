@@ -11,6 +11,10 @@ A Windows desktop workspace where Claude and ChatGPT collaborate on projects, pl
 
 Sign in with each provider's API key. Keys are stored in the operating system credential vault through Python Keyring; DuoAI does not fall back to plaintext key files. You can also use `ANTHROPIC_API_KEY` and `OPENAI_API_KEY` environment variables.
 
+## DuoAI Studio development roadmap
+
+The Electron desktop development plan is tracked in [`docs/DUOAI_420_COMMIT_ROADMAP.md`](docs/DUOAI_420_COMMIT_ROADMAP.md). It is organized into 21 parts with 20 implementation milestones each (420 planned meaningful commits). Milestones are checked off only after implementation and validation; the roadmap does not imply that planned work is already complete.
+
 ## Features
 
 - Claude and OpenAI provider/model selection
