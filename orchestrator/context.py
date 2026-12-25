@@ -7,6 +7,10 @@ MAX_DEPTH = 12
 MAX_DIRECTORIES = 2000
 MAX_TOTAL_CHARS = 16000
 MAX_FILE_CHARS = 3000
+SENSITIVE_DIRS = {
+    ".ssh", ".aws", ".azure", ".gnupg", ".kube", ".docker",
+    ".terraform", ".vercel", ".supabase", ".npm",
+}
 IGNORED_DIRS = {
     ".git", ".hg", ".svn", ".venv", "venv", "env", "node_modules",
     "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache",
