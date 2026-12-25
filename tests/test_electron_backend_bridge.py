@@ -1079,7 +1079,7 @@ def test_compact_run_history_normalizes_malformed_metadata():
     run = {
         "run_id": "c" * 32, "status": {"unexpected": True},
         "completed": True, "failed": -3, "blocked": "2",
-        "created_at": 1, "goal": ["not", "text"],
+        "created_at": 1, "started_at": float("nan"), "completed_at": "bad", "duration_ms": True, "goal": ["not", "text"],
         "results": [
             None,
             {
@@ -1095,6 +1095,9 @@ def test_compact_run_history_normalizes_malformed_metadata():
     assert result["failed"] == 0
     assert result["blocked"] == 0
     assert result["goal"] == ""
+    assert result["started_at"] is None
+    assert result["completed_at"] is None
+    assert result["duration_ms"] is None
     assert result["results"] == [{
         "task_id": "", "title": "", "role": "", "provider": "", "status": "",
         "artifacts": ["safe.py", "x" * 500], "started_at": None, "completed_at": None, "duration_ms": None,
