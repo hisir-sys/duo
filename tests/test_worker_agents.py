@@ -289,7 +289,7 @@ def test_team_rejects_invalid_plan_goal_before_workspace_creation(tmp_path):
     assert not workspace.exists()
 
 
-@pytest.mark.parametrize("field,value", [("title", ""), ("instructions", ""), ("acceptance_criteria", ())])
+@pytest.mark.parametrize("field,value", [("title", ""), ("instructions", ""), ("acceptance_criteria", ()), ("files", None)])
 def test_team_rejects_invalid_task_metadata_before_workspace_creation(tmp_path, field, value):
     valid = planned("code")
     task = SimpleNamespace(
@@ -302,5 +302,20 @@ def test_team_rejects_invalid_task_metadata_before_workspace_creation(tmp_path, 
     invalid = MasterPlan("Goal", "gemini", (task,), (("code",),))
     workspace = tmp_path / "workspaces"
     with pytest.raises(ValueError, match="invalid"):
+        MasterWorkerTeam(lambda *args: "Done", workspace).run(invalid, cfg={})
+    assert not workspace.exists()
+
+
+def test_team_rejects_unsafe_task_file_references_before_workspace_creation(tmp_path):
+    valid = planned("code")
+    task = SimpleNamespace(
+        id=valid.id, role=valid.role, provider=valid.provider,
+        depends_on=valid.depends_on, title=valid.title,
+        instructions=valid.instructions, acceptance_criteria=valid.acceptance_criteria,
+        files=("src/../outside.py",),
+    )
+    workspace = tmp_path / "workspaces"
+    invalid = MasterPlan("Goal", "gemini", (task,), (("code",),))
+    with pytest.raises(ValueError, match="unsafe file path"):
         MasterWorkerTeam(lambda *args: "Done", workspace).run(invalid, cfg={})
     assert not workspace.exists()
