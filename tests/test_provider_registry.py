@@ -158,3 +158,13 @@ def test_model_listing_returns_provider_models():
         )
     )
     assert registry.list_models("mistral", client) == ["model-a", "model-z"]
+
+
+@pytest.mark.parametrize("model_id", ["", " model ", "bad model", "model\nname", "../model", "x" * 201, None, 7])
+def test_model_identifier_validator_rejects_unsafe_values(model_id):
+    assert registry.is_valid_model_id(model_id) is False
+
+
+@pytest.mark.parametrize("model_id", ["gpt-4o", "claude/sonnet-5", "provider:model.v2"])
+def test_model_identifier_validator_accepts_provider_ids(model_id):
+    assert registry.is_valid_model_id(model_id) is True
