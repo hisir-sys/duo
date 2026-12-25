@@ -77,6 +77,49 @@ def _run_project_ids():
     return project_ids
 
 
+def _compact_run_history_item(item, project_id):
+    """Keep dashboard history bounded and safe for renderer consumption."""
+    results = item.get("results", [])
+    compact_results = []
+    for result in results:
+        if not isinstance(result, dict):
+            continue
+        artifacts = result.get("artifacts", [])
+        if not isinstance(artifacts, list):
+            artifacts = []
+        completed_at = result.get("completed_at")
+        if (
+            isinstance(completed_at, bool)
+            or not isinstance(completed_at, (int, float))
+            or not math.isfinite(completed_at)
+        ):
+            completed_at = None
+        compact_results.append({
+            "task_id": result.get("task_id", "")[:120] if isinstance(result.get("task_id", ""), str) else "",
+            "role": result.get("role", "")[:40] if isinstance(result.get("role", ""), str) else "",
+            "provider": result.get("provider", "")[:60] if isinstance(result.get("provider", ""), str) else "",
+            "status": result.get("status", "")[:40] if isinstance(result.get("status", ""), str) else "",
+            "artifacts": [path[:500] for path in artifacts[:10] if isinstance(path, str)],
+            "completed_at": completed_at,
+        })
+    def count(name):
+        value = item.get(name, 0)
+        return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else 0
+    goal = item.get("goal", "")
+    status = item.get("status", "unknown")
+    return {
+        "run_id": item["run_id"],
+        "project_id": project_id,
+        "status": status[:40] if isinstance(status, str) else "unknown",
+        "completed": count("completed"),
+        "failed": count("failed"),
+        "blocked": count("blocked"),
+        "created_at": item.get("created_at", 0),
+        "goal": goal[:500] if isinstance(goal, str) else "",
+        "results": compact_results,
+    }
+
+
 def _list_runs(project_id):
     if not isinstance(project_id, str):
         raise ValueError("Invalid project identifier.")
@@ -650,28 +693,7 @@ def dispatch(method, args):
         runs = []
         for project_id in project_ids:
             for item in _list_runs(project_id):
-                runs.append({
-                    "run_id": item["run_id"],
-                    "project_id": project_id,
-                    "status": item.get("status", "unknown"),
-                    "completed": item.get("completed", 0),
-                    "failed": item.get("failed", 0),
-                    "blocked": item.get("blocked", 0),
-                    "created_at": item.get("created_at", 0),
-                    "goal": item.get("goal", ""),
-                    "results": [
-                        {
-                            "task_id": result.get("task_id", ""),
-                            "role": result.get("role", ""),
-                            "provider": result.get("provider", ""),
-                            "status": result.get("status", ""),
-                            "artifacts": result.get("artifacts", [])[:10] if isinstance(result.get("artifacts", []), list) else [],
-                            "completed_at": result.get("completed_at"),
-                        }
-                        for result in item.get("results", [])
-                        if isinstance(result, dict)
-                    ],
-                })
+                runs.append(_compact_run_history_item(item, project_id))
         runs.sort(key=lambda item: item.get("created_at", 0), reverse=True)
         return {"runs": runs[:60]}
 
