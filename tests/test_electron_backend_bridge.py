@@ -1229,3 +1229,23 @@ def test_proposal_operations_skip_oversized_run_records(tmp_path, monkeypatch, m
         bridge.dispatch(method, {
             "run_id": run_id, "task_id": "coding_task", "project_root": str(target),
         })
+
+
+@pytest.mark.parametrize("method", ["proposals.apply", "proposals.rollback"])
+@pytest.mark.parametrize("record_data", [[], {"run_id": "1" * 32, "results": "not-a-list"}])
+def test_proposal_operations_reject_malformed_saved_run_records(tmp_path, monkeypatch, method, record_data):
+    import core
+
+    run_id = "1" * 32
+    work = tmp_path / "duo-work"
+    run_dir = work / "adhoc" / "agents" / run_id
+    run_dir.mkdir(parents=True)
+    (run_dir / "run.json").write_text(json.dumps(record_data), encoding="utf-8")
+    monkeypatch.setattr(core, "WORK", work)
+    monkeypatch.setattr(core, "list_projects", lambda: [])
+    target = tmp_path / "target-project"
+    target.mkdir()
+    with pytest.raises(ValueError, match="Saved worker run record is invalid"):
+        bridge.dispatch(method, {
+            "run_id": run_id, "task_id": "coding_task", "project_root": str(target),
+        })
