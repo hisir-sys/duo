@@ -131,6 +131,21 @@ def _compact_run_history_item(item, project_id):
     goal = item.get("goal", "")
     status = item.get("status", "unknown")
     master_provider = item.get("master_provider", "")
+    run_started_at = item.get("started_at")
+    run_completed_at = item.get("completed_at")
+    for name, value in (("started_at", run_started_at), ("completed_at", run_completed_at)):
+        try:
+            valid = not isinstance(value, bool) and isinstance(value, (int, float)) and math.isfinite(value)
+        except (OverflowError, TypeError, ValueError):
+            valid = False
+        if not valid:
+            if name == "started_at":
+                run_started_at = None
+            else:
+                run_completed_at = None
+    run_duration_ms = item.get("duration_ms")
+    if isinstance(run_duration_ms, bool) or not isinstance(run_duration_ms, int) or run_duration_ms < 0:
+        run_duration_ms = None
     schema_version = item.get("plan_schema_version", MASTER_PLAN_SCHEMA_VERSION)
     if isinstance(schema_version, bool) or not isinstance(schema_version, int):
         schema_version = MASTER_PLAN_SCHEMA_VERSION
@@ -142,6 +157,9 @@ def _compact_run_history_item(item, project_id):
         "failed": count("failed"),
         "blocked": count("blocked"),
         "created_at": item.get("created_at", 0),
+        "started_at": run_started_at,
+        "completed_at": run_completed_at,
+        "duration_ms": run_duration_ms,
         "goal": goal[:500] if isinstance(goal, str) else "",
         "master_provider": master_provider[:60] if isinstance(master_provider, str) else "",
         "plan_schema_version": schema_version,
