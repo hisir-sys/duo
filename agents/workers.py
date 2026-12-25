@@ -193,7 +193,13 @@ class WorkerAgent:
             raise ValueError("Worker provider does not match the assigned task provider.")
         provider_registry.get_spec(provider)
         task_id = _safe_component(task.id, "task id")
-        if not isinstance(goal, str) or len(goal) > 12000:
+        title = getattr(task, "title", None)
+        instructions = getattr(task, "instructions", None)
+        if not isinstance(title, str) or not title.strip() or len(title) > MAX_TITLE:
+            raise ValueError("Worker task title is invalid.")
+        if not isinstance(instructions, str) or not instructions.strip() or len(instructions) > MAX_INSTRUCTIONS:
+            raise ValueError("Worker task instructions are invalid.")
+        if not isinstance(goal, str) or not goal.strip() or len(goal) > 12000:
             raise ValueError("Worker goal must be text of at most 12,000 characters.")
         if not isinstance(project_context, str) or len(project_context) > 20000:
             raise ValueError("Worker project context must be text of at most 20,000 characters.")
