@@ -349,6 +349,14 @@ def test_workspace_read_rejects_path_traversal(tmp_path):
     outside.unlink(missing_ok=True)
 
 
+
+@pytest.mark.parametrize("relative", ["src//app.py", "src/./app.py", "./README.md", "C:\\outside.txt", "C:/outside.txt"])
+def test_workspace_read_rejects_noncanonical_or_drive_paths(tmp_path, relative):
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "app.py").write_text("safe", encoding="utf-8")
+    with pytest.raises(ValueError, match="Unsafe relative"):
+        bridge.dispatch("workspace.read", {"project_root": str(tmp_path), "path": relative})
+
 def test_workspace_read_accepts_windows_separators(tmp_path):
     (tmp_path / "src").mkdir()
     target = tmp_path / "src" / "app.py"
