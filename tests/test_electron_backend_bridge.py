@@ -1249,3 +1249,30 @@ def test_proposal_operations_reject_malformed_saved_run_records(tmp_path, monkey
         bridge.dispatch(method, {
             "run_id": run_id, "task_id": "coding_task", "project_root": str(target),
         })
+
+
+def test_proposal_rollback_rejects_non_object_manifest(tmp_path, monkeypatch):
+    import core
+
+    run_id = "0" * 32
+    task_id = "coding_task"
+    work = tmp_path / "duo-work"
+    run_dir = work / "adhoc" / "agents" / run_id
+    task_dir = run_dir / task_id
+    task_dir.mkdir(parents=True)
+    (run_dir / "run.json").write_text(json.dumps({
+        "run_id": run_id,
+        "results": [{
+            "task_id": task_id, "role": "coding",
+            "workspace": str(task_dir),
+        }],
+    }), encoding="utf-8")
+    (task_dir / "applied.json").write_text("[]", encoding="utf-8")
+    monkeypatch.setattr(core, "WORK", work)
+    monkeypatch.setattr(core, "list_projects", lambda: [])
+    target = tmp_path / "target-project"
+    target.mkdir()
+    with pytest.raises(ValueError, match="Rollback manifest must be an object"):
+        bridge.dispatch("proposals.rollback", {
+            "run_id": run_id, "task_id": task_id, "project_root": str(target),
+        })
