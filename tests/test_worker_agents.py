@@ -226,6 +226,25 @@ def test_team_rejects_plans_over_master_task_limit(tmp_path):
         MasterWorkerTeam(lambda *args: "Done", tmp_path).run(invalid, cfg={})
 
 
+
+def test_team_rejects_non_string_project_id_before_workspace_creation(tmp_path):
+    workspace = tmp_path / "workspaces"
+    with pytest.raises(ValueError, match="project identifier"):
+        MasterWorkerTeam(lambda *args: "Done", workspace).run(
+            plan(planned("code")), cfg={}, project_id=12345678
+        )
+    assert not workspace.exists()
+
+
+@pytest.mark.parametrize("context", [None, "x" * 20001])
+def test_team_rejects_invalid_project_context_before_workspace_creation(tmp_path, context):
+    workspace = tmp_path / "workspaces"
+    with pytest.raises(ValueError, match="project context"):
+        MasterWorkerTeam(lambda *args: "Done", workspace).run(
+            plan(planned("code")), cfg={}, project_context=context
+        )
+    assert not workspace.exists()
+
 def test_team_rejects_invalid_project_id(tmp_path):
     with pytest.raises(ValueError, match="project identifier"):
         MasterWorkerTeam(lambda *args: "Done", tmp_path).run(plan(planned("code")),
