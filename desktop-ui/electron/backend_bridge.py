@@ -55,6 +55,28 @@ def _require_provider(args):
     return provider
 
 
+def _run_project_ids():
+    """Return unique, validated project IDs for local worker-history lookup."""
+    project_ids = ["adhoc"]
+    seen = {"adhoc"}
+    projects = core.list_projects()
+    if not isinstance(projects, list):
+        return project_ids
+    for project in projects:
+        if not isinstance(project, dict):
+            continue
+        project_id = project.get("id")
+        if (
+            isinstance(project_id, str)
+            and len(project_id) == 8
+            and all(char in "0123456789abcdef" for char in project_id)
+            and project_id not in seen
+        ):
+            seen.add(project_id)
+            project_ids.append(project_id)
+    return project_ids
+
+
 def _list_runs(project_id):
     if not isinstance(project_id, str):
         raise ValueError("Invalid project identifier.")
@@ -624,7 +646,7 @@ def dispatch(method, args):
         return {"runs": _list_runs(project_id)}
 
     if method == "runs.list_all":
-        project_ids = ["adhoc"] + [project["id"] for project in core.list_projects()]
+        project_ids = _run_project_ids()
         runs = []
         for project_id in project_ids:
             for item in _list_runs(project_id):
@@ -657,7 +679,7 @@ def dispatch(method, args):
         run_id = args.get("run_id")
         if not isinstance(run_id, str) or not __import__("re").fullmatch(r"[a-f0-9]{32}", run_id):
             raise ValueError("Invalid run identifier.")
-        project_ids = ["adhoc"] + [project["id"] for project in core.list_projects()]
+        project_ids = _run_project_ids()
         matches = [
             {**item, "project_id": project_id}
             for project_id in project_ids
