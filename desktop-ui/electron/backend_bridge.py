@@ -116,6 +116,7 @@ def _compact_run_history_item(item, project_id):
             duration_ms = None
         compact_results.append({
             "task_id": result.get("task_id", "")[:120] if isinstance(result.get("task_id", ""), str) else "",
+            "title": result.get("title", "")[:160] if isinstance(result.get("title", ""), str) else "",
             "role": result.get("role", "")[:40] if isinstance(result.get("role", ""), str) else "",
             "provider": result.get("provider", "")[:60] if isinstance(result.get("provider", ""), str) else "",
             "status": result.get("status", "")[:40] if isinstance(result.get("status", ""), str) else "",
