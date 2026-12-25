@@ -1014,7 +1014,7 @@ def test_runs_list_all_returns_compact_history_summaries(monkeypatch):
         "run_id": run_id, "status": "completed", "completed": 2,
         "failed": 0, "blocked": 0, "created_at": 10,
         "goal": "Build a feature", "master_provider": "gemini", "plan_schema_version": 1, "task_count": 2, "results": [{
-            "task_id": "coding_1", "role": "coding", "provider": "claude",
+            "task_id": "coding_1", "title": "Implement application", "role": "coding", "provider": "claude",
             "status": "completed", "artifacts": ["proposals/app.py"],
             "started_at": 11, "completed_at": 12, "duration_ms": 1000, "output": "x" * 100_000,
         }],
@@ -1026,7 +1026,7 @@ def test_runs_list_all_returns_compact_history_summaries(monkeypatch):
         "goal": "Build a feature", "master_provider": "gemini",
         "plan_schema_version": 1, "task_count": 2,
         "results": [{
-            "task_id": "coding_1", "role": "coding", "provider": "claude",
+            "task_id": "coding_1", "title": "Implement application", "role": "coding", "provider": "claude",
             "status": "completed", "artifacts": ["proposals/app.py"],
             "started_at": 11, "completed_at": 12, "duration_ms": 1000,
         }],
@@ -1095,7 +1095,7 @@ def test_compact_run_history_normalizes_malformed_metadata():
     assert result["blocked"] == 0
     assert result["goal"] == ""
     assert result["results"] == [{
-        "task_id": "", "role": "", "provider": "", "status": "",
+        "task_id": "", "title": "", "role": "", "provider": "", "status": "",
         "artifacts": ["safe.py", "x" * 500], "started_at": None, "completed_at": None, "duration_ms": None,
     }]
 
@@ -1106,7 +1106,7 @@ def test_compact_run_history_limits_artifact_count_and_text_fields():
         "completed": 3, "failed": 0, "blocked": 1,
         "created_at": 2, "goal": "g" * 800,
         "results": [{
-            "task_id": "t" * 200, "role": "r" * 80,
+            "task_id": "t" * 200, "title": "t" * 200, "role": "r" * 80,
             "provider": "p" * 100, "status": "s" * 80,
             "artifacts": [f"file_{index}.py" for index in range(15)],
             "completed_at": 5,
@@ -1117,6 +1117,7 @@ def test_compact_run_history_limits_artifact_count_and_text_fields():
     assert len(result["status"]) == 40
     assert len(result["goal"]) == 500
     assert len(summary["task_id"]) == 120
+    assert len(summary["title"]) == 160
     assert len(summary["role"]) == 40
     assert len(summary["provider"]) == 60
     assert len(summary["status"]) == 40
