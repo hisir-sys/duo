@@ -174,6 +174,8 @@ class WorkerAgent:
             workspace: Path) -> WorkerResult:
         if getattr(task, "role", None) != self.role:
             raise ValueError("Worker role does not match the assigned task role.")
+        if getattr(task, "provider", None) != provider:
+            raise ValueError("Worker provider does not match the assigned task provider.")
         provider_registry.get_spec(provider)
         task_id = _safe_component(task.id, "task id")
         if not isinstance(goal, str) or len(goal) > 12000:
