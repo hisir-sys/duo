@@ -925,14 +925,23 @@ def test_runs_list_all_returns_compact_history_summaries(monkeypatch):
     monkeypatch.setattr(bridge, "_list_runs", lambda project_id: [{
         "run_id": run_id, "status": "completed", "completed": 2,
         "failed": 0, "blocked": 0, "created_at": 10,
-        "goal": "Build a feature", "results": [{"output": "x" * 100_000}],
+        "goal": "Build a feature", "results": [{
+            "task_id": "coding_1", "role": "coding", "provider": "claude",
+            "status": "completed", "artifacts": ["proposals/app.py"],
+            "completed_at": 12, "output": "x" * 100_000,
+        }],
     }] if project_id == "adhoc" else [])
     result = bridge.dispatch("runs.list_all", {})
     assert result["runs"] == [{
         "run_id": run_id, "project_id": "adhoc", "status": "completed",
         "completed": 2, "failed": 0, "blocked": 0, "created_at": 10,
         "goal": "Build a feature",
-    }] * 1
+        "results": [{
+            "task_id": "coding_1", "role": "coding", "provider": "claude",
+            "status": "completed", "artifacts": ["proposals/app.py"],
+            "completed_at": 12,
+        }],
+    }]
 
 
 def test_runs_get_returns_the_full_saved_run(monkeypatch):
