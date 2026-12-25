@@ -907,3 +907,11 @@ def test_runs_list_rejects_non_string_project_identifiers(project_id):
 def test_provider_operations_reject_malformed_provider_identifiers(method, provider):
     with pytest.raises(ValueError, match="Unsupported provider"):
         bridge.dispatch(method, {"provider": provider})
+
+
+@pytest.mark.parametrize("provider", [None, 7, [], {}, "unknown-provider"])
+def test_master_run_rejects_malformed_master_provider(provider):
+    with pytest.raises(ValueError, match="Connect the selected Master provider"):
+        bridge.dispatch("master.run", {
+            "plan": {"master_provider": provider, "goal": "test", "tasks": []}
+        })
