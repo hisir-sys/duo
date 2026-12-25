@@ -1276,3 +1276,41 @@ def test_proposal_rollback_rejects_non_object_manifest(tmp_path, monkeypatch):
         bridge.dispatch("proposals.rollback", {
             "run_id": run_id, "task_id": task_id, "project_root": str(target),
         })
+
+
+def test_proposal_apply_rejects_symlinked_backup_directory(tmp_path, monkeypatch):
+    import core
+
+    run_id = "d" * 32
+    task_id = "coding_task"
+    work = tmp_path / "duo-work"
+    run_dir = work / "adhoc" / "agents" / run_id
+    task_dir = run_dir / task_id
+    proposal = task_dir / "proposals" / "app.py"
+    proposal.parent.mkdir(parents=True)
+    proposal.write_text("new", encoding="utf-8")
+    outside = tmp_path / "outside-backups"
+    outside.mkdir()
+    try:
+        (task_dir / "backups").symlink_to(outside, target_is_directory=True)
+    except OSError:
+        pytest.skip("Directory symlinks are unavailable on this platform.")
+    (run_dir / "run.json").write_text(json.dumps({
+        "run_id": run_id,
+        "results": [{
+            "task_id": task_id, "role": "coding", "status": "completed",
+            "workspace": str(task_dir), "artifacts": ["proposals/app.py"],
+        }],
+    }), encoding="utf-8")
+    monkeypatch.setattr(core, "WORK", work)
+    monkeypatch.setattr(core, "list_projects", lambda: [])
+    project = tmp_path / "selected-project"
+    project.mkdir()
+    target = project / "app.py"
+    target.write_text("old", encoding="utf-8")
+    with pytest.raises(ValueError, match="Backup destination path contains a symlink"):
+        bridge.dispatch("proposals.apply", {
+            "run_id": run_id, "task_id": task_id, "project_root": str(project),
+        })
+    assert target.read_text(encoding="utf-8") == "old"
+    assert list(outside.iterdir()) == []
