@@ -1077,3 +1077,14 @@ def test_runs_get_rejects_ambiguous_duplicate_run_ids(monkeypatch):
 def test_provider_save_rejects_malformed_api_key_values(api_key):
     with pytest.raises(ValueError, match="Invalid API key value"):
         bridge.dispatch("providers.save", {"provider": "gemini", "api_key": api_key})
+
+
+def test_provider_save_allows_omitted_or_empty_key_without_replacing_secret(monkeypatch):
+    saved = {}
+    monkeypatch.setattr(bridge.core, "get_cfg", lambda: {"master_provider": "gemini"})
+    monkeypatch.setattr(bridge.core, "set_cfg", lambda cfg: saved.update(cfg))
+    monkeypatch.setattr(bridge.core, "set_key", lambda *args: pytest.fail("empty key must not overwrite credentials"))
+    monkeypatch.setattr(bridge, "_provider_state", lambda: [])
+    result = bridge.dispatch("providers.save", {"provider": "gemini", "api_key": ""})
+    assert result["master_provider"] == "gemini"
+    assert saved["master_provider"] == "gemini"
