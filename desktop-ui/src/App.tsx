@@ -298,9 +298,9 @@ function ReviewCenter({ query }: { query: string }) {
   const [detailLoading,setDetailLoading]=useState(false);
   useEffect(()=>{
     const runId=selectedSummary?.run_id;
-    if(!runId){setDetailRun(null);return;}
+    if(!runId){setDetailRun(null);setDetailLoading(false);setError("");return;}
     let active=true;
-    setDetailRun(null);setDetailLoading(true);
+    setDetailRun(null);setDetailLoading(true);setError("");
     window.duoDesktop.backend.invoke("runs.get",{run_id:runId})
       .then(data=>{if(active)setDetailRun(data.run);})
       .catch(e=>{if(active)setError((e as Error).message);})
