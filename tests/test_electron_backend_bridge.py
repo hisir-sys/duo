@@ -1013,7 +1013,7 @@ def test_runs_list_all_returns_compact_history_summaries(monkeypatch):
     monkeypatch.setattr(bridge, "_list_runs", lambda project_id: [{
         "run_id": run_id, "status": "completed", "completed": 2,
         "failed": 0, "blocked": 0, "created_at": 10,
-        "goal": "Build a feature", "results": [{
+        "goal": "Build a feature", "master_provider": "gemini", "plan_schema_version": 1, "task_count": 2, "results": [{
             "task_id": "coding_1", "role": "coding", "provider": "claude",
             "status": "completed", "artifacts": ["proposals/app.py"],
             "completed_at": 12, "output": "x" * 100_000,
@@ -1023,7 +1023,8 @@ def test_runs_list_all_returns_compact_history_summaries(monkeypatch):
     assert result["runs"] == [{
         "run_id": run_id, "project_id": "adhoc", "status": "completed",
         "completed": 2, "failed": 0, "blocked": 0, "created_at": 10,
-        "goal": "Build a feature",
+        "goal": "Build a feature", "master_provider": "gemini",
+        "plan_schema_version": 1, "task_count": 2,
         "results": [{
             "task_id": "coding_1", "role": "coding", "provider": "claude",
             "status": "completed", "artifacts": ["proposals/app.py"],
