@@ -360,7 +360,7 @@ function ReviewCenter({ query }: { query: string }) {
             {detailLoading&&<p className="live-runs-empty" role="status">Loading full worker output…</p>}
             {!detailLoading&&selectedSummary&&detailRun?.run_id!==selectedSummary.run_id&&<p className="review-empty">Full worker details are unavailable. Refresh the run history and try again.</p>}
             {!detailLoading&&detailRun?.run_id===selectedSummary?.run_id&&results.map((item:any,index:number)=><article className="review-diff-file" key={String(item.task_id||"worker-task")+":"+index}>
-              <div><FileCode2 size={14}/><strong>{item.task_id}</strong><span>{item.role} · {item.provider} · {item.status}</span></div>
+              <div><FileCode2 size={14}/><strong>{item.title||item.task_id}</strong><span>{item.role} · {item.provider} · {item.status}</span></div>
               {item.error&&<p className="master-error">{item.error}</p>}
               <pre>{item.output||"No worker output."}</pre>
               {item.artifacts?.length>0&&<p>Saved proposal files: {item.artifacts.join(", ")}</p>}
