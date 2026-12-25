@@ -1016,7 +1016,7 @@ def test_runs_list_all_returns_compact_history_summaries(monkeypatch):
         "goal": "Build a feature", "master_provider": "gemini", "plan_schema_version": 1, "task_count": 2, "results": [{
             "task_id": "coding_1", "role": "coding", "provider": "claude",
             "status": "completed", "artifacts": ["proposals/app.py"],
-            "completed_at": 12, "output": "x" * 100_000,
+            "started_at": 11, "completed_at": 12, "duration_ms": 1000, "output": "x" * 100_000,
         }],
     }] if project_id == "adhoc" else [])
     result = bridge.dispatch("runs.list_all", {})
@@ -1028,7 +1028,7 @@ def test_runs_list_all_returns_compact_history_summaries(monkeypatch):
         "results": [{
             "task_id": "coding_1", "role": "coding", "provider": "claude",
             "status": "completed", "artifacts": ["proposals/app.py"],
-            "completed_at": 12,
+            "started_at": 11, "completed_at": 12, "duration_ms": 1000,
         }],
         "results_truncated": False,
     }]
