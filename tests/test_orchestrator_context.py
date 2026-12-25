@@ -158,3 +158,14 @@ def test_inspect_project_bounds_number_of_visited_directories(tmp_path, monkeypa
     assert "b.py" not in context
     assert "c.py" not in context
     assert "inventory is incomplete" in context
+
+
+def test_inspect_project_keeps_truncation_notice_at_response_limit(tmp_path):
+    for index in range(120):
+        name = f"{index:03d}-" + "x" * 200 + ".py"
+        (tmp_path / name).write_text("", encoding="utf-8")
+
+    context = inspect_project(tmp_path)
+    assert len(context) <= 20000
+    assert "20,000-character response limit" in context
+    assert "inventory is incomplete" in context
