@@ -133,13 +133,13 @@ function MasterControlRoom({ query }: { query:string }) {
   const [appliedProjectRoot,setAppliedProjectRoot]=useState("");
   const restoreRequest=useRef(0);
   const updateProjectRoot=(value:string)=>{
-    setProjectRoot(value);
+    setProjectRoot(value);setTestOutput(null);
     if(plan && value.trim()!==plannedProjectRoot){
       setPlan(null);setProjectContext("");setPlannedProjectRoot("");setStatus("Project folder changed. Create a new plan to refresh its project context.");setError("");
     }
   };
   const makePlan=async()=>{
-    setBusy("plan");setError("");setStatus("Asking the configured Master provider to plan this work…");setRun(null);setPlan(null);setProjectContext("");setAppliedTaskId("");setAppliedProjectRoot("");
+    setBusy("plan");setError("");setStatus("Asking the configured Master provider to plan this work…");setRun(null);setPlan(null);setProjectContext("");setAppliedTaskId("");setAppliedProjectRoot("");setTestOutput(null);
     try{
       const requestedRoot=projectRoot.trim();
       const data=await window.duoDesktop.backend.invoke("master.plan",{goal,project_root:requestedRoot||undefined});
