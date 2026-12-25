@@ -1200,3 +1200,12 @@ def test_proposal_rollback_rejects_symlinked_agents_root(tmp_path, monkeypatch):
         bridge.dispatch("proposals.rollback", {
             "run_id": run_id, "task_id": "coding_task", "project_root": str(target),
         })
+
+
+def test_proposal_rollback_rejects_file_as_target_root(tmp_path):
+    target = tmp_path / "not-a-project-directory"
+    target.write_text("not a directory", encoding="utf-8")
+    with pytest.raises(ValueError, match="Target project is not a directory"):
+        bridge.dispatch("proposals.rollback", {
+            "run_id": "3" * 32, "task_id": "coding_task", "project_root": str(target),
+        })
