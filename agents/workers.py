@@ -102,11 +102,12 @@ def _safe_artifact_path(root: Path, relative: str) -> Path:
     if not isinstance(relative, str) or not relative.strip():
         raise ValueError("Generated artifact path is empty.")
     normalized = relative.strip().replace("\\", "/")
-    candidate = Path(normalized)
+    raw_parts = normalized.split("/")
+    if any(part in ("", ".", "..") for part in raw_parts):
+        raise ValueError("Generated artifact path contains an unsafe segment.")
+    candidate = Path(*raw_parts)
     if candidate.is_absolute() or candidate.drive or PureWindowsPath(normalized).drive or PureWindowsPath(normalized).is_absolute() or not candidate.parts:
         raise ValueError("Generated artifact path must be relative.")
-    if any(part in ("", ".", "..") for part in candidate.parts):
-        raise ValueError("Generated artifact path contains an unsafe segment.")
     reserved = {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)), *(f"LPT{i}" for i in range(1, 10))}
     if any(any(ord(char) < 32 for char in part)
            or part.endswith((" ", "."))
