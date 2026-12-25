@@ -255,6 +255,7 @@ def _validate_execution_plan(plan) -> None:
         title = getattr(task, "title", None)
         instructions = getattr(task, "instructions", None)
         criteria = getattr(task, "acceptance_criteria", None)
+        files = getattr(task, "files", None)
         if not isinstance(title, str) or not title.strip() or len(title) > MAX_TITLE:
             raise ValueError(f"Task '{task_id}' has an invalid title.")
         if not isinstance(instructions, str) or not instructions.strip() or len(instructions) > MAX_INSTRUCTIONS:
@@ -262,6 +263,19 @@ def _validate_execution_plan(plan) -> None:
         if (not isinstance(criteria, (tuple, list)) or not 1 <= len(criteria) <= 10
                 or any(not isinstance(item, str) or not item.strip() or len(item) > 500 for item in criteria)):
             raise ValueError(f"Task '{task_id}' has invalid acceptance criteria.")
+        if not isinstance(files, (tuple, list)) or len(files) > 50:
+            raise ValueError(f"Task '{task_id}' has an invalid file list.")
+        sensitive = {".env", ".env.local", ".env.production", "secrets.json", "credentials.json", "key.json", "keys.json", "id_rsa", "id_ed25519"}
+        for path in files:
+            if not isinstance(path, str) or not path.strip() or len(path) > 300:
+                raise ValueError(f"Task '{task_id}' has an invalid file path.")
+            parts = path.split("/")
+            if (path.startswith("/") or "\\" in path or ":" in path
+                    or any(ord(char) < 32 for char in path)
+                    or any(part in ("", ".", "..") for part in parts)
+                    or any(part.casefold() in sensitive or part.casefold().startswith(".env.")
+                           or part.casefold().endswith((".pem", ".key", ".p12", ".pfx")) for part in parts)):
+                raise ValueError(f"Task '{task_id}' has an unsafe file path.")
         provider_registry.get_spec(getattr(task, "provider", None))
         dependencies = getattr(task, "depends_on", ())
         if not isinstance(dependencies, (tuple, list)) or any(not isinstance(item, str) for item in dependencies):
