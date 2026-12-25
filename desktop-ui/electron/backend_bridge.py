@@ -775,6 +775,7 @@ def dispatch(method, args):
 
 
 MAX_REQUEST_CHARS = 1_000_000
+MAX_RESPONSE_CHARS = 8_000_000
 MAX_REQUEST_ID_CHARS = 128
 MAX_METHOD_CHARS = 128
 
@@ -805,12 +806,22 @@ def _parse_request_line(line):
 
 def _encode_response(response):
     try:
-        return json.dumps(response, ensure_ascii=False, separators=(",", ":"))
-    except (TypeError, ValueError):
+        encoded = json.dumps(
+            response, ensure_ascii=False, separators=(",", ":"), allow_nan=False
+        )
+        if len(encoded) > MAX_RESPONSE_CHARS:
+            raise ValueError("Backend response exceeds the size limit.")
+        return encoded
+    except (TypeError, ValueError) as exc:
+        message = (
+            "Backend response exceeds the size limit."
+            if isinstance(exc, ValueError) and "size limit" in str(exc)
+            else "Backend response could not be serialized."
+        )
         fallback = {
             "id": response.get("id") if isinstance(response, dict) else None,
             "ok": False,
-            "error": "Backend response could not be serialized.",
+            "error": message,
         }
         return json.dumps(fallback, ensure_ascii=False, separators=(",", ":"))
 
