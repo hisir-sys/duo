@@ -39,6 +39,10 @@ def test_team_uses_separate_workspaces_and_saves_coding_proposals(tmp_path):
     assert result["master_provider"] == "gemini"
     assert result["plan_schema_version"] == 1
     assert result["task_count"] == 2
+    assert isinstance(result["started_at"], float)
+    assert isinstance(result["completed_at"], float)
+    assert result["completed_at"] >= result["started_at"]
+    assert isinstance(result["duration_ms"], int) and result["duration_ms"] >= 0
     run_record = json.loads((Path(first["workspace"]).parent / "run.json").read_text("utf-8"))
     assert run_record["goal"] == "Build a feature"
     assert first["title"] == "Coding code"
