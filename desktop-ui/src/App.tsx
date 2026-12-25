@@ -345,13 +345,13 @@ function ReviewCenter({ query }: { query: string }) {
           <div className="review-diff-list">
             <p className="review-summary-note" aria-live="polite">{results.length} matching worker {results.length===1?"result":"results"}</p>
             {detailLoading&&<p className="live-runs-empty" role="status">Loading full worker output…</p>}
-            {!detailLoading&&results.map((item:any,index:number)=><article className="review-diff-file" key={String(item.task_id||"worker-task")+":"+index}>
+            {!detailLoading&&detailRun?.run_id===selectedSummary?.run_id&&results.map((item:any,index:number)=><article className="review-diff-file" key={String(item.task_id||"worker-task")+":"+index}>
               <div><FileCode2 size={14}/><strong>{item.task_id}</strong><span>{item.role} · {item.provider} · {item.status}</span></div>
               {item.error&&<p className="master-error">{item.error}</p>}
               <pre>{item.output||"No worker output."}</pre>
               {item.artifacts?.length>0&&<p>Saved proposal files: {item.artifacts.join(", ")}</p>}
             </article>)}
-            {!results.length&&<p className="review-empty">No results for this role or search.</p>}
+            {!detailLoading&&detailRun?.run_id===selectedSummary?.run_id&&!results.length&&<p className="review-empty">No results for this role or search.</p>}
           </div>
           <div className="review-safety-note"><span><ShieldCheck size={17}/></span><div><strong>Human approval remains explicit.</strong><p>These are actual persisted worker reports. Coding artifacts remain isolated until you inspect and apply them in Master Control Room; application creates backups and supports rollback.</p></div></div>
         </>}
