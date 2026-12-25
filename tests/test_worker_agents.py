@@ -77,7 +77,7 @@ def test_artifact_path_rejects_invalid_windows_names(tmp_path, path):
         _safe_artifact_path(tmp_path, path)
 
 
-@pytest.mark.parametrize("path", ["../outside.py", "/absolute.py", "C:/outside.py", ""])
+@pytest.mark.parametrize("path", ["../outside.py", "/absolute.py", "C:/outside.py", "", "src//file.py", "src/./file.py", "./file.py", "src/"])
 def test_artifact_path_rejects_escape(tmp_path, path):
     with pytest.raises(ValueError):
         _safe_artifact_path(tmp_path, path)
