@@ -297,6 +297,40 @@ def test_workspace_inspect_returns_real_files_and_context(tmp_path, monkeypatch)
     assert result["context"] == "bounded context"
 
 
+
+def test_workspace_inventory_bounds_directory_depth_and_hides_secrets(tmp_path, monkeypatch):
+    from orchestrator import context
+    monkeypatch.setattr(context, "MAX_DEPTH", 1)
+    (tmp_path / "safe.py").write_text("safe", encoding="utf-8")
+    deep = tmp_path / "level-one" / "level-two"
+    deep.mkdir(parents=True)
+    (deep / "deep.py").write_text("too deep", encoding="utf-8")
+    private = tmp_path / ".aws"
+    private.mkdir()
+    (private / "credentials").write_text("secret", encoding="utf-8")
+
+    result = bridge.dispatch("workspace.inspect", {"project_root": str(tmp_path)})
+    paths = {item["path"] for item in result["files"]}
+    assert "safe.py" in paths
+    assert "level-one/level-two/deep.py" not in paths
+    assert ".aws/credentials" not in paths
+    assert result["truncated"] is True
+
+
+def test_workspace_inventory_bounds_visited_directories(tmp_path, monkeypatch):
+    from orchestrator import context
+    monkeypatch.setattr(context, "MAX_DIRECTORIES", 2)
+    for dirname in ["a", "b", "c"]:
+        folder = tmp_path / dirname
+        folder.mkdir()
+        (folder / f"{dirname}.py").write_text(dirname, encoding="utf-8")
+
+    result = bridge.dispatch("workspace.inspect", {"project_root": str(tmp_path)})
+    paths = {item["path"] for item in result["files"]}
+    assert "a/a.py" in paths
+    assert "b/b.py" not in paths
+    assert result["truncated"] is True
+
 def test_workspace_inventory_reports_when_file_limit_is_reached(tmp_path):
     for index in range(501):
         (tmp_path / f"file_{index:03}.txt").write_text("x", encoding="utf-8")
