@@ -2,6 +2,7 @@ from pathlib import Path
 
 import pytest
 
+import orchestrator.context as context_module
 from orchestrator.context import inspect_project
 
 
@@ -129,3 +130,29 @@ def test_inspect_project_does_not_traverse_symlinked_directories(tmp_path):
     assert "local.py" in context
     assert "linked-folder" not in context
     assert "external-secret" not in context
+
+
+def test_inspect_project_bounds_directory_depth(tmp_path, monkeypatch):
+    monkeypatch.setattr(context_module, "MAX_DEPTH", 2)
+    deep = tmp_path / "level-one" / "level-two" / "level-three"
+    deep.mkdir(parents=True)
+    (tmp_path / "level-one" / "at-limit.py").write_text("included", encoding="utf-8")
+    (deep / "too-deep.py").write_text("excluded", encoding="utf-8")
+
+    context = inspect_project(tmp_path)
+    assert "at-limit.py" in context
+    assert "too-deep.py" not in context
+    assert "excluded" not in context
+
+
+def test_inspect_project_bounds_number_of_visited_directories(tmp_path, monkeypatch):
+    monkeypatch.setattr(context_module, "MAX_DIRECTORIES", 2)
+    for dirname in ["a", "b", "c"]:
+        folder = tmp_path / dirname
+        folder.mkdir()
+        (folder / f"{dirname}.py").write_text(dirname, encoding="utf-8")
+
+    context = inspect_project(tmp_path)
+    assert "a.py" in context
+    assert "b.py" not in context
+    assert "c.py" not in context
