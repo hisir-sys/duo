@@ -1101,3 +1101,16 @@ def test_runs_list_skips_noncanonical_run_directory_names(tmp_path, monkeypatch)
     }), encoding="utf-8")
     monkeypatch.setattr(core, "WORK", tmp_path / "work")
     assert bridge.dispatch("runs.list", {"project_id": "adhoc"})["runs"] == []
+
+
+def test_runs_list_skips_oversized_history_records(tmp_path, monkeypatch):
+    import core
+
+    agents = tmp_path / "work" / "adhoc" / "agents"
+    run_dir = agents / ("a" * 32)
+    run_dir.mkdir(parents=True)
+    record = run_dir / "run.json"
+    with record.open("wb") as handle:
+        handle.truncate(10_000_001)
+    monkeypatch.setattr(core, "WORK", tmp_path / "work")
+    assert bridge.dispatch("runs.list", {"project_id": "adhoc"})["runs"] == []
