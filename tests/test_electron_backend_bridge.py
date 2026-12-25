@@ -941,6 +941,7 @@ def test_runs_list_all_returns_compact_history_summaries(monkeypatch):
             "status": "completed", "artifacts": ["proposals/app.py"],
             "completed_at": 12,
         }],
+        "results_truncated": False,
     }]
 
 
@@ -1041,3 +1042,20 @@ def test_compact_run_history_handles_integer_timestamp_overflow():
     }
     result = bridge._compact_run_history_item(run, "adhoc")
     assert result["results"][0]["completed_at"] is None
+
+
+def test_compact_run_history_caps_task_metadata():
+    run = {
+        "run_id": "f" * 32, "created_at": 1,
+        "results": [{"task_id": f"task_{index}"} for index in range(250)],
+    }
+    result = bridge._compact_run_history_item(run, "adhoc")
+    assert len(result["results"]) == 200
+    assert result["results_truncated"] is True
+    assert result["results"][-1]["task_id"] == "task_199"
+
+
+def test_compact_run_history_marks_complete_task_metadata():
+    run = {"run_id": "0" * 32, "created_at": 1, "results": [{"task_id": "one"}]}
+    result = bridge._compact_run_history_item(run, "adhoc")
+    assert result["results_truncated"] is False
