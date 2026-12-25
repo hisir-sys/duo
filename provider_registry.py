@@ -19,6 +19,17 @@ class ProviderSpec:
     headers: tuple[tuple[str, str], ...] = ()
 
 
+def is_valid_model_id(value: object) -> bool:
+    """Return whether a provider model identifier is safe to persist and send."""
+    import re
+
+    return (
+        isinstance(value, str)
+        and 1 <= len(value) <= 200
+        and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]*", value) is not None
+    )
+
+
 PROVIDERS: Mapping[str, ProviderSpec] = MappingProxyType({
     "claude": ProviderSpec(
         "claude", "ANTHROPIC_API_KEY", "claude-sonnet-5-5",
@@ -105,7 +116,7 @@ def list_models(provider: str, client, *, fallback: bool = True) -> list[str]:
         response = client.models.list()
         models = [
             item.id.strip() for item in response.data
-            if isinstance(getattr(item, "id", None), str) and item.id.strip()
+            if is_valid_model_id(getattr(item, "id", None).strip() if isinstance(getattr(item, "id", None), str) else None)
         ]
         if provider == "chatgpt":
             models = [
