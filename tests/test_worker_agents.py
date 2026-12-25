@@ -83,6 +83,14 @@ def test_artifact_path_rejects_escape(tmp_path, path):
         _safe_artifact_path(tmp_path, path)
 
 
+
+def test_worker_rejects_provider_mismatch():
+    task = planned("code", provider="gemini")
+    agent = WorkerAgent("coding", lambda *args: "Done")
+    with pytest.raises(ValueError, match="provider does not match"):
+        agent.run(task, goal="Goal", provider="groq", cfg={}, project_context="",
+                  prior_results=(), workspace=Path("unused"))
+
 def test_worker_rejects_role_mismatch():
     task = planned("review", role="review")
     agent = WorkerAgent("coding", lambda *args: "Done")
