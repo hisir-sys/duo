@@ -69,7 +69,9 @@ class WorkerResult:
     workspace: str
     artifacts: tuple[str, ...] = ()
     error: str = ""
+    started_at: float | None = None
     completed_at: float | None = None
+    duration_ms: int | None = None
 
     def as_dict(self) -> dict:
         return asdict(self)
@@ -221,6 +223,8 @@ class WorkerAgent:
             + "\n\nRead-only project context:\n" + (project_context or "(none)")
             + "\n\nCompleted dependency results:\n" + (prior or "(none)")
         )
+        started_monotonic = time.monotonic()
+        started_at = time.time()
         output = self.ask_fn(provider, system, prompt, [], cfg)
         if not isinstance(output, str) or not output.strip():
             raise ValueError("Worker returned an empty response.")
@@ -230,7 +234,8 @@ class WorkerAgent:
         return WorkerResult(
             task_id=task_id, role=self.role, provider=provider, status="completed",
             output=output, workspace=str(workspace), artifacts=artifacts,
-            completed_at=time.time(),
+            started_at=started_at, completed_at=time.time(),
+            duration_ms=max(0, round((time.monotonic() - started_monotonic) * 1000)),
         )
 
 
