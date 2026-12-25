@@ -37,22 +37,26 @@ def inspect_project(root) -> str:
     count = 0
     total_chars = 0
     visited_directories = 0
+    traversal_truncated = False
+    ignored = {item.casefold() for item in IGNORED_DIRS}
 
     for current, dirs, files in os.walk(base, followlinks=False):
         visited_directories += 1
         if visited_directories > MAX_DIRECTORIES:
+            traversal_truncated = True
             break
         current_path = Path(current)
         depth = len(current_path.relative_to(base).parts)
+        traversable_dirs = sorted(
+            name for name in dirs
+            if name.casefold() not in ignored
+            and not (current_path / name).is_symlink()
+        )
         if depth >= MAX_DEPTH:
+            traversal_truncated = traversal_truncated or bool(traversable_dirs)
             dirs[:] = []
         else:
-            ignored = {item.casefold() for item in IGNORED_DIRS}
-            dirs[:] = sorted(
-                name for name in dirs
-                if name.casefold() not in ignored
-                and not (current_path / name).is_symlink()
-            )
+            dirs[:] = traversable_dirs
         for filename in sorted(files):
             path = current_path / filename
             if path.is_symlink() or filename.casefold() in SENSITIVE_NAMES:
@@ -87,11 +91,15 @@ def inspect_project(root) -> str:
             selected.append(f"\n--- {relative} ---\n{snippet}{suffix}")
             total_chars += len(snippet)
             if count >= MAX_FILES or total_chars >= MAX_TOTAL_CHARS:
+                traversal_truncated = True
                 break
         if count >= MAX_FILES or total_chars >= MAX_TOTAL_CHARS:
+            traversal_truncated = True
             break
 
     if count == 0:
         lines.append("(No readable project files found.)")
     lines.append(f"\nIncluded text excerpts: {len(selected)}")
+    if traversal_truncated:
+        lines.append("[Project context truncated by safety limits; inventory is incomplete.]")
     return ("\n".join(lines) + "".join(selected))[:20000]
