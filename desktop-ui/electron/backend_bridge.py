@@ -637,6 +637,18 @@ def dispatch(method, args):
                     "blocked": item.get("blocked", 0),
                     "created_at": item.get("created_at", 0),
                     "goal": item.get("goal", ""),
+                    "results": [
+                        {
+                            "task_id": result.get("task_id", ""),
+                            "role": result.get("role", ""),
+                            "provider": result.get("provider", ""),
+                            "status": result.get("status", ""),
+                            "artifacts": result.get("artifacts", [])[:10] if isinstance(result.get("artifacts", []), list) else [],
+                            "completed_at": result.get("completed_at"),
+                        }
+                        for result in item.get("results", [])
+                        if isinstance(result, dict)
+                    ],
                 })
         runs.sort(key=lambda item: item.get("created_at", 0), reverse=True)
         return {"runs": runs[:60]}
