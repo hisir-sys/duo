@@ -50,8 +50,13 @@ def _provider_state():
 def _list_runs(project_id):
     if project_id != "adhoc" and (len(project_id) != 8 or any(c not in "0123456789abcdef" for c in project_id)):
         raise ValueError("Invalid project identifier.")
-    root = core.WORK / project_id / "agents"
+    project_root = core.WORK / project_id
+    root = project_root / "agents"
     runs = []
+    # Do not follow a replaced project or agents directory outside the local
+    # workspace, even when the final run folders themselves look ordinary.
+    if project_root.is_symlink() or root.is_symlink():
+        return runs
     if root.exists():
         for folder in root.iterdir():
             if folder.is_symlink() or not folder.is_dir():
