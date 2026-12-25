@@ -9,6 +9,8 @@ IGNORED_DIRS = {
     ".git", ".hg", ".svn", ".venv", "venv", "env", "node_modules",
     "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache",
     "dist", "build", "target", ".idea", ".vscode",
+    ".ssh", ".aws", ".azure", ".gnupg", ".kube", ".docker",
+    ".terraform", ".vercel", ".supabase", ".npm",
 }
 SENSITIVE_NAMES = {
     ".env", ".env.local", ".env.production", "secrets.json",
