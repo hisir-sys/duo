@@ -230,8 +230,10 @@ class MasterOrchestrator:
                     break
                 except json.JSONDecodeError:
                     continue
-        if (not isinstance(payload, list) or payload_end is None
-                or candidate[payload_end:].strip()):
+        trailing = candidate[payload_end:].strip() if payload_end is not None else ""
+        if trailing == "`" * 3:
+            trailing = ""
+        if not isinstance(payload, list) or payload_end is None or trailing:
             raise ValueError("The Master returned invalid JSON. Please retry.")
         plan = validate_master_plan(payload, goal=goal, provider=provider)
         invalid = [task.provider for task in plan.tasks if task.provider not in self.provider_names]
