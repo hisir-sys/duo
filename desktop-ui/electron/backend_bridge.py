@@ -196,7 +196,7 @@ def _apply_proposals(run_id, task_id, project_root):
         record = run_dir_candidate / "run.json"
         if record.is_symlink():
             raise ValueError("Saved worker run record cannot be a symlink.")
-        if record.is_file():
+        if record.is_file() and record.stat().st_size <= 10_000_000:
             found.append((project_id, record))
     if len(found) != 1:
         raise ValueError("Saved worker run was not found.")
@@ -535,7 +535,7 @@ def dispatch(method, args):
             record = run_dir_candidate / "run.json"
             if record.is_symlink():
                 raise ValueError("Saved worker run record cannot be a symlink.")
-            if record.is_file():
+            if record.is_file() and record.stat().st_size <= 10_000_000:
                 found.append((project_id, record))
         if len(found) != 1:
             raise ValueError("Saved worker run was not found.")
@@ -555,6 +555,8 @@ def dispatch(method, args):
             raise ValueError("Rollback manifest cannot be a symlink.")
         if not manifest_path.is_file():
             raise ValueError("No applied change set is available to roll back.")
+        if manifest_path.stat().st_size > 10_000_000:
+            raise ValueError("Rollback manifest is too large.")
         manifest = json.loads(manifest_path.read_text("utf-8"))
         if manifest.get("project_root") != str(root):
             raise ValueError("Rollback must target the same project folder used for applying.")
