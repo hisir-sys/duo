@@ -351,3 +351,29 @@ def test_worker_rejects_invalid_task_metadata_before_provider_call(tmp_path, fie
     with pytest.raises(ValueError, match="invalid"):
         agent.run(task, goal="Goal", provider="gemini", cfg={}, project_context="",
                   prior_results=(), workspace=tmp_path)
+
+
+def test_team_caps_concurrent_workers_per_provider(tmp_path, monkeypatch):
+    import time
+    from threading import Lock
+
+    monkeypatch.setattr(workers, "MAX_PARALLEL_PER_PROVIDER", 1)
+    lock = Lock()
+    active = 0
+    peak = 0
+
+    def ask(provider, *args):
+        nonlocal active, peak
+        with lock:
+            active += 1
+            peak = max(peak, active)
+        time.sleep(0.03)
+        with lock:
+            active -= 1
+        return "Completed"
+
+    tasks = tuple(planned(f"code_{index}", provider="gemini") for index in range(3))
+    plan = MasterPlan("Build a feature", "gemini", tasks, (tuple(task.id for task in tasks),))
+    result = MasterWorkerTeam(ask, tmp_path).run(plan, cfg={}, max_parallel=3)
+    assert result["completed"] == 3
+    assert peak == 1
