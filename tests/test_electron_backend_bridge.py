@@ -894,3 +894,9 @@ def test_runs_list_rejects_symlinked_agents_directory(tmp_path, monkeypatch):
 
     monkeypatch.setattr(core, "WORK", work)
     assert bridge.dispatch("runs.list", {"project_id": "adhoc"})["runs"] == []
+
+
+@pytest.mark.parametrize("project_id", [None, 7, [], {}])
+def test_runs_list_rejects_non_string_project_identifiers(project_id):
+    with pytest.raises(ValueError, match="Invalid project identifier"):
+        bridge.dispatch("runs.list", {"project_id": project_id})
