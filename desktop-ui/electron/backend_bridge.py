@@ -112,6 +112,10 @@ def _compact_run_history_item(item, project_id):
         return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else 0
     goal = item.get("goal", "")
     status = item.get("status", "unknown")
+    master_provider = item.get("master_provider", "")
+    schema_version = item.get("plan_schema_version", MASTER_PLAN_SCHEMA_VERSION)
+    if isinstance(schema_version, bool) or not isinstance(schema_version, int):
+        schema_version = MASTER_PLAN_SCHEMA_VERSION
     return {
         "run_id": item["run_id"],
         "project_id": project_id,
@@ -121,6 +125,9 @@ def _compact_run_history_item(item, project_id):
         "blocked": count("blocked"),
         "created_at": item.get("created_at", 0),
         "goal": goal[:500] if isinstance(goal, str) else "",
+        "master_provider": master_provider[:60] if isinstance(master_provider, str) else "",
+        "plan_schema_version": schema_version,
+        "task_count": count("task_count"),
         "results": compact_results,
         "results_truncated": len(results) > 200,
     }
