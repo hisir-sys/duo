@@ -150,6 +150,8 @@ def _list_runs(project_id):
             if record.is_symlink() or not record.is_file():
                 continue
             try:
+                if record.stat().st_size > 10_000_000:
+                    continue
                 data = json.loads(record.read_text("utf-8"))
                 if not isinstance(data, dict) or data.get("run_id") != folder.name:
                     continue
