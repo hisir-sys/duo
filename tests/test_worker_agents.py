@@ -159,8 +159,11 @@ def test_worker_records_completion_timestamp():
     result = agent.run(planned("research_task", role="research"), goal="Goal",
                        provider="gemini", cfg={}, project_context="",
                        prior_results=(), workspace=Path("unused"))
+    assert isinstance(result.started_at, float)
     assert isinstance(result.completed_at, float)
-    assert result.completed_at > 0
+    assert result.completed_at >= result.started_at
+    assert isinstance(result.duration_ms, int)
+    assert result.duration_ms >= 0
 
 
 def test_worker_rejects_empty_response():
