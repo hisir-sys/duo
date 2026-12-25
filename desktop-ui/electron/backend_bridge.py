@@ -478,7 +478,7 @@ def dispatch(method, args):
 
 
     if method == "workspace.inspect":
-        from orchestrator.context import inspect_project
+        from orchestrator.context import IGNORED_DIRS, MAX_DEPTH, MAX_DIRECTORIES, SENSITIVE_NAMES, inspect_project
         value = args.get("project_root")
         if not isinstance(value, str) or not value.strip():
             raise ValueError("Choose a project folder first.")
@@ -487,14 +487,30 @@ def dispatch(method, args):
             raise ValueError("Project folder is not a directory.")
         files = []
         truncated = False
-        ignored = {".git", ".venv", "venv", "node_modules", "__pycache__", "dist", "build"}
+        visited_directories = 0
+        ignored = {name.casefold() for name in IGNORED_DIRS}
         for current, dirs, names in os.walk(root, followlinks=False):
-            dirs[:] = sorted(n for n in dirs if n not in ignored and not (Path(current) / n).is_symlink())
+            visited_directories += 1
+            if visited_directories > MAX_DIRECTORIES:
+                truncated = True
+                break
+            current_path = Path(current)
+            depth = len(current_path.relative_to(root).parts)
+            traversable = sorted(
+                name for name in dirs
+                if name.casefold() not in ignored and not (current_path / name).is_symlink()
+            )
+            if depth >= MAX_DEPTH:
+                truncated = truncated or bool(traversable)
+                dirs[:] = []
+            else:
+                dirs[:] = traversable
             for name in sorted(names):
-                path = Path(current) / name
-                if path.is_symlink():
-                    continue
-                if name.casefold() in {".env", ".env.local", ".env.production", "secrets.json", "credentials.json", "key.json", "keys.json", "id_rsa", "id_ed25519"} or name.casefold().startswith(".env.") or path.suffix.casefold() in {".pem", ".key", ".p12", ".pfx"}:
+                path = current_path / name
+                folded_name = name.casefold()
+                if (path.is_symlink() or folded_name in SENSITIVE_NAMES
+                        or folded_name.startswith((".env.", "firebase-adminsdk-"))
+                        or path.suffix.casefold() in {".pem", ".key", ".p12", ".pfx"}):
                     continue
                 try:
                     size = path.stat().st_size
