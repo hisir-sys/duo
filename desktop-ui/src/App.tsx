@@ -150,8 +150,8 @@ function MasterControlRoom({ query }: { query:string }) {
   };
   const restoreSavedRun=async(runId:string)=>{
     const requestId=++restoreRequest.current;
-    if(!runId){setRun(null);setAppliedTaskId("");setAppliedProjectRoot("");setBusy("");setError("");setStatus("Choose a saved run to restore.");return;}
-    setBusy("run");setRun(null);setPlan(null);setProjectContext("");setPlannedProjectRoot("");setAppliedTaskId("");setAppliedProjectRoot("");setError("");setStatus("Loading saved worker run…");
+    if(!runId){setRun(null);setAppliedTaskRoots({});setBusy("");setError("");setStatus("Choose a saved run to restore.");return;}
+    setBusy("run");setRun(null);setPlan(null);setProjectContext("");setPlannedProjectRoot("");setAppliedTaskRoots({});setError("");setStatus("Loading saved worker run…");
     try{
       const data=await window.duoDesktop.backend.invoke("runs.get",{run_id:runId});
       if(requestId!==restoreRequest.current)return;
@@ -177,7 +177,7 @@ function MasterControlRoom({ query }: { query:string }) {
     <section className="welcome control-welcome"><div><label>— MASTER ORCHESTRATION</label><h1>Master Control Room.</h1><p>Plan work with the Python Master Orchestrator, then delegate approved tasks to isolated specialist workers.</p></div><span className="preview">● LIVE BACKEND OPERATIONS</span></section>
     <section className="master-console">
       <div className="master-console-head"><div><span className="section-kicker">01 — NEW EXECUTION</span><h2>What should Duo work on?</h2><p>The Master creates a dependency-aware plan using your configured providers.</p></div><span className="master-console-mark"><BrainCircuit size={21}/></span></div>
-      <textarea value={goal} disabled={!!busy} onChange={e=>{setGoal(e.target.value);setPlan(null);setProjectContext("");setPlannedProjectRoot("");setRun(null);setAppliedTaskId("");setAppliedProjectRoot("");setStatus("");setError("");}} placeholder="Describe the goal, constraints, expected result, and any important context…" rows={4}/>
+      <textarea value={goal} disabled={!!busy} onChange={e=>{setGoal(e.target.value);setPlan(null);setProjectContext("");setPlannedProjectRoot("");setRun(null);setAppliedTaskRoots({});setStatus("");setError("");}} placeholder="Describe the goal, constraints, expected result, and any important context…" rows={4}/>
       <label className="master-path-label">SAVE RUN UNDER PROJECT</label><select className="master-project-select" value={projectId} onChange={e=>setProjectId(e.target.value)}><option value="adhoc">Ad hoc run · no project</option>{projects.map(project=><option key={project.id} value={project.id}>{project.name}</option>)}</select>
       <label className="master-path-label">REOPEN A SAVED RUN <span>PERSISTED LOCALLY</span></label><select className="master-project-select" value={run?.run_id||""} onChange={e=>restoreSavedRun(e.target.value)} disabled={!!busy}><option value="">Choose a previous run…</option>{savedRuns.map(item=><option key={item.run_id} value={item.run_id}>{item.run_id.slice(0,8)} · {item.status} · {item.completed||0} completed</option>)}</select>
       <label className="master-path-label">OPTIONAL PROJECT FOLDER <span>READ-ONLY CONTEXT INSPECTION</span></label>
