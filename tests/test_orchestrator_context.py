@@ -112,3 +112,20 @@ def test_inspect_project_excludes_common_credential_directories(tmp_path):
     assert "credential-value" not in context
     for dirname in [".ssh", ".aws", ".azure", ".gnupg", ".kube", ".docker", ".terraform", ".vercel", ".supabase", ".npm"]:
         assert dirname not in context
+
+
+def test_inspect_project_does_not_traverse_symlinked_directories(tmp_path):
+    outside = tmp_path.parent / "outside-project-context"
+    outside.mkdir(exist_ok=True)
+    (outside / "secret.py").write_text("external-secret", encoding="utf-8")
+    link = tmp_path / "linked-folder"
+    try:
+        link.symlink_to(outside, target_is_directory=True)
+    except OSError:
+        pytest.skip("Directory symlinks are unavailable on this platform.")
+    (tmp_path / "local.py").write_text("local-source", encoding="utf-8")
+
+    context = inspect_project(tmp_path)
+    assert "local.py" in context
+    assert "linked-folder" not in context
+    assert "external-secret" not in context
