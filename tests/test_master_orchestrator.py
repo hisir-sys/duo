@@ -30,6 +30,7 @@ def test_master_plan_builds_parallel_stages_and_dependencies():
     assert plan.stages == (("inspect",), ("implement",), ("test", "review"))
     assert plan.tasks[0].provider == "gemini"
     assert plan.as_dict()["master_provider"] == "gemini"
+    assert plan.as_dict()["schema_version"] == 1
 
 
 @pytest.mark.parametrize("payload", [
