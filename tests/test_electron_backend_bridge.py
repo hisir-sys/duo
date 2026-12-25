@@ -1168,6 +1168,13 @@ def test_provider_save_rejects_malformed_api_key_values(api_key):
         bridge.dispatch("providers.save", {"provider": "gemini", "api_key": api_key})
 
 
+
+@pytest.mark.parametrize("model", ["bad model", "../outside", "x" * 201])
+def test_provider_save_validates_model_before_storing_key(monkeypatch, model):
+    monkeypatch.setattr(bridge.core, "set_key", lambda *args: pytest.fail("invalid model must be rejected before key storage"))
+    with pytest.raises(ValueError, match="Invalid model name"):
+        bridge.dispatch("providers.save", {"provider": "gemini", "api_key": "valid-key", "model": model})
+
 def test_provider_save_allows_omitted_or_empty_key_without_replacing_secret(monkeypatch):
     saved = {}
     monkeypatch.setattr(bridge.core, "get_cfg", lambda: {"master_provider": "gemini"})
