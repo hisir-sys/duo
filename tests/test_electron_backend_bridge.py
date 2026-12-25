@@ -1059,3 +1059,15 @@ def test_compact_run_history_marks_complete_task_metadata():
     run = {"run_id": "0" * 32, "created_at": 1, "results": [{"task_id": "one"}]}
     result = bridge._compact_run_history_item(run, "adhoc")
     assert result["results_truncated"] is False
+
+
+def test_runs_get_rejects_ambiguous_duplicate_run_ids(monkeypatch):
+    import core
+
+    run_id = "9" * 32
+    monkeypatch.setattr(core, "list_projects", lambda: [{"id": "1234abcd"}])
+    monkeypatch.setattr(bridge, "_list_runs", lambda project_id: [
+        {"run_id": run_id, "results": []}
+    ])
+    with pytest.raises(ValueError, match="Saved worker run was not found"):
+        bridge.dispatch("runs.get", {"run_id": run_id})
