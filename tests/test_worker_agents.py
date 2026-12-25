@@ -199,7 +199,9 @@ def test_team_rejects_symlinked_workspace_parent(tmp_path):
 
 def test_team_rejects_malformed_dependency_container(tmp_path):
     invalid_task = SimpleNamespace(
-        id="code", role="coding", provider="gemini", depends_on=None
+        id="code", role="coding", provider="gemini", depends_on=None,
+        title="Coding code", instructions="Complete the bounded task.",
+        acceptance_criteria=("The result meets the requirement.",), files=("src/example.py",),
     )
     invalid = MasterPlan("Goal", "gemini", (invalid_task,), (("code",),))
     with pytest.raises(ValueError, match="invalid dependencies"):
