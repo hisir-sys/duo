@@ -606,9 +606,8 @@ def dispatch(method, args):
         payload = args.get("plan")
         if not isinstance(payload, dict):
             raise ValueError("A Master plan is required.")
-        cfg = core.get_cfg()
         provider = payload.get("master_provider")
-        if provider not in provider_registry.PROVIDERS or not core.get_key(provider):
+        if not isinstance(provider, str) or provider not in provider_registry.PROVIDERS or not core.get_key(provider):
             raise ValueError("Connect the selected Master provider before running workers.")
         plan = validate_master_plan(payload.get("tasks"), goal=payload.get("goal", ""), provider=provider)
         project_id = args.get("project_id", "adhoc")
