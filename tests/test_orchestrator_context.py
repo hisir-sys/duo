@@ -98,3 +98,17 @@ def test_inspect_project_bounds_context_size(tmp_path):
     context = inspect_project(tmp_path)
     assert len(context) < 25000
     assert context.count("\n- ") <= 120
+
+
+def test_inspect_project_excludes_common_credential_directories(tmp_path):
+    for dirname in [".ssh", ".aws", ".azure", ".gnupg", ".kube", ".docker", ".terraform", ".vercel", ".supabase", ".npm"]:
+        folder = tmp_path / dirname
+        folder.mkdir()
+        (folder / "config.json").write_text("credential-value", encoding="utf-8")
+    (tmp_path / "src.py").write_text("safe source", encoding="utf-8")
+
+    context = inspect_project(tmp_path)
+    assert "src.py" in context
+    assert "credential-value" not in context
+    for dirname in [".ssh", ".aws", ".azure", ".gnupg", ".kube", ".docker", ".terraform", ".vercel", ".supabase", ".npm"]:
+        assert dirname not in context
