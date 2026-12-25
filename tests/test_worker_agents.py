@@ -336,3 +336,18 @@ def test_team_rejects_unsafe_task_file_references_before_workspace_creation(tmp_
     with pytest.raises(ValueError, match="unsafe file path"):
         MasterWorkerTeam(lambda *args: "Done", workspace).run(invalid, cfg={})
     assert not workspace.exists()
+
+
+@pytest.mark.parametrize("field,value", [("title", ""), ("instructions", ""), ("acceptance_criteria", ()), ("files", None)])
+def test_worker_rejects_invalid_task_metadata_before_provider_call(tmp_path, field, value):
+    valid = planned("direct")
+    task = SimpleNamespace(
+        id=valid.id, role=valid.role, provider=valid.provider,
+        title=valid.title, instructions=valid.instructions,
+        acceptance_criteria=valid.acceptance_criteria, files=valid.files,
+    )
+    setattr(task, field, value)
+    agent = WorkerAgent("coding", lambda *args: pytest.fail("invalid task must not call provider"))
+    with pytest.raises(ValueError, match="invalid"):
+        agent.run(task, goal="Goal", provider="gemini", cfg={}, project_context="",
+                  prior_results=(), workspace=tmp_path)
