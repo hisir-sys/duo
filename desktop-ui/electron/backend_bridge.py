@@ -261,6 +261,11 @@ def _apply_proposals(run_id, task_id, project_root):
             backup_relative = None
             if existed_before:
                 backup = task_dir / "backups" / rel
+                current_backup = task_dir
+                for part in ("backups", *rel.parts):
+                    current_backup = current_backup / part
+                    if current_backup.is_symlink():
+                        raise ValueError("Backup destination path contains a symlink.")
                 backup.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(target, backup)
                 backup_relative = backup.relative_to(task_dir).as_posix()
