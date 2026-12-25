@@ -1380,3 +1380,38 @@ def test_proposal_apply_rolls_back_if_manifest_persistence_fails(tmp_path, monke
             "run_id": run_id, "task_id": task_id, "project_root": str(project),
         })
     assert target.read_text(encoding="utf-8") == "old"
+
+
+def test_proposal_apply_refuses_preexisting_backup_files(tmp_path, monkeypatch):
+    import core
+
+    run_id = "a" * 32
+    task_id = "coding_task"
+    work = tmp_path / "duo-work"
+    run_dir = work / "adhoc" / "agents" / run_id
+    task_dir = run_dir / task_id
+    proposal = task_dir / "proposals" / "app.py"
+    proposal.parent.mkdir(parents=True)
+    proposal.write_text("new", encoding="utf-8")
+    backup = task_dir / "backups" / "app.py"
+    backup.parent.mkdir(parents=True)
+    backup.write_text("preserve this", encoding="utf-8")
+    (run_dir / "run.json").write_text(json.dumps({
+        "run_id": run_id,
+        "results": [{
+            "task_id": task_id, "role": "coding", "status": "completed",
+            "workspace": str(task_dir), "artifacts": ["proposals/app.py"],
+        }],
+    }), encoding="utf-8")
+    monkeypatch.setattr(core, "WORK", work)
+    monkeypatch.setattr(core, "list_projects", lambda: [])
+    project = tmp_path / "selected-project"
+    project.mkdir()
+    target = project / "app.py"
+    target.write_text("old", encoding="utf-8")
+    with pytest.raises(ValueError, match="Backup destination already exists"):
+        bridge.dispatch("proposals.apply", {
+            "run_id": run_id, "task_id": task_id, "project_root": str(project),
+        })
+    assert backup.read_text(encoding="utf-8") == "preserve this"
+    assert target.read_text(encoding="utf-8") == "old"
