@@ -293,7 +293,21 @@ function ReviewCenter({ query }: { query: string }) {
   };
   useEffect(()=>{load();},[]);
   const visibleRuns = filterReviewRuns(runs, query, runStatus);
-  const selectedRun = visibleRuns.find((run:any)=>run.run_id===selectedRunId) ?? visibleRuns[0];
+  const selectedSummary = visibleRuns.find((run:any)=>run.run_id===selectedRunId) ?? visibleRuns[0];
+  const [detailRun,setDetailRun]=useState<any>(null);
+  const [detailLoading,setDetailLoading]=useState(false);
+  useEffect(()=>{
+    const runId=selectedSummary?.run_id;
+    if(!runId){setDetailRun(null);return;}
+    let active=true;
+    setDetailRun(null);setDetailLoading(true);
+    window.duoDesktop.backend.invoke("runs.get",{run_id:runId})
+      .then(data=>{if(active)setDetailRun(data.run);})
+      .catch(e=>{if(active)setError((e as Error).message);})
+      .finally(()=>{if(active)setDetailLoading(false);});
+    return ()=>{active=false;};
+  },[selectedSummary?.run_id]);
+  const selectedRun = detailRun?.run_id===selectedSummary?.run_id ? detailRun : selectedSummary;
   const runSummary = summarizeReviewRun(selectedRun);
   const results=(selectedRun?.results||[]).filter((item:any)=>
     (filter==="All roles"||item.role===filter.toLowerCase())&&
