@@ -503,7 +503,7 @@ This roadmap is an execution checklist, not a claim that the work is already com
 
 ## Live execution status
 
-- **Verified commits on this work branch at this progress snapshot:** 79 / 420 planned.
+- **Verified commits on this work branch at this progress snapshot:** 77 / 420 planned.
 - **Current focus:** Electron–Python bridge reliability, provider payload validation, persisted worker history, Review Center run loading, and transactional proposal apply/rollback safety.
 - **Validation:** GitHub Actions is triggered for pushed changes; check the latest run before treating a batch as passed.
 - **Counting rule:** Count only distinct, meaningful commits with reviewable code, tests, or documentation changes. A push or a cancelled CI run does not count as a completed feature.
