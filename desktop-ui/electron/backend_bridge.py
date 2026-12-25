@@ -524,8 +524,15 @@ def dispatch(method, args):
             raise ValueError("Choose the target project folder first.")
         root = Path(project_root).expanduser().resolve(strict=True)
         found = []
-        for project_id in ["adhoc"] + [p["id"] for p in core.list_projects()]:
-            record = core.WORK / project_id / "agents" / run_id / "run.json"
+        for project_id in _run_project_ids():
+            project_root = core.WORK / project_id
+            agents_root = project_root / "agents"
+            run_dir_candidate = agents_root / run_id
+            if project_root.is_symlink() or agents_root.is_symlink() or run_dir_candidate.is_symlink():
+                continue
+            record = run_dir_candidate / "run.json"
+            if record.is_symlink():
+                raise ValueError("Saved worker run record cannot be a symlink.")
             if record.is_file():
                 found.append((project_id, record))
         if len(found) != 1:
