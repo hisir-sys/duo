@@ -1023,6 +1023,7 @@ def test_runs_list_all_returns_compact_history_summaries(monkeypatch):
     assert result["runs"] == [{
         "run_id": run_id, "project_id": "adhoc", "status": "completed",
         "completed": 2, "failed": 0, "blocked": 0, "created_at": 10,
+        "started_at": None, "completed_at": None, "duration_ms": None,
         "goal": "Build a feature", "master_provider": "gemini",
         "plan_schema_version": 1, "task_count": 2,
         "results": [{
