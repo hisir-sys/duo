@@ -129,20 +129,23 @@ function MasterControlRoom({ query }: { query:string }) {
   const [testOutput,setTestOutput]=useState<any>(null);
   const [testBusy,setTestBusy]=useState(false);
   const [appliedTaskId,setAppliedTaskId]=useState("");
+  const restoreRequest=useRef(0);
   const makePlan=async()=>{
     setBusy("plan");setError("");setStatus("Asking the configured Master provider to plan this work…");setRun(null);
     try{const data=await window.duoDesktop.backend.invoke("master.plan",{goal,project_root:projectRoot.trim()||undefined});setPlan(data.plan);setProjectContext(data.project_context||"");if(data.project_root)setProjectRoot(data.project_root);setStatus("Plan created with bounded, read-only project context.");}
     catch(e){setError((e as Error).message);setStatus("");}finally{setBusy("");}
   };
   const restoreSavedRun=async(runId:string)=>{
-    if(!runId){setRun(null);setError("");setStatus("Choose a saved run to restore.");return;}
+    const requestId=++restoreRequest.current;
+    if(!runId){setRun(null);setError("");setStatus("Choose a saved run to restore.");setBusy("");return;}
     setBusy("run");setRun(null);setError("");setStatus("Loading saved worker run…");
     try{
       const data=await window.duoDesktop.backend.invoke("runs.get",{run_id:runId});
+      if(requestId!==restoreRequest.current)return;
       setRun(data.run);setProjectId(data.run.project_id||"adhoc");
       setStatus("Restored saved run "+runId.slice(0,8)+". Choose the target folder to inspect or apply its proposals.");
-    }catch(e){setError((e as Error).message);setStatus("");}
-    finally{setBusy("");}
+    }catch(e){if(requestId===restoreRequest.current){setError((e as Error).message);setStatus("");}}
+    finally{if(requestId===restoreRequest.current)setBusy("");}
   };
   const runWorkers=async()=>{
     if(!plan)return;
