@@ -1031,3 +1031,13 @@ def test_compact_run_history_limits_artifact_count_and_text_fields():
     assert len(summary["provider"]) == 60
     assert len(summary["status"]) == 40
     assert len(summary["artifacts"]) == 10
+
+
+def test_compact_run_history_handles_integer_timestamp_overflow():
+    run = {
+        "run_id": "e" * 32, "created_at": 1, "results": [{
+            "task_id": "task", "completed_at": 10 ** 10000,
+        }],
+    }
+    result = bridge._compact_run_history_item(run, "adhoc")
+    assert result["results"][0]["completed_at"] is None
