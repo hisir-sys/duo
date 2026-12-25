@@ -1096,7 +1096,7 @@ def test_compact_run_history_normalizes_malformed_metadata():
     assert result["goal"] == ""
     assert result["results"] == [{
         "task_id": "", "role": "", "provider": "", "status": "",
-        "artifacts": ["safe.py", "x" * 500], "completed_at": None,
+        "artifacts": ["safe.py", "x" * 500], "started_at": None, "completed_at": None, "duration_ms": None,
     }]
 
 
