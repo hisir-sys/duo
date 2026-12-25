@@ -137,7 +137,7 @@ function MasterControlRoom({ query }: { query:string }) {
   };
   const restoreSavedRun=async(runId:string)=>{
     const requestId=++restoreRequest.current;
-    if(!runId){setRun(null);setError("");setStatus("Choose a saved run to restore.");setBusy("");return;}
+    if(!runId){setRun(null);setError("");setStatus("Choose a saved run to restore.");return;}
     setBusy("run");setRun(null);setError("");setStatus("Loading saved worker run…");
     try{
       const data=await window.duoDesktop.backend.invoke("runs.get",{run_id:runId});
@@ -166,7 +166,7 @@ function MasterControlRoom({ query }: { query:string }) {
       <div className="master-console-head"><div><span className="section-kicker">01 — NEW EXECUTION</span><h2>What should Duo work on?</h2><p>The Master creates a dependency-aware plan using your configured providers.</p></div><span className="master-console-mark"><BrainCircuit size={21}/></span></div>
       <textarea value={goal} onChange={e=>{setGoal(e.target.value);setPlan(null);setProjectContext("");setRun(null);setStatus("");setError("");}} placeholder="Describe the goal, constraints, expected result, and any important context…" rows={4}/>
       <label className="master-path-label">SAVE RUN UNDER PROJECT</label><select className="master-project-select" value={projectId} onChange={e=>setProjectId(e.target.value)}><option value="adhoc">Ad hoc run · no project</option>{projects.map(project=><option key={project.id} value={project.id}>{project.name}</option>)}</select>
-      <label className="master-path-label">REOPEN A SAVED RUN <span>PERSISTED LOCALLY</span></label><select className="master-project-select" value={run?.run_id||""} onChange={e=>restoreSavedRun(e.target.value)}><option value="">Choose a previous run…</option>{savedRuns.map(item=><option key={item.run_id} value={item.run_id}>{item.run_id.slice(0,8)} · {item.status} · {item.completed||0} completed</option>)}</select>
+      <label className="master-path-label">REOPEN A SAVED RUN <span>PERSISTED LOCALLY</span></label><select className="master-project-select" value={run?.run_id||""} onChange={e=>restoreSavedRun(e.target.value)} disabled={!!busy}><option value="">Choose a previous run…</option>{savedRuns.map(item=><option key={item.run_id} value={item.run_id}>{item.run_id.slice(0,8)} · {item.status} · {item.completed||0} completed</option>)}</select>
       <label className="master-path-label">OPTIONAL PROJECT FOLDER <span>READ-ONLY CONTEXT INSPECTION</span></label>
       <input className="master-path-input" value={projectRoot} onChange={e=>setProjectRoot(e.target.value)} placeholder="e.g. /home/user/Projects/my-app"/><button type="button" className="master-path-browse" onClick={chooseProjectFolder}>Browse folders…</button>
       <div className="master-console-actions"><small><LockKeyhole size={13}/> Provider keys stay in the OS credential vault</small><button onClick={makePlan} disabled={!!busy||!goal.trim()}>{busy==="plan"?<LoaderCircle size={15} className="spin"/>:<Sparkles size={15}/>} Create plan</button></div>
