@@ -219,7 +219,7 @@ def test_save_project_normalizes_and_bounds_project_fields(tmp_path, monkeypatch
 
 def test_add_mem_deduplicates_entries_and_preserves_existing_memory(tmp_path, monkeypatch):
     monkeypatch.setattr(core, "MEM", tmp_path / "memory.md")
-    core.set_mem("# Shared memory\\n- Keep tests fast\\n")
+    core.set_mem("# Shared memory\n- Keep tests fast\n")
     core.add_mem(["Keep tests fast", "Prefer explicit errors", "  Prefer explicit errors  "])
     content = core.get_mem()
     assert content.count("Keep tests fast") == 1
@@ -244,12 +244,12 @@ def test_add_mem_enforces_entry_size_limit(tmp_path, monkeypatch):
 def test_add_mem_concurrent_updates_do_not_overwrite_each_other(tmp_path, monkeypatch):
     from concurrent.futures import ThreadPoolExecutor
     monkeypatch.setattr(core, "MEM", tmp_path / "memory.md")
-    core.set_mem("# Shared memory\\n")
+    core.set_mem("# Shared memory\n")
     entries = [f"concurrent entry {index}" for index in range(12)]
     with ThreadPoolExecutor(max_workers=6) as pool:
         list(pool.map(lambda entry: core.add_mem([entry]), entries))
     content = core.get_mem()
-    assert all(content.count(entry) == 1 for entry in entries)
+    assert all(content.splitlines().count(f"- {entry}") == 1 for entry in entries)
 
 
 def test_delete_project_removes_only_project_record(tmp_path, monkeypatch):
