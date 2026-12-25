@@ -88,11 +88,15 @@ def _compact_run_history_item(item, project_id):
         if not isinstance(artifacts, list):
             artifacts = []
         completed_at = result.get("completed_at")
-        if (
-            isinstance(completed_at, bool)
-            or not isinstance(completed_at, (int, float))
-            or not math.isfinite(completed_at)
-        ):
+        try:
+            valid_timestamp = (
+                not isinstance(completed_at, bool)
+                and isinstance(completed_at, (int, float))
+                and math.isfinite(completed_at)
+            )
+        except (OverflowError, TypeError, ValueError):
+            valid_timestamp = False
+        if not valid_timestamp:
             completed_at = None
         compact_results.append({
             "task_id": result.get("task_id", "")[:120] if isinstance(result.get("task_id", ""), str) else "",
