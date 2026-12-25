@@ -499,3 +499,12 @@ This roadmap is an execution checklist, not a claim that the work is already com
 6. Do not overwrite user data, weaken path validation, expose provider credentials, or allow worker agents to execute arbitrary shell commands.
 7. Keep all changes on the requested branch; do not merge or create a release without explicit instruction.
 8. Mark a milestone complete only after its code change and validation are complete.
+
+
+## Live execution status
+
+- **Verified commits on this work branch:** 47 / 420 planned.
+- **Current focus:** Electron–Python bridge reliability, provider payload validation, persisted worker history, and Review Center run loading.
+- **Latest verified branch head:** `9528143128428300f93a7e92c81411804a24a04c`.
+- **Validation:** GitHub Actions is triggered for pushed changes; check the latest run before treating a batch as passed.
+- **Counting rule:** Count only distinct, meaningful commits with reviewable code, tests, or documentation changes. A push or a cancelled CI run does not count as a completed feature.
