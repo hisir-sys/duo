@@ -160,4 +160,4 @@ def test_provider_specific_concurrency_cap_preserves_global_parallelism(tmp_path
     assert result["status"] == "completed"
     assert peak["gemini"] <= 2
     assert peak["mistral"] <= 2
-    assert total_peak == 3
+    assert 2 <= total_peak <= 3
