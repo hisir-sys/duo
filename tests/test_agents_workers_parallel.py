@@ -132,3 +132,32 @@ def test_worker_team_rejects_noncanonical_master_provider(tmp_path):
     plan.provider = "GEMINI"
     with pytest.raises(ValueError, match="provider"):
         MasterWorkerTeam(lambda *args: "must not run", tmp_path).run(plan, cfg={})
+
+
+def test_provider_specific_concurrency_cap_preserves_global_parallelism(tmp_path):
+    lock = Lock()
+    active = {}
+    peak = {}
+    total_peak = 0
+
+    def ask(provider, system, prompt, attachments, cfg):
+        nonlocal total_peak
+        with lock:
+            active[provider] = active.get(provider, 0) + 1
+            peak[provider] = max(peak.get(provider, 0), active[provider])
+            total_peak = max(total_peak, sum(active.values()))
+        sleep(0.1)
+        with lock:
+            active[provider] -= 1
+        return "Completed."
+
+    tasks = [make_task("g1"), make_task("g2"), make_task("g3"), make_task("m1")]
+    tasks[-1].provider = "mistral"
+    result = MasterWorkerTeam(ask, tmp_path).run(
+        make_plan(tasks, [("g1", "g2", "g3", "m1")]), cfg={}, max_parallel=3
+    )
+
+    assert result["status"] == "completed"
+    assert peak["gemini"] <= 2
+    assert peak["mistral"] <= 2
+    assert total_peak == 3
