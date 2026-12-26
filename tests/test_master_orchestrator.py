@@ -189,3 +189,30 @@ def test_master_orchestrator_accepts_fenced_json():
     master = MasterOrchestrator(lambda *args: response, provider_names=["gemini"])
     plan = master.create_plan("Inspect the project", provider="gemini", cfg={})
     assert plan.tasks[0].id == "inspect"
+
+def test_master_orchestrator_normalizes_configured_provider_names():
+    response = json.dumps([task("inspect", provider=" GEMINI ")])
+    seen = {}
+    def fake_ask(provider, system, prompt, attachments, cfg):
+        seen["provider"] = provider
+        return response
+
+    master = MasterOrchestrator(fake_ask, provider_names=[" Gemini ", "GEMINI", " GROQ "])
+    plan = master.create_plan("Inspect", provider=" GEMINI ", cfg={})
+    assert master.provider_names == ("gemini", "groq")
+    assert seen["provider"] == "gemini"
+    assert plan.provider == "gemini"
+    assert plan.tasks[0].provider == "gemini"
+
+
+def test_master_plan_canonicalizes_master_provider_identifier():
+    plan = validate_master_plan(
+        [task("inspect")], goal="Inspect", provider="  GeMiNi  "
+    )
+    assert plan.provider == "gemini"
+
+
+def test_master_orchestrator_rejects_non_string_provider_configuration():
+    with pytest.raises(ValueError, match="Unsupported AI provider"):
+        MasterOrchestrator(lambda *args: "[]", provider_names=[None])
+
