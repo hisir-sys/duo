@@ -256,3 +256,11 @@ def test_client_accepts_documented_timeout_and_retry_boundaries(timeout, retries
 def test_provider_lookup_normalizes_case_and_surrounding_whitespace():
     assert registry.get_spec("  GeMiNi  ") is registry.get_spec("gemini")
 
+def test_chatgpt_model_filter_is_applied_after_provider_name_normalization():
+    client = SimpleNamespace(models=SimpleNamespace(list=lambda: SimpleNamespace(data=[
+        SimpleNamespace(id="gpt-4o"),
+        SimpleNamespace(id="omni-moderation-latest"),
+        SimpleNamespace(id="text-embedding-3-small"),
+    ])))
+    assert registry.list_models("  CHATGPT  ", client) == ["gpt-4o"]
+
