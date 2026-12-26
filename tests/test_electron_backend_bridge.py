@@ -264,9 +264,24 @@ def test_projects_create_validates_name(monkeypatch):
 def test_provider_remove_returns_updated_master_provider(monkeypatch):
     monkeypatch.setattr(bridge.core, "del_key", lambda provider: None)
     monkeypatch.setattr(bridge.core, "get_cfg", lambda: {"master_provider": "groq"})
+    monkeypatch.setattr(bridge.core, "get_key", lambda provider: provider == "groq")
+    monkeypatch.setattr(bridge.core, "set_cfg", lambda cfg: None)
     monkeypatch.setattr(bridge, "_provider_state", lambda: [])
     result = bridge.dispatch("providers.remove", {"provider": "gemini"})
     assert result["master_provider"] == "groq"
+
+
+def test_provider_remove_moves_active_master_and_lead_to_configured_provider(monkeypatch):
+    saved = {}
+    monkeypatch.setattr(bridge.core, "del_key", lambda provider: None)
+    monkeypatch.setattr(bridge.core, "get_cfg", lambda: {"master_provider": "gemini", "lead": "gemini"})
+    monkeypatch.setattr(bridge.core, "get_key", lambda provider: "key" if provider == "groq" else None)
+    monkeypatch.setattr(bridge.core, "set_cfg", lambda cfg: saved.update(cfg))
+    monkeypatch.setattr(bridge, "_provider_state", lambda: [])
+    result = bridge.dispatch("providers.remove", {"provider": "gemini"})
+    assert result["master_provider"] == "groq"
+    assert saved["master_provider"] == "groq"
+    assert saved["lead"] == "groq"
 
 
 def test_provider_operations_reject_unknown_provider():
