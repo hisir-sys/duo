@@ -130,8 +130,11 @@ def list_models(provider: str, client, *, fallback: bool = True) -> list[str]:
         if provider == "chatgpt":
             models = [
                 model for model in models
-                if model.startswith(("gpt", "o"))
-                and "audio" not in model and "realtime" not in model
+                if model.startswith(("gpt-", "o1", "o3", "o4"))
+                and not any(
+                    excluded in model
+                    for excluded in ("audio", "realtime", "embedding", "moderation", "whisper")
+                )
             ]
         if models:
             return sorted(set(models))
