@@ -199,3 +199,12 @@ def test_project_context_redacts_embedded_credential_literals():
 def test_project_context_preserves_nonsecret_environment_lookups():
     source = 'api_key = os.environ.get("API_KEY")\npassword = load_password()\n'
     assert context_module.redact_sensitive_text(source) == source
+
+
+def test_inspect_project_redacts_credentials_before_including_source(tmp_path):
+    secret = "sk-1234567890abcdefghijklmnop"
+    (tmp_path / "settings.py").write_text(f'API_KEY = "{secret}"\\nprint("safe")', encoding="utf-8")
+    context = inspect_project(tmp_path)
+    assert secret not in context
+    assert "API_KEY = [REDACTED]" in context
+    assert 'print("safe")' in context
