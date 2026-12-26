@@ -139,6 +139,20 @@ def test_bridge_request_parser_requires_request_id():
         bridge._parse_request_line('{"method":"health","args":{}}')
 
 
+@pytest.mark.parametrize("request_id", ["", "   ", "bad\\u0001id", "bad\\u007fid"])
+def test_bridge_request_parser_rejects_empty_or_nonprintable_string_request_ids(request_id):
+    payload = json.dumps({"id": request_id, "method": "health"})
+    with pytest.raises(ValueError, match="request id"):
+        bridge._parse_request_line(payload)
+
+
+@pytest.mark.parametrize("request_id", [9_007_199_254_740_992, -9_007_199_254_740_992])
+def test_bridge_request_parser_rejects_unsafe_numeric_request_ids(request_id):
+    payload = json.dumps({"id": request_id, "method": "health"})
+    with pytest.raises(ValueError, match="safe integer range"):
+        bridge._parse_request_line(payload)
+
+
 def test_bridge_request_parser_rejects_boolean_request_id():
     with pytest.raises(ValueError, match="request id"):
         bridge._parse_request_line('{"id":true,"method":"health","args":{}}')
