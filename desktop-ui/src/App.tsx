@@ -346,7 +346,7 @@ function ReviewCenter({ query }: { query: string }) {
       <section className="review-queue">
         <div className="review-section-head"><div><label>PERSISTED RUNS</label><h2>Execution history <span>{visibleRuns.length}/{runs.length}</span></h2></div><select className="master-project-select" aria-label="Filter runs by status" value={runStatus} onChange={event=>setRunStatus(event.target.value)}><option>All statuses</option><option>running</option><option>completed</option><option>finished_with_errors</option><option>interrupted</option></select></div>
         {visibleRuns.map(run=><button key={run.run_id} className={selectedRun?.run_id===run.run_id?"review-proposal selected":"review-proposal"} onClick={()=>setSelectedRunId(run.run_id)}>
-          <span className="review-proposal-icon"><GitCommit size={17}/></span><span className="review-proposal-copy"><strong>Run {run.run_id.slice(0,8)}</strong><small>{run.project_id==="adhoc"?"Ad hoc":("Project "+run.project_id)} · {run.status}</small><em><Bot size={12}/>{run.completed||0}/{(run.results||[]).length} completed</em><em>{formatRunTimestamp(run.created_at)}</em></span>
+          <span className="review-proposal-icon"><GitCommit size={17}/></span><span className="review-proposal-copy"><strong>Run {run.run_id.slice(0,8)}</strong><small>{run.project_id==="adhoc"?"Ad hoc":("Project "+run.project_id)} · {run.status}</small><em><Bot size={12}/>{run.completed||0}/{run.task_count??(run.results||[]).length} completed</em><em>{formatRunTimestamp(run.created_at)}</em></span>
         </button>)}
         {!visibleRuns.length&&<p className="review-empty">No saved runs match this search.</p>}
       </section>
@@ -360,7 +360,7 @@ function ReviewCenter({ query }: { query: string }) {
             {detailLoading&&<p className="live-runs-empty" role="status">Loading full worker output…</p>}
             {!detailLoading&&selectedSummary&&detailRun?.run_id!==selectedSummary.run_id&&<p className="review-empty">Full worker details are unavailable. Refresh the run history and try again.</p>}
             {!detailLoading&&detailRun?.run_id===selectedSummary?.run_id&&results.map((item:any,index:number)=><article className="review-diff-file" key={String(item.task_id||"worker-task")+":"+index}>
-              <div><FileCode2 size={14}/><strong>{item.title||item.task_id}</strong><span>{item.role} · {item.provider} · {item.status}</span></div>
+              <div><FileCode2 size={14}/><strong>{item.title||item.task_id}</strong><span>{item.role} · {item.provider} · {item.status}{selectedRun.attempts?.[item.task_id]>1?" · "+selectedRun.attempts[item.task_id]+" attempts":""}</span></div>
               {item.error&&<p className="master-error">{item.error}</p>}
               <pre>{item.output||"No worker output."}</pre>
               {item.artifacts?.length>0&&<p>Saved proposal files: {item.artifacts.join(", ")}</p>}
