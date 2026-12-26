@@ -995,8 +995,15 @@ def _parse_request_line(line):
     request_id = request.get("id")
     if isinstance(request_id, bool) or not isinstance(request_id, (str, int)):
         raise ValueError("Backend request id must be a string or integer.")
-    if isinstance(request_id, str) and len(request_id) > MAX_REQUEST_ID_CHARS:
-        raise ValueError("Backend request id is too long.")
+    if isinstance(request_id, str):
+        if not request_id.strip():
+            raise ValueError("Backend request id must not be empty.")
+        if len(request_id) > MAX_REQUEST_ID_CHARS:
+            raise ValueError("Backend request id is too long.")
+        if any(ord(char) < 32 or ord(char) == 127 for char in request_id):
+            raise ValueError("Backend request id must contain printable characters.")
+    elif abs(request_id) > 9_007_199_254_740_991:
+        raise ValueError("Numeric backend request id exceeds JavaScript's safe integer range.")
     method = request.get("method")
     if (not isinstance(method, str) or not method.strip() or len(method) > MAX_METHOD_CHARS
             or any(ord(char) < 32 for char in method)):
