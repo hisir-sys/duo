@@ -4,6 +4,8 @@ from threading import Lock
 from time import sleep
 from types import SimpleNamespace
 
+import pytest
+
 from agents.workers import MasterWorkerTeam
 
 
@@ -109,3 +111,24 @@ def test_parallelism_limit_is_validated(tmp_path):
             assert "between 1 and 3" in str(error)
         else:
             raise AssertionError(f"Expected invalid parallelism {invalid!r} to fail")
+
+
+@pytest.mark.parametrize("field,value", [
+    ("provider", "GEMINI"),
+    ("depends_on", ("bad/id",)),
+    ("depends_on", ("self",)),
+    ("files", ("src/App.tsx", "src/app.tsx")),
+])
+def test_worker_team_rejects_noncanonical_or_duplicate_task_metadata(tmp_path, field, value):
+    task = make_task("self")
+    setattr(task, field, value)
+    plan = make_plan([task], [("self",)])
+    with pytest.raises(ValueError):
+        MasterWorkerTeam(lambda *args: "must not run", tmp_path).run(plan, cfg={})
+
+
+def test_worker_team_rejects_noncanonical_master_provider(tmp_path):
+    plan = make_plan([make_task("one")], [("one",)])
+    plan.provider = "GEMINI"
+    with pytest.raises(ValueError, match="provider"):
+        MasterWorkerTeam(lambda *args: "must not run", tmp_path).run(plan, cfg={})
