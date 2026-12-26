@@ -169,6 +169,7 @@ def validate_master_plan(payload, *, goal: str, provider: str) -> MasterPlan:
 
     stages = _topological_stages(tuple(tasks))
     provider_registry.get_spec(provider)
+    provider = provider.strip().lower()
     return MasterPlan(
         goal=_short_text(goal, "Project goal", 12000),
         provider=provider,
@@ -182,15 +183,20 @@ class MasterOrchestrator:
 
     def __init__(self, ask_fn: Callable, *, provider_names: Iterable[str]):
         self.ask_fn = ask_fn
-        self.provider_names = tuple(dict.fromkeys(provider_names))
+        normalized_names = []
+        for name in provider_names:
+            provider_registry.get_spec(name)
+            normalized = name.strip().lower()
+            if normalized not in normalized_names:
+                normalized_names.append(normalized)
+        self.provider_names = tuple(normalized_names)
         if not self.provider_names:
             raise ValueError("At least one configured provider is required.")
-        for name in self.provider_names:
-            provider_registry.get_spec(name)
 
     def create_plan(self, goal: str, *, provider: str, cfg: Mapping,
                     project_context: str = "") -> MasterPlan:
         provider_registry.get_spec(provider)
+        provider = provider.strip().lower()
         if provider not in self.provider_names:
             raise ValueError("The selected Master provider is not configured for this orchestrator.")
         goal = _short_text(goal, "Project goal", 12000)
