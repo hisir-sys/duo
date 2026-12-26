@@ -235,3 +235,24 @@ def test_model_listing_strict_mode_preserves_provider_model_filtering():
     ])))
     assert registry.list_models("chatgpt", client, fallback=False) == ["gpt-4o"]
 
+@pytest.mark.parametrize("timeout", [1, 600])
+@pytest.mark.parametrize("retries", [0, 5])
+def test_client_accepts_documented_timeout_and_retry_boundaries(timeout, retries, monkeypatch):
+    captured = {}
+
+    class FakeOpenAI:
+        def __init__(self, **kwargs):
+            captured.update(kwargs)
+
+    monkeypatch.setitem(sys.modules, "openai", SimpleNamespace(OpenAI=FakeOpenAI))
+    registry.create_client(
+        "gemini", "  boundary-key  ", timeout=timeout, max_retries=retries
+    )
+    assert captured["api_key"] == "boundary-key"
+    assert captured["timeout"] == timeout
+    assert captured["max_retries"] == retries
+
+
+def test_provider_lookup_normalizes_case_and_surrounding_whitespace():
+    assert registry.get_spec("  GeMiNi  ") is registry.get_spec("gemini")
+
