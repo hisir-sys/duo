@@ -15,6 +15,15 @@ def test_bridge_request_parser_accepts_valid_request():
     assert request == {"id": 7, "method": "health", "args": {}}
 
 
+@pytest.mark.parametrize("payload", [
+    '{"id":1,"id":2,"method":"health","args":{}}',
+    '{"id":1,"method":"health","args":{"mode":"safe","mode":"unsafe"}}',
+])
+def test_bridge_request_parser_rejects_duplicate_json_keys(payload):
+    with pytest.raises(ValueError, match="duplicate JSON key"):
+        bridge._parse_request_line(payload)
+
+
 def test_bridge_request_parser_rejects_non_object_json():
     with pytest.raises(ValueError, match="JSON object"):
         bridge._parse_request_line('["health", {}]')
