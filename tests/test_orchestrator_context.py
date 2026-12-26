@@ -203,7 +203,7 @@ def test_project_context_preserves_nonsecret_environment_lookups():
 
 def test_inspect_project_redacts_credentials_before_including_source(tmp_path):
     secret = "sk-1234567890abcdefghijklmnop"
-    (tmp_path / "settings.py").write_text(f'API_KEY = "{secret}"\\nprint("safe")', encoding="utf-8")
+    (tmp_path / "settings.py").write_text(f'API_KEY = "{secret}"\nprint("safe")', encoding="utf-8")
     context = inspect_project(tmp_path)
     assert secret not in context
     assert "API_KEY = [REDACTED]" in context
