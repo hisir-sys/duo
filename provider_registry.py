@@ -112,6 +112,7 @@ def create_client(provider: str, api_key: str, *, timeout: int = 120, max_retrie
 def list_models(provider: str, client, *, fallback: bool = True) -> list[str]:
     """List validated provider models; use known defaults only when allowed."""
     spec = get_spec(provider)
+    provider = provider.strip().lower()
     try:
         response = client.models.list()
         data = getattr(response, "data", None)
