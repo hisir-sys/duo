@@ -26,6 +26,8 @@ The shared provider registry currently supports Anthropic Claude, OpenAI, Google
 
 Electron starts `electron/backend_bridge.py` as a child Python process. Renderer calls go through a narrow preload API and Electron IPC; the renderer cannot import Node or Python modules directly.
 
+The bridge uses a versioned JSON-lines contract: one request object and one response object per line. Request envelopes require an ID and method; arguments must be an object. Duplicate JSON keys and non-finite JSON numbers are rejected rather than interpreted ambiguously. String IDs must be non-empty, printable and at most 128 characters; numeric IDs must stay within JavaScript's safe-integer range. Requests are limited to 1 MB and serialized responses to 8 MB. Keep renderer-side request IDs compatible with these limits when adding bridge operations.
+
 The bridge exposes an allow-list of operations, including:
 - Health and provider status
 - Save, remove and test provider credentials
