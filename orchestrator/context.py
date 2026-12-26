@@ -1,5 +1,6 @@
 """Read-only, bounded project context collection for the Master Orchestrator."""
 import os
+import re
 from pathlib import Path
 
 MAX_FILES = 120
@@ -26,6 +27,29 @@ SENSITIVE_NAMES = {
     "token.json", "auth.json", "service-account.json",
     "secrets.yaml", "secrets.yml", "credentials.yaml", "credentials.yml",
 }
+SECRET_ASSIGNMENT_RE = re.compile(
+    r"(?i)(\\b(?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|secret|auth[_-]?token)\\b\\s*[:=]\\s*)([\\\"'])([^\\\"'\\r\\n]*)\\2"
+)
+BEARER_TOKEN_RE = re.compile(r"(?i)(\\bBearer\\s+)[A-Za-z0-9._~+/=-]{12,}")
+COMMON_TOKEN_RE = re.compile(
+    r"\\b(?:sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|"
+    r"github_pat_[A-Za-z0-9_]{20,}|AIza[0-9A-Za-z_-]{35}|"
+    r"AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,})\\b"
+)
+PRIVATE_KEY_BLOCK_RE = re.compile(
+    r"-----BEGIN [^-]*PRIVATE KEY-----.*?-----END [^-]*PRIVATE KEY-----",
+    re.DOTALL,
+)
+
+
+def redact_sensitive_text(value: str) -> str:
+    """Redact common credential literals before project excerpts reach an AI provider."""
+    value = PRIVATE_KEY_BLOCK_RE.sub("[REDACTED PRIVATE KEY]", value)
+    value = SECRET_ASSIGNMENT_RE.sub(r"\\1[REDACTED]", value)
+    value = BEARER_TOKEN_RE.sub(r"\\1[REDACTED]", value)
+    return COMMON_TOKEN_RE.sub("[REDACTED TOKEN]", value)
+
+
 TEXT_SUFFIXES = {
     ".py", ".pyi", ".js", ".jsx", ".ts", ".tsx", ".json", ".toml",
     ".yaml", ".yml", ".md", ".rst", ".txt", ".ini", ".cfg", ".css",
@@ -87,7 +111,7 @@ def inspect_project(root) -> str:
                 if path.is_symlink():
                     continue
                 with path.open("r", encoding="utf-8") as handle:
-                    text = handle.read(MAX_FILE_CHARS + 1)
+                    text = redact_sensitive_text(handle.read(MAX_FILE_CHARS + 1))
             except (OSError, UnicodeError):
                 continue
             remaining = MAX_TOTAL_CHARS - total_chars
