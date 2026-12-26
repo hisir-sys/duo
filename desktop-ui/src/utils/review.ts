@@ -1,11 +1,13 @@
 export type ReviewResult = {
   task_id?: string;
+  title?: string;
   role?: string;
   provider?: string;
   status?: string;
   output?: string;
   error?: string;
   artifacts?: string[];
+  duration_ms?: number;
 };
 
 export type ReviewRun = {
@@ -14,6 +16,8 @@ export type ReviewRun = {
   status?: string;
   created_at?: number;
   completed?: number;
+  task_count?: number;
+  attempts?: Record<string, number>;
   results?: ReviewResult[];
 };
 
