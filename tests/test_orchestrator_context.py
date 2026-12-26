@@ -188,9 +188,9 @@ def test_inspect_project_excludes_common_secret_files(tmp_path):
 
 
 def test_project_context_redacts_embedded_credential_literals():
-    source = """api_key = 'sk-1234567890abcdefghijklmnop'\nAuthorization: Bearer abcdefghijklmnopqrstuvwxyz123456\npassword = "local-secret-value"\ntoken = "token-value-long-enough"\nAuthorization: Basic abcdefghijklmnop1234\neyJabcdefghijk.abcdefghijk.abcdefghijk\ngithub_pat_abcdefghijklmnopqrstuvwxyz1234567890\n-----BEGIN RSA PRIVATE KEY-----\nprivate-material\n-----END RSA PRIVATE KEY-----\n"""
+    source = """api_key = 'sk-1234567890abcdefghijklmnop'\nAuthorization: Bearer abcdefghijklmnopqrstuvwxyz123456\npassword = "local-secret-value"\ntoken = "token-value-long-enough"\nACCESS_TOKEN=bare-token-value-12345\nAuthorization: Basic abcdefghijklmnop1234\neyJabcdefghijk.abcdefghijk.abcdefghijk\ngithub_pat_abcdefghijklmnopqrstuvwxyz1234567890\n-----BEGIN RSA PRIVATE KEY-----\nprivate-material\n-----END RSA PRIVATE KEY-----\n"""
     redacted = context_module.redact_sensitive_text(source)
-    for secret in ("sk-1234567890abcdefghijklmnop", "abcdefghijklmnopqrstuvwxyz123456", "local-secret-value", "token-value-long-enough", "abcdefghijklmnop1234", "eyJabcdefghijk.abcdefghijk.abcdefghijk", "github_pat_abcdefghijklmnopqrstuvwxyz1234567890", "private-material"):
+    for secret in ("sk-1234567890abcdefghijklmnop", "abcdefghijklmnopqrstuvwxyz123456", "local-secret-value", "token-value-long-enough", "bare-token-value-12345", "abcdefghijklmnop1234", "eyJabcdefghijk.abcdefghijk.abcdefghijk", "github_pat_abcdefghijklmnopqrstuvwxyz1234567890", "private-material"):
         assert secret not in redacted
     assert "api_key = [REDACTED]" in redacted
     assert "Authorization: Bearer [REDACTED]" in redacted
