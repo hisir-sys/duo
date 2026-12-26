@@ -969,11 +969,25 @@ def _reject_nonfinite_json_constant(value):
     raise ValueError(f"Invalid JSON constant: {value}")
 
 
+def _reject_duplicate_json_keys(pairs):
+    """Reject ambiguous JSON objects instead of silently keeping the last value."""
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Backend request contains a duplicate JSON key.")
+        result[key] = value
+    return result
+
+
 def _parse_request_line(line):
     if not isinstance(line, str) or len(line) > MAX_REQUEST_CHARS:
         raise ValueError("Backend request exceeds the size limit.")
     try:
-        request = json.loads(line, parse_constant=_reject_nonfinite_json_constant)
+        request = json.loads(
+            line,
+            parse_constant=_reject_nonfinite_json_constant,
+            object_pairs_hook=_reject_duplicate_json_keys,
+        )
     except (json.JSONDecodeError, ValueError) as exc:
         raise ValueError("Backend request is not valid JSON.") from exc
     if not isinstance(request, dict):
