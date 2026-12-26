@@ -260,7 +260,11 @@ def _validate_execution_plan(plan) -> None:
     goal = getattr(plan, "goal", None)
     if not isinstance(goal, str) or not goal.strip() or len(goal) > 12000:
         raise ValueError("The Master plan contains an invalid project goal.")
-    provider_registry.get_spec(getattr(plan, "provider", None))
+    master_provider = getattr(plan, "provider", None)
+    if (not isinstance(master_provider, str) or master_provider != master_provider.strip().lower()
+            or master_provider not in provider_registry.PROVIDERS):
+        raise ValueError("The Master plan has an invalid provider.")
+    provider_registry.get_spec(master_provider)
     tasks = getattr(plan, "tasks", None)
     stages = getattr(plan, "stages", None)
     if not isinstance(tasks, (tuple, list)) or not tasks:
@@ -298,12 +302,22 @@ def _validate_execution_plan(plan) -> None:
                     or any(part.casefold() in sensitive or part.casefold().startswith(".env.")
                            or part.casefold().endswith((".pem", ".key", ".p12", ".pfx")) for part in parts)):
                 raise ValueError(f"Task '{task_id}' has an unsafe file path.")
-        provider_registry.get_spec(getattr(task, "provider", None))
+        task_provider = getattr(task, "provider", None)
+        if (not isinstance(task_provider, str) or task_provider != task_provider.strip().lower()
+                or task_provider not in provider_registry.PROVIDERS):
+            raise ValueError(f"Task '{task_id}' has an invalid provider.")
+        provider_registry.get_spec(task_provider)
+        if len({path.casefold() for path in files}) != len(files):
+            raise ValueError(f"Task '{task_id}' contains duplicate file paths.")
         dependencies = getattr(task, "depends_on", ())
-        if not isinstance(dependencies, (tuple, list)) or any(not isinstance(item, str) for item in dependencies):
+        if not isinstance(dependencies, (tuple, list)) or any(
+            not isinstance(item, str) or not TASK_ID_RE.fullmatch(item) for item in dependencies
+        ):
             raise ValueError(f"Task '{task_id}' has invalid dependencies.")
         if len(dependencies) != len(set(dependencies)):
             raise ValueError(f"Task '{task_id}' contains duplicate dependencies.")
+        if task_id in dependencies:
+            raise ValueError(f"Task '{task_id}' cannot depend on itself.")
         by_id[task_id] = task
 
     if not isinstance(stages, (tuple, list)) or not stages:
