@@ -44,6 +44,7 @@ export function filterReviewRuns(runs: ReviewRun[], query: string, status = "All
       run.status ?? "",
       ...(run.results ?? []).flatMap((item) => [
         item.task_id ?? "",
+        item.title ?? "",
         item.role ?? "",
         item.provider ?? "",
         item.status ?? "",
