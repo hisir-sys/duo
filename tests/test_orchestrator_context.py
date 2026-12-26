@@ -185,3 +185,17 @@ def test_inspect_project_excludes_common_secret_files(tmp_path):
     for name in private_names:
         assert name not in context
     assert "firebase-adminsdk-test.json" not in context
+
+
+def test_project_context_redacts_embedded_credential_literals():
+    source = """api_key = 'sk-1234567890abcdefghijklmnop'\nAuthorization: Bearer abcdefghijklmnopqrstuvwxyz123456\npassword = \"local-secret-value\"\ngithub_pat_abcdefghijklmnopqrstuvwxyz1234567890\n-----BEGIN RSA PRIVATE KEY-----\nprivate-material\n-----END RSA PRIVATE KEY-----\n"""
+    redacted = context_module.redact_sensitive_text(source)
+    for secret in ("sk-1234567890abcdefghijklmnop", "abcdefghijklmnopqrstuvwxyz123456", "local-secret-value", "github_pat_abcdefghijklmnopqrstuvwxyz1234567890", "private-material"):
+        assert secret not in redacted
+    assert "api_key = [REDACTED]" in redacted
+    assert "Authorization: Bearer [REDACTED]" in redacted
+
+
+def test_project_context_preserves_nonsecret_environment_lookups():
+    source = 'api_key = os.environ.get("API_KEY")\npassword = load_password()\n'
+    assert context_module.redact_sensitive_text(source) == source
