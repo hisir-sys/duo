@@ -1,49 +1,84 @@
 # DuoAI
 
-A Windows desktop workspace where Claude and ChatGPT collaborate on projects, plans, code and reviews.
+DuoAI is a desktop workspace for coordinating AI-assisted project work. The repository contains the Python desktop application and the newer Electron-based **DuoAI Studio** client.
 
-## Run from source
+## Applications
+
+### DuoAI Python desktop app
 
 - Python 3.11
 - Windows 10/11 (64-bit)
-- Install the direct dependency set: `python -m pip install -r requirements.txt` (for the exact Windows x64 / Python 3.11 build environment, use `python -m pip install -r requirements-lock.txt`).
-- Start: `python main.py`
+- Install dependencies with `python -m pip install -r requirements.txt`. For the pinned Windows x64 / Python 3.11 build environment, use `python -m pip install -r requirements-lock.txt`.
+- Start with `python main.py`.
 
-Sign in with each provider's API key. Keys are stored in the operating system credential vault through Python Keyring; DuoAI does not fall back to plaintext key files. You can also use `ANTHROPIC_API_KEY` and `OPENAI_API_KEY` environment variables.
+Provider credentials are stored through Python Keyring in the operating system credential manager. The application does not intentionally fall back to plaintext key files.
 
-## DuoAI Studio development roadmap
+### DuoAI Studio (Electron)
 
-The Electron desktop development plan is tracked in [`docs/DUOAI_420_COMMIT_ROADMAP.md`](docs/DUOAI_420_COMMIT_ROADMAP.md). It is organized into 21 parts with 20 implementation milestones each (420 planned meaningful commits). Milestones are checked off only after implementation and validation; the roadmap does not imply that planned work is already complete.
+The Studio client lives in `desktop-ui` and uses Electron, React, TypeScript and Vite.
 
-## Features
-
-- Claude and OpenAI provider/model selection
-- AI prompt improvement, multi-agent task planning and sequential execution
-- User-approved shared memory suggestions, plus a manually editable memory panel
-- Project history and code export into isolated project workspaces
-- Image, PDF, DOCX and text attachments (15 MB per-file limit)
-- Bounded microphone capture and automatic temporary-audio cleanup
-- Dark desktop interface
-
-## Data and privacy
-
-Projects, configuration and shared memory are stored locally under `~/.duoai`. Provider keys are stored in the OS credential manager. Memory suggestions are never written until you approve them. Do not attach secrets or confidential documents unless you are comfortable sending their contents to the selected AI provider.
-
-## Tests
-
-`pytest -q`
-
-The Electron/Python bridge currently uses JSON-lines protocol version 1. Backend diagnostics log operation names, duration and error types only; request arguments and credential values are not written to the operation log.
-
-For Windows release validation, follow the [desktop release checklist](docs/release-checklist.md).
-
-## Build the Windows installer
-
-The repository's GitHub Actions workflow installs the fully pinned `requirements-lock.txt`, runs the tests, builds a PyInstaller application bundle and packages it into a per-user `DuoAI-Setup-1.0.0.exe` using Inno Setup. Push a version tag such as `v1.0.0` to attach the installer to a GitHub Release. The workflow also publishes the installer as a downloadable build artifact.
-
-For a local build on Windows, install the pinned requirements and Inno Setup, then run:
-
-```powershell
-pyinstaller --noconfirm --clean --windowed --onedir --name DuoAI --collect-all PySide6 --collect-all shiboken6 --collect-all anthropic --collect-all openai --hidden-import keyring.backends.Windows --hidden-import sounddevice --hidden-import numpy --hidden-import pypdf --hidden-import docx main.py
-& "$env:ProgramFiles(x86)\Inno Setup 6\ISCC.exe" installer.iss
+```bash
+cd desktop-ui
+npm install
+npm run dev
 ```
+
+On Linux environments where Electron needs the no-sandbox development flag, use `npm run dev:linux`. To run the production renderer build, use `npm run build`.
+
+## Provider support
+
+DuoAI Studio's provider registry currently includes:
+
+- Anthropic Claude
+- OpenAI
+- Google Gemini
+- Mistral
+- Groq
+- OpenRouter
+- Cerebras
+
+Each provider uses its official API endpoint or SDK integration. Configure a key for the provider you want to use; available models are discovered from the provider where supported, with a validated provider-specific fallback list.
+
+## DuoAI Studio capabilities
+
+- Master Orchestrator planning with specialist coding, testing, review and research worker roles.
+- Bounded parallel worker execution, including per-provider concurrency limits and retry tracking.
+- Project-context inspection with bounded traversal and credential redaction before excerpts are sent to a provider.
+- Isolated worker workspaces that produce proposed artifacts rather than modifying the selected source project.
+- Review Center run history, task status, artifacts and proposal review.
+- Explicit user approval for applying proposals, with guarded apply/rollback operations.
+- Project and run history, provider configuration, and shared-memory suggestions.
+- Light and dark appearance modes.
+
+Worker testing and review roles generate proposed tests and findings; they do not claim to have executed commands or tests. Review the generated artifacts before applying them.
+
+## Data, credentials and privacy
+
+Projects, configuration and shared-memory data are stored locally under `~/.duoai`. Provider credentials are stored in the operating system credential manager. Memory suggestions are not written until approved.
+
+Project context and prompts selected for an AI operation are sent to the configured provider so it can respond. Context collection is bounded and excludes common sensitive paths and credential literals, but automated redaction cannot guarantee detection of every secret. Review the context and attachments before sending confidential material to an external provider.
+
+## Tests and validation
+
+Run the Python test suite from the repository root:
+
+```bash
+pytest -q
+python -m compileall -q .
+```
+
+Build the Studio renderer:
+
+```bash
+cd desktop-ui
+npm ci
+npm run build
+```
+
+The Electron/Python bridge uses JSON-lines protocol version 1. Backend diagnostics record operation names, duration and error types; request arguments and credential values are not written to the operation log.
+
+For Windows packaging and release validation, follow the [desktop release checklist](docs/release-checklist.md). The GitHub Actions workflow builds the Windows installers and publishes downloadable workflow artifacts. Push a version tag only when a release is intentionally approved; a successful CI build is not itself a release.
+
+## Development roadmap
+
+The Studio implementation plan is tracked in [`docs/DUOAI_420_COMMIT_ROADMAP.md`](docs/DUOAI_420_COMMIT_ROADMAP.md). It contains 21 parts with 20 meaningful implementation milestones each. It is a plan, not a claim that all 420 milestones have been completed.
