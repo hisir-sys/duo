@@ -195,3 +195,43 @@ def test_model_listing_uses_defaults_for_malformed_response_when_allowed():
     assert registry.list_models("gemini", client) == list(
         registry.get_spec("gemini").models
     )
+
+def test_chatgpt_model_listing_excludes_non_chat_models():
+    client = SimpleNamespace(models=SimpleNamespace(list=lambda: SimpleNamespace(data=[
+        SimpleNamespace(id="gpt-4o"),
+        SimpleNamespace(id="gpt-4o-audio-preview"),
+        SimpleNamespace(id="gpt-4o-realtime-preview"),
+        SimpleNamespace(id="o3"),
+        SimpleNamespace(id="text-embedding-3-small"),
+        SimpleNamespace(id="whisper-1"),
+        SimpleNamespace(id="omni-moderation-latest"),
+    ])))
+    assert registry.list_models("chatgpt", client) == ["gpt-4o", "o3"]
+
+
+def test_chatgpt_model_listing_falls_back_when_only_non_chat_models_are_returned():
+    client = SimpleNamespace(models=SimpleNamespace(list=lambda: SimpleNamespace(data=[
+        SimpleNamespace(id="gpt-4o-audio-preview"),
+        SimpleNamespace(id="text-embedding-3-small"),
+    ])))
+    assert registry.list_models("chatgpt", client) == list(
+        registry.get_spec("chatgpt").models
+    )
+
+
+def test_model_listing_does_not_accept_model_ids_with_control_characters():
+    client = SimpleNamespace(models=SimpleNamespace(list=lambda: SimpleNamespace(data=[
+        SimpleNamespace(id="model-good"),
+        SimpleNamespace(id="model\tbad"),
+        SimpleNamespace(id="model\rbad"),
+    ])))
+    assert registry.list_models("mistral", client) == ["model-good"]
+
+
+def test_model_listing_strict_mode_preserves_provider_model_filtering():
+    client = SimpleNamespace(models=SimpleNamespace(list=lambda: SimpleNamespace(data=[
+        SimpleNamespace(id="gpt-4o"),
+        SimpleNamespace(id="gpt-4o-realtime-preview"),
+    ])))
+    assert registry.list_models("chatgpt", client, fallback=False) == ["gpt-4o"]
+
