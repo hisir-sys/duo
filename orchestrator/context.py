@@ -31,6 +31,9 @@ SECRET_ASSIGNMENT_RE = re.compile(
     r'''(?i)(\b(?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|secret|auth[_-]?token|token|credential|private[_-]?key|secret[_-]?key)\b\s*[:=]\s*)(["'])([^"'\r\n]*)\2'''
 )
 BEARER_TOKEN_RE = re.compile(r'(?i)(\bBearer\s+)[A-Za-z0-9._~+/=-]{12,}')
+SECRET_ASSIGNMENT_BARE_RE = re.compile(
+    r'(?im)(\b(?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|secret|auth[_-]?token|token|credential|private[_-]?key|secret[_-]?key)\b\s*[:=]\s*)(?![\"\'])([A-Za-z0-9_+/=-]{12,})(?![A-Za-z0-9_./-])'
+)
 BASIC_TOKEN_RE = re.compile(r'(?i)(\bBasic\s+)[A-Za-z0-9+/=]{16,}')
 JWT_RE = re.compile(r'\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b')
 COMMON_TOKEN_RE = re.compile(
@@ -48,6 +51,7 @@ def redact_sensitive_text(value: str) -> str:
     """Redact common credential literals before project excerpts reach an AI provider."""
     value = PRIVATE_KEY_BLOCK_RE.sub("[REDACTED PRIVATE KEY]", value)
     value = SECRET_ASSIGNMENT_RE.sub(r'\1[REDACTED]', value)
+    value = SECRET_ASSIGNMENT_BARE_RE.sub(r'\1[REDACTED]', value)
     value = BEARER_TOKEN_RE.sub(r'\1[REDACTED]', value)
     value = BASIC_TOKEN_RE.sub(r'\1[REDACTED]', value)
     value = JWT_RE.sub("[REDACTED JWT]", value)
