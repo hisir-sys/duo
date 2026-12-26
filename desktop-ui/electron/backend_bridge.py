@@ -565,6 +565,17 @@ def dispatch(method, args):
         provider = _require_provider(args)
         core.del_key(provider)
         cfg = core.get_cfg()
+        if cfg.get("master_provider", "gemini") == provider:
+            cfg["master_provider"] = next(
+                (name for name in provider_registry.PROVIDERS if name != provider and core.get_key(name)),
+                "gemini",
+            )
+        if cfg.get("lead", "claude") == provider:
+            cfg["lead"] = next(
+                (name for name in provider_registry.PROVIDERS if name != provider and core.get_key(name)),
+                "claude",
+            )
+        core.set_cfg(cfg)
         return {"providers": _provider_state(), "master_provider": cfg.get("master_provider", "gemini")}
 
     if method == "providers.test":
