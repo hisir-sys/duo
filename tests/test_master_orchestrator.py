@@ -81,7 +81,7 @@ def test_master_plan_rejects_duplicate_file_paths():
         validate_master_plan([item], goal="Inspect", provider="gemini")
 
 
-@pytest.mark.parametrize("path", ["/etc/passwd", "../outside.py", "src/../outside.py", "C:/Windows/system.ini", "src\\\\secret.py", "src/file:stream.py", "src/bad<name>.py", "src/trailing. ", "src/NUL.txt", "src/COM1.log"])
+@pytest.mark.parametrize("path", ["/etc/passwd", "../outside.py", "src/../outside.py", "C:/Windows/system.ini", "src\\\\secret.py", "src/file:stream.py", "src/bad<name>.py", "src/trailing. ", "src/NUL.txt", "src/COM1.log", "src/COM¹.log", "src/LPT².txt", "src/COM³"])
 def test_master_plan_rejects_unsafe_file_paths(path):
     item = task("inspect")
     item["files"] = [path]
