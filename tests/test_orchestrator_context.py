@@ -196,6 +196,13 @@ def test_project_context_redacts_embedded_credential_literals():
     assert "Authorization: Bearer [REDACTED]" in redacted
 
 
+def test_project_context_redacts_credentials_embedded_in_urls():
+    source = "registry = https://build:" + "url-secret-value" + "@packages.example.test/simple"
+    redacted = context_module.redact_sensitive_text(source)
+    assert "url-secret-value" not in redacted
+    assert "https://build:[REDACTED]@packages.example.test/simple" in redacted
+
+
 def test_project_context_preserves_nonsecret_environment_lookups():
     source = 'api_key = os.environ.get("API_KEY")\npassword = load_password()\n'
     assert context_module.redact_sensitive_text(source) == source
