@@ -379,7 +379,7 @@ def test_team_caps_concurrent_workers_per_provider(tmp_path, monkeypatch):
     assert peak == 1
 
 
-@pytest.mark.parametrize("path", ["src/file:stream.py", "src/bad<name>.py", "src/trailing. ", "src/NUL.txt", "src/COM¹.log", "src/LPT².txt"])
+@pytest.mark.parametrize("path", ["src/file:stream.py", "src/bad<name>.py", "src/trailing. ", "src/NUL.txt", "src/COM¹.log", "src/LPT².txt", ".aws/credentials", ".ssh/authorized_keys", ".npmrc"])
 def test_worker_rejects_windows_invalid_file_references(tmp_path, path):
     task = planned("research_task", role="research")
     task = SimpleNamespace(
