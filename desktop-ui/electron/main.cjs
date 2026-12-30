@@ -2,9 +2,8 @@ const {app,BrowserWindow,ipcMain,dialog}=require("electron");
 const path=require("node:path");
 const fs=require("node:fs");
 const {spawn}=require("node:child_process");
-const readline=require("node:readline");
 const {pathToFileURL}=require("node:url");
-const {serializeBackendRequest}=require("./backend_protocol.cjs");
+const {serializeBackendRequest,createBoundedLineReader}=require("./backend_protocol.cjs");
 
 const dev=!app.isPackaged;
 let backend=null;
@@ -48,17 +47,34 @@ function startBackend(){
       rejectPending("Python backend process could not start.");
     });
   });
-  const lines=readline.createInterface({input:child.stdout});
-  lines.on("line",line=>{
+  const consumeResponseChunk=createBoundedLineReader(8_000_001,line=>{
     let message;
-    try{message=JSON.parse(line);}catch{console.warn("[DuoAI] Ignored malformed backend response line.");return;}
+    try{message=JSON.parse(line);}catch{
+      console.warn("[DuoAI] Python backend sent malformed protocol output.");
+      rejectPending("Python backend sent a malformed response.");
+      child.kill();
+      return;
+    }
+    if(!message||typeof message!=="object"||Array.isArray(message)
+      ||(!Object.prototype.hasOwnProperty.call(message,"id"))
+      ||typeof message.ok!=="boolean"){
+      console.warn("[DuoAI] Python backend sent an invalid response envelope.");
+      rejectPending("Python backend sent an invalid response.");
+      child.kill();
+      return;
+    }
     const item=pending.get(message.id);
     if(!item)return;
     pending.delete(message.id);
     clearTimeout(item.timer);
     if(message.ok)item.resolve(message.result);
     else item.reject(new Error(message.error||"Backend request failed."));
+  },()=>{
+    console.error("[DuoAI] Python backend response exceeded the 8 MB protocol limit.");
+    rejectPending("Python backend sent an oversized response.");
+    child.kill();
   });
+  child.stdout.on("data",consumeResponseChunk);
   child.stderr.on("data",data=>console.warn("[DuoAI Python]",String(data).slice(0,2000)));
   child.stdin.on("error",error=>rejectPending("Python backend input stream failed: "+error.message));
   child.on("exit",(code,signal)=>{
