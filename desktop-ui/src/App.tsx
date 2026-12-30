@@ -170,7 +170,13 @@ function MasterControlRoom({ query }: { query:string }) {
       const data=await window.duoDesktop.backend.invoke("runs.get",{run_id:runId});
       if(requestId!==restoreRequest.current)return;
       setRun(data.run);setProjectId(data.run.project_id||"adhoc");
-      setStatus("Restored saved run "+runId.slice(0,8)+". Choose the target folder to inspect or apply its proposals.");
+      const appliedResults=Array.isArray(data.run.results)?data.run.results.filter((item:any)=>item.proposal_applied&&typeof item.applied_project_root==="string"&&item.applied_project_root):[];
+      const appliedRoots=[...new Set(appliedResults.map((item:any)=>item.applied_project_root))] as string[];
+      setAppliedTaskRoots(Object.fromEntries(appliedResults.map((item:any)=>[
+        JSON.stringify([item.task_id,item.applied_project_root]),true
+      ])));
+      if(appliedRoots.length===1)setProjectRoot(appliedRoots[0]);
+      setStatus("Restored saved run "+runId.slice(0,8)+". Applied proposals and rollback status have been restored.");
     }catch(e){if(requestId===restoreRequest.current){setError((e as Error).message);setStatus("");}}
     finally{if(requestId===restoreRequest.current)setBusy("");}
   };
