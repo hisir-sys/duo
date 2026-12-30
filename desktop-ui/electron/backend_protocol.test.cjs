@@ -65,7 +65,7 @@ test("reads complete UTF-8 lines across fragmented chunks", () => {
   const consume = createBoundedLineReader(100, line => lines.push(line), () => {
     overflowed = true;
   });
-  const bytes = Buffer.from('{"value":"😀"}\\n', "utf8");
+  const bytes = Buffer.from('{"value":"😀"}\n', "utf8");
   const split = bytes.indexOf(0xf0) + 2;
   consume(bytes.subarray(0, split));
   consume(bytes.subarray(split));
@@ -80,7 +80,7 @@ test("accepts a line exactly at the configured byte limit", () => {
     overflowed = true;
   });
   consume(Buffer.from("123"));
-  consume(Buffer.from("\\n"));
+  consume(Buffer.from("\n"));
   assert.deepEqual(lines, ["123"]);
   assert.equal(overflowed, false);
 });
@@ -100,6 +100,6 @@ test("rejects a completed line whose newline-inclusive size is too large", () =>
   const consume = createBoundedLineReader(4, () => {}, () => {
     overflowed = true;
   });
-  consume(Buffer.from("1234\\n"));
+  consume(Buffer.from("1234\n"));
   assert.equal(overflowed, true);
 });
