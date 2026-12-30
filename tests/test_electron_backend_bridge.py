@@ -133,6 +133,10 @@ def test_bridge_request_parser_rejects_control_characters_in_method():
     with pytest.raises(ValueError, match="printable string"):
         bridge._parse_request_line('{"id":1,"method":"health\\u0001","args":{}}')
 
+def test_bridge_request_parser_rejects_delete_control_character_in_method():
+    with pytest.raises(ValueError, match="printable string"):
+        bridge._parse_request_line('{"id":1,"method":"health\\u007f","args":{}}')
+
 
 def test_bridge_request_parser_requires_request_id():
     with pytest.raises(ValueError, match="request id"):
