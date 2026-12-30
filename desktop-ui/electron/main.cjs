@@ -3,7 +3,7 @@ const path=require("node:path");
 const fs=require("node:fs");
 const {spawn}=require("node:child_process");
 const {pathToFileURL}=require("node:url");
-const {serializeBackendRequest,serializeBackendArguments,createBoundedLineReader}=require("./backend_protocol.cjs");
+const {serializeBackendRequest,createBoundedLineReader}=require("./backend_protocol.cjs");
 
 const dev=!app.isPackaged;
 let backend=null;
@@ -91,7 +91,6 @@ function startBackend(){
 }
 async function callBackend(method,args={}){
   if(typeof method!=="string"||!allowedMethods.has(method))throw new Error("Unsupported backend operation.");
-  serializeBackendArguments(args);
   await startBackend();
   if(!backend||backend.exitCode!==null)throw new Error("Python backend is not running.");
   if(pending.size>=128)throw new Error("DuoAI is handling too many backend requests. Wait for an operation to finish and try again.");
