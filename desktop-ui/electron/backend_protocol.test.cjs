@@ -5,6 +5,7 @@ const assert = require("node:assert/strict");
 const {
   MAX_BACKEND_REQUEST_BYTES,
   serializeBackendRequest,
+  createBoundedLineReader,
 } = require("./backend_protocol.cjs");
 
 test("serializes a valid request envelope", () => {
@@ -55,4 +56,50 @@ test("reserves one byte for the terminating protocol newline", () => {
     () => serializeBackendRequest(1, "health", args),
     /1 MB limit/,
   );
+});
+
+
+test("reads complete UTF-8 lines across fragmented chunks", () => {
+  const lines = [];
+  let overflowed = false;
+  const consume = createBoundedLineReader(100, line => lines.push(line), () => {
+    overflowed = true;
+  });
+  const bytes = Buffer.from('{"value":"😀"}\\n', "utf8");
+  const split = bytes.indexOf(0xf0) + 2;
+  consume(bytes.subarray(0, split));
+  consume(bytes.subarray(split));
+  assert.deepEqual(lines, ['{"value":"😀"}']);
+  assert.equal(overflowed, false);
+});
+
+test("accepts a line exactly at the configured byte limit", () => {
+  const lines = [];
+  let overflowed = false;
+  const consume = createBoundedLineReader(4, line => lines.push(line), () => {
+    overflowed = true;
+  });
+  consume(Buffer.from("123"));
+  consume(Buffer.from("\\n"));
+  assert.deepEqual(lines, ["123"]);
+  assert.equal(overflowed, false);
+});
+
+test("rejects an oversized unterminated response before newline arrives", () => {
+  let overflowCount = 0;
+  const consume = createBoundedLineReader(4, () => {}, () => {
+    overflowCount += 1;
+  });
+  consume(Buffer.from("1234"));
+  consume(Buffer.from("5678"));
+  assert.equal(overflowCount, 1);
+});
+
+test("rejects a completed line whose newline-inclusive size is too large", () => {
+  let overflowed = false;
+  const consume = createBoundedLineReader(4, () => {}, () => {
+    overflowed = true;
+  });
+  consume(Buffer.from("1234\\n"));
+  assert.equal(overflowed, true);
 });
