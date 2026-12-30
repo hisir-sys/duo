@@ -209,8 +209,29 @@ def _full_run_for_renderer(item, project_id):
         if (isinstance(duration, bool) or not isinstance(duration, int)
                 or not 0 <= duration <= MAX_SAFE_JSON_INTEGER):
             duration = None
+        task_id = text_value(result.get("task_id"), 120)
+        proposal_applied = False
+        applied_project_root = ""
+        run_workspace = item.get("workspace")
+        task_workspace = result.get("workspace")
+        if task_id and isinstance(run_workspace, str) and isinstance(task_workspace, str):
+            try:
+                run_root = Path(run_workspace).resolve(strict=True)
+                task_root = Path(task_workspace).resolve(strict=True)
+                manifest_path = task_root / "applied.json"
+                if (task_root.parent == run_root and task_root.name == task_id
+                        and not manifest_path.is_symlink() and manifest_path.is_file()
+                        and manifest_path.stat().st_size <= 10_000_000):
+                    manifest = json.loads(manifest_path.read_text("utf-8"))
+                    if (isinstance(manifest, dict)
+                            and isinstance(manifest.get("project_root"), str)
+                            and isinstance(manifest.get("files"), list)):
+                        proposal_applied = True
+                        applied_project_root = manifest["project_root"]
+            except (OSError, ValueError, RuntimeError):
+                pass
         results.append({
-            "task_id": text_value(result.get("task_id"), 120),
+            "task_id": task_id,
             "title": text_value(result.get("title"), 160),
             "role": text_value(result.get("role"), 40),
             "provider": text_value(result.get("provider"), 60),
@@ -222,6 +243,8 @@ def _full_run_for_renderer(item, project_id):
             "started_at": timestamp(result.get("started_at")),
             "completed_at": timestamp(result.get("completed_at")),
             "duration_ms": duration,
+            "proposal_applied": proposal_applied,
+            "applied_project_root": applied_project_root,
         })
     attempts = item.get("attempts", {})
     if not isinstance(attempts, dict):
