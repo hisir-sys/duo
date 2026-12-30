@@ -377,3 +377,17 @@ def test_team_caps_concurrent_workers_per_provider(tmp_path, monkeypatch):
     result = MasterWorkerTeam(ask, tmp_path).run(plan, cfg={}, max_parallel=3)
     assert result["completed"] == 3
     assert peak == 1
+
+
+@pytest.mark.parametrize("path", ["src/file:stream.py", "src/bad<name>.py", "src/trailing. ", "src/NUL.txt"])
+def test_worker_rejects_windows_invalid_file_references(tmp_path, path):
+    task = planned("research_task", role="research")
+    task = SimpleNamespace(
+        id=task.id, role=task.role, provider=task.provider, title=task.title,
+        instructions=task.instructions, acceptance_criteria=task.acceptance_criteria,
+        files=(path,),
+    )
+    agent = WorkerAgent("research", lambda *args: pytest.fail("unsafe paths must fail before provider call"))
+    with pytest.raises(ValueError, match="file references are invalid or unsafe"):
+        agent.run(task, goal="Goal", provider="gemini", cfg={}, project_context="",
+                  prior_results=(), workspace=tmp_path)
