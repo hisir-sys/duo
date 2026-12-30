@@ -264,3 +264,12 @@ def test_chatgpt_model_filter_is_applied_after_provider_name_normalization():
     ])))
     assert registry.list_models("  CHATGPT  ", client) == ["gpt-4o"]
 
+
+
+def test_model_listing_never_falls_back_for_oversized_provider_response():
+    data = [SimpleNamespace(id=f"model-{index}") for index in range(5001)]
+    client = SimpleNamespace(models=SimpleNamespace(
+        list=lambda: SimpleNamespace(data=data)
+    ))
+    with pytest.raises(registry.ProviderResponseLimitError, match="too many models"):
+        registry.list_models("gemini", client, fallback=True)
