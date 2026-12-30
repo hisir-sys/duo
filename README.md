@@ -75,7 +75,7 @@ npm ci
 npm run build
 ```
 
-The Electron/Python bridge uses JSON-lines protocol version 1. Backend diagnostics record operation names, duration and error types; request arguments and credential values are not written to the operation log.
+The Electron/Python bridge uses JSON-lines protocol version 1. Each request is one UTF-8 JSON object per line with an `id`, an allow-listed `method`, and an optional object-valued `args`. The bridge rejects malformed JSON, duplicate object keys, non-finite numeric constants, control characters in method names or string IDs, unsafe numeric IDs, and requests larger than 1 MB. Responses are also bounded to 8 MB in UTF-8 bytes. Electron limits outstanding requests to 128 and applies a 15-minute operation timeout. Backend diagnostics record operation names, duration and error types; request arguments and credential values are not written to the operation log.
 
 For Windows packaging and release validation, follow the [desktop release checklist](docs/release-checklist.md). The GitHub Actions workflow builds the Windows installers and publishes downloadable workflow artifacts. Push a version tag only when a release is intentionally approved; a successful CI build is not itself a release.
 
