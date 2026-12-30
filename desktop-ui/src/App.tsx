@@ -176,7 +176,7 @@ function MasterControlRoom({ query }: { query:string }) {
         JSON.stringify([item.task_id,item.applied_project_root]),true
       ])));
       if(appliedRoots.length===1)setProjectRoot(appliedRoots[0]);
-      setStatus("Restored saved run "+runId.slice(0,8)+". Applied proposals and rollback status have been restored.");
+      setStatus("Restored saved run "+runId.slice(0,8)+". Proposal application state has been refreshed.");
     }catch(e){if(requestId===restoreRequest.current){setError((e as Error).message);setStatus("");}}
     finally{if(requestId===restoreRequest.current)setBusy("");}
   };
