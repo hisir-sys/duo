@@ -1615,9 +1615,11 @@ def test_workspace_read_rejects_credential_directories_and_files(tmp_path):
     (private / "credentials").write_text("aws-secret", encoding="utf-8")
     (tmp_path / ".npmrc").write_text("npm-token", encoding="utf-8")
     (tmp_path / "token.json").write_text("token-secret", encoding="utf-8")
+    (tmp_path / "credentials.db").write_text("credential-database", encoding="utf-8")
+    (tmp_path / "authorized_keys").write_text("ssh-key-list", encoding="utf-8")
     (tmp_path / "firebase-adminsdk-test.json").write_text("firebase-secret", encoding="utf-8")
 
-    for relative in [".aws/credentials", ".npmrc", "token.json", "firebase-adminsdk-test.json"]:
+    for relative in [".aws/credentials", ".npmrc", "token.json", "credentials.db", "authorized_keys", "firebase-adminsdk-test.json"]:
         with pytest.raises(ValueError, match="Sensitive files"):
             bridge.dispatch("workspace.read", {"project_root": str(tmp_path), "path": relative})
 
