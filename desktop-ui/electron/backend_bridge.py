@@ -18,6 +18,7 @@ from pathlib import Path, PureWindowsPath
 
 BACKEND_PROTOCOL_VERSION = 1
 logger = logging.getLogger("duo.backend")
+MAX_SAFE_JSON_INTEGER = 9_007_199_254_740_991
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
@@ -112,7 +113,7 @@ def _compact_run_history_item(item, project_id):
             started_at = None
         duration_ms = result.get("duration_ms")
         if (isinstance(duration_ms, bool) or not isinstance(duration_ms, int)
-                or duration_ms < 0):
+                or not 0 <= duration_ms <= MAX_SAFE_JSON_INTEGER):
             duration_ms = None
         compact_results.append({
             "task_id": result.get("task_id", "")[:120] if isinstance(result.get("task_id", ""), str) else "",
@@ -127,7 +128,10 @@ def _compact_run_history_item(item, project_id):
         })
     def count(name):
         value = item.get(name, 0)
-        return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else 0
+        return (
+            value if isinstance(value, int) and not isinstance(value, bool)
+            and 0 <= value <= MAX_SAFE_JSON_INTEGER else 0
+        )
     goal = item.get("goal", "")
     status = item.get("status", "unknown")
     master_provider = item.get("master_provider", "")
@@ -147,7 +151,8 @@ def _compact_run_history_item(item, project_id):
     if isinstance(run_duration_ms, bool) or not isinstance(run_duration_ms, int) or run_duration_ms < 0:
         run_duration_ms = None
     schema_version = item.get("plan_schema_version", MASTER_PLAN_SCHEMA_VERSION)
-    if isinstance(schema_version, bool) or not isinstance(schema_version, int):
+    if (isinstance(schema_version, bool) or not isinstance(schema_version, int)
+            or not 0 <= schema_version <= MAX_SAFE_JSON_INTEGER):
         schema_version = MASTER_PLAN_SCHEMA_VERSION
     return {
         "run_id": item["run_id"],
@@ -184,7 +189,10 @@ def _full_run_for_renderer(item, project_id):
             return None
 
     def nonnegative_int(value):
-        return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else 0
+        return (
+            value if isinstance(value, int) and not isinstance(value, bool)
+            and 0 <= value <= MAX_SAFE_JSON_INTEGER else 0
+        )
 
     raw_results = item.get("results", [])
     if not isinstance(raw_results, list):
@@ -222,10 +230,12 @@ def _full_run_for_renderer(item, project_id):
         and not isinstance(value, bool) and 0 <= value <= 5
     }
     schema_version = item.get("plan_schema_version", MASTER_PLAN_SCHEMA_VERSION)
-    if isinstance(schema_version, bool) or not isinstance(schema_version, int):
+    if (isinstance(schema_version, bool) or not isinstance(schema_version, int)
+            or not 0 <= schema_version <= MAX_SAFE_JSON_INTEGER):
         schema_version = MASTER_PLAN_SCHEMA_VERSION
     duration = item.get("duration_ms")
-    if isinstance(duration, bool) or not isinstance(duration, int) or duration < 0:
+    if (isinstance(duration, bool) or not isinstance(duration, int)
+            or not 0 <= duration <= MAX_SAFE_JSON_INTEGER):
         duration = None
     max_parallel = item.get("max_parallel", 1)
     if isinstance(max_parallel, bool) or not isinstance(max_parallel, int) or not 1 <= max_parallel <= 3:
