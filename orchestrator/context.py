@@ -35,6 +35,7 @@ SECRET_ASSIGNMENT_BARE_RE = re.compile(
     r'(?im)(\b(?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|secret|auth[_-]?token|token|credential|private[_-]?key|secret[_-]?key)\b\s*[:=]\s*)(?![\"\'])([A-Za-z0-9_+/=-]{12,})(?![A-Za-z0-9_./-])(?!\s*\()'
 )
 BASIC_TOKEN_RE = re.compile(r'(?i)(\bBasic\s+)[A-Za-z0-9+/=]{16,}')
+URL_CREDENTIAL_RE = re.compile(r'(?i)(https?://[^:/\s@]+:)[^@\s/]+(@)')
 JWT_RE = re.compile(r'\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b')
 COMMON_TOKEN_RE = re.compile(
     r'\b(?:sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|'
@@ -55,6 +56,7 @@ def redact_sensitive_text(value: str) -> str:
     value = SECRET_ASSIGNMENT_RE.sub(r'\1[REDACTED]', value)
     value = SECRET_ASSIGNMENT_BARE_RE.sub(r'\1[REDACTED]', value)
     value = BEARER_TOKEN_RE.sub(r'\1[REDACTED]', value)
+    value = URL_CREDENTIAL_RE.sub(r'\1[REDACTED]\2', value)
     value = BASIC_TOKEN_RE.sub(r'\1[REDACTED]', value)
     value = JWT_RE.sub("[REDACTED JWT]", value)
     return COMMON_TOKEN_RE.sub("[REDACTED TOKEN]", value)
