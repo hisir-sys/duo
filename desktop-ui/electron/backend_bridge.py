@@ -1012,7 +1012,7 @@ def _parse_request_line(line):
         raise ValueError("Numeric backend request id exceeds JavaScript's safe integer range.")
     method = request.get("method")
     if (not isinstance(method, str) or not method.strip() or len(method) > MAX_METHOD_CHARS
-            or any(ord(char) < 32 for char in method)):
+            or any(ord(char) < 32 or ord(char) == 127 for char in method)):
         raise ValueError("Backend method must be a non-empty, printable string.")
     args = request.get("args", {})
     if not isinstance(args, dict):
