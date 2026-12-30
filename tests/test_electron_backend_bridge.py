@@ -1722,3 +1722,35 @@ def test_proposal_rollback_rejects_cross_platform_invalid_paths(tmp_path, monkey
         bridge.dispatch("proposals.rollback", {
             "run_id": run_id, "task_id": task_id, "project_root": str(project),
         })
+
+
+
+def test_run_history_rejects_integers_outside_javascript_safe_range():
+    huge = 10 ** 10000
+    run = {
+        "run_id": "a" * 32,
+        "created_at": 1,
+        "completed": huge,
+        "failed": huge,
+        "blocked": huge,
+        "task_count": huge,
+        "duration_ms": huge,
+        "plan_schema_version": huge,
+        "results": [{"duration_ms": huge}],
+    }
+    compact = bridge._compact_run_history_item(run, "adhoc")
+    assert compact["completed"] == 0
+    assert compact["failed"] == 0
+    assert compact["blocked"] == 0
+    assert compact["task_count"] == 0
+    assert compact["duration_ms"] is None
+    assert compact["plan_schema_version"] == bridge.MASTER_PLAN_SCHEMA_VERSION
+    assert compact["results"][0]["duration_ms"] is None
+
+    full = bridge._full_run_for_renderer(run, "adhoc")
+    assert full["completed"] == 0
+    assert full["failed"] == 0
+    assert full["blocked"] == 0
+    assert full["task_count"] == 0
+    assert full["duration_ms"] is None
+    assert full["plan_schema_version"] == bridge.MASTER_PLAN_SCHEMA_VERSION
