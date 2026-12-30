@@ -1633,3 +1633,30 @@ def test_bridge_request_parser_enforces_utf8_byte_size_limit(monkeypatch, charac
     monkeypatch.setattr(bridge, "MAX_REQUEST_CHARS", len(payload) + 1)
     with pytest.raises(ValueError, match="size limit"):
         bridge._parse_request_line(payload)
+
+
+
+def test_bridge_response_encoder_escapes_lone_surrogates():
+    import json
+
+    value = "\\ud800"
+    encoded = bridge._encode_response({
+        "id": value, "ok": True, "result": value,
+    })
+    assert encoded.isascii()
+    response = json.loads(encoded)
+    assert response["id"] == value
+    assert response["result"] == value
+
+
+def test_bridge_response_fallback_escapes_lone_surrogate_request_id():
+    import json
+
+    value = "\\ud800"
+    encoded = bridge._encode_response({
+        "id": value, "ok": True, "result": object(),
+    })
+    assert encoded.isascii()
+    response = json.loads(encoded)
+    assert response["id"] == value
+    assert response["ok"] is False
