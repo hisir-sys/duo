@@ -1029,7 +1029,7 @@ def _encode_response(response):
         encoded = json.dumps(
             response, ensure_ascii=False, separators=(",", ":"), allow_nan=False
         )
-        if len(encoded) > MAX_RESPONSE_CHARS:
+        if len(encoded.encode("utf-8")) > MAX_RESPONSE_CHARS:
             raise ValueError("Backend response exceeds the size limit.")
         return encoded
     except (TypeError, ValueError) as exc:
