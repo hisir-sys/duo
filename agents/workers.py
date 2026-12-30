@@ -18,7 +18,7 @@ from threading import Semaphore
 from typing import Callable, Mapping
 
 import provider_registry
-from orchestrator.master import MASTER_PLAN_SCHEMA_VERSION, MAX_INSTRUCTIONS, MAX_TASKS, MAX_TITLE
+from orchestrator.master import MASTER_PLAN_SCHEMA_VERSION, MAX_INSTRUCTIONS, MAX_TASKS, MAX_TITLE, _is_safe_project_path
 
 MAX_OUTPUT_CHARS = 100_000
 MAX_PRIOR_CONTEXT_CHARS = 24_000
@@ -207,8 +207,9 @@ class WorkerAgent:
                 or any(not isinstance(item, str) or not item.strip() or len(item) > 500 for item in criteria)):
             raise ValueError("Worker task acceptance criteria are invalid.")
         if (not isinstance(files, (tuple, list)) or len(files) > 50
-                or any(not isinstance(path, str) or not path.strip() or len(path) > 300 for path in files)):
-            raise ValueError("Worker task file references are invalid.")
+                or any(not isinstance(path, str) or not path.strip() or len(path) > 300
+                       or not _is_safe_project_path(path) for path in files)):
+            raise ValueError("Worker task file references are invalid or unsafe.")
         if not isinstance(goal, str) or not goal.strip() or len(goal) > 12000:
             raise ValueError("Worker goal must be text of at most 12,000 characters.")
         if not isinstance(project_context, str) or len(project_context) > 20000:
@@ -291,16 +292,10 @@ def _validate_execution_plan(plan) -> None:
             raise ValueError(f"Task '{task_id}' has invalid acceptance criteria.")
         if not isinstance(files, (tuple, list)) or len(files) > 50:
             raise ValueError(f"Task '{task_id}' has an invalid file list.")
-        sensitive = {".env", ".env.local", ".env.production", "secrets.json", "credentials.json", "key.json", "keys.json", "id_rsa", "id_ed25519"}
         for path in files:
             if not isinstance(path, str) or not path.strip() or len(path) > 300:
                 raise ValueError(f"Task '{task_id}' has an invalid file path.")
-            parts = path.split("/")
-            if (path.startswith("/") or "\\" in path or ":" in path
-                    or any(ord(char) < 32 for char in path)
-                    or any(part in ("", ".", "..") for part in parts)
-                    or any(part.casefold() in sensitive or part.casefold().startswith(".env.")
-                           or part.casefold().endswith((".pem", ".key", ".p12", ".pfx")) for part in parts)):
+            if not _is_safe_project_path(path):
                 raise ValueError(f"Task '{task_id}' has an unsafe file path.")
         task_provider = getattr(task, "provider", None)
         if (not isinstance(task_provider, str) or task_provider != task_provider.strip().lower()
