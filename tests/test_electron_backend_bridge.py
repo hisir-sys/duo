@@ -84,6 +84,15 @@ def test_bridge_response_encoder_bounds_response_size(monkeypatch):
     assert response["ok"] is False
     assert "exceeds the size limit" in response["error"]
 
+def test_bridge_response_encoder_enforces_utf8_byte_limit(monkeypatch):
+    import json
+    monkeypatch.setattr(bridge, "MAX_RESPONSE_CHARS", 48)
+    encoded = bridge._encode_response({"id": 4, "ok": True, "result": "界" * 20})
+    response = json.loads(encoded)
+    assert response["id"] == 4
+    assert response["ok"] is False
+    assert "exceeds the size limit" in response["error"]
+
 def test_bridge_main_writes_one_real_json_line_per_request(monkeypatch):
     import io
     monkeypatch.setattr(bridge.sys, "stdin", io.StringIO(
