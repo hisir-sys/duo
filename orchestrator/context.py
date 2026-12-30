@@ -10,7 +10,7 @@ MAX_TOTAL_CHARS = 16000
 MAX_FILE_CHARS = 3000
 SENSITIVE_DIRS = {
     ".ssh", ".aws", ".azure", ".gnupg", ".kube", ".docker",
-    ".terraform", ".vercel", ".supabase", ".npm",
+    ".terraform", ".vercel", ".supabase", ".npm", ".pulumi",
 }
 IGNORED_DIRS = {
     ".git", ".hg", ".svn", ".venv", "venv", "env", "node_modules",
@@ -26,6 +26,7 @@ SENSITIVE_NAMES = {
     "id_rsa", "id_ed25519", "id_ecdsa", "id_dsa", "authorized_keys",
     "token", "token.json", "auth.json", "service-account.json",
     "secrets.yaml", "secrets.yml", "credentials.yaml", "credentials.yml",
+    "application_default_credentials.json", "service-account-key.json",
 }
 SECRET_ASSIGNMENT_RE = re.compile(
     r'''(?i)(\b(?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|secret|auth[_-]?token|token|credential|private[_-]?key|secret[_-]?key)\b\s*[:=]\s*)(["'])([^"'\r\n]*)\2'''
@@ -112,7 +113,12 @@ def inspect_project(root) -> str:
             if (path.is_symlink() or filename.casefold() in SENSITIVE_NAMES
                     or filename.casefold().startswith("firebase-adminsdk-")):
                 continue
-            if filename.casefold().startswith(".env.") or path.suffix.casefold() in {".pem", ".key", ".p12", ".pfx"}:
+            lowered_name = filename.casefold()
+            if (lowered_name.startswith(".env.")
+                    or lowered_name.endswith(".tfstate")
+                    or lowered_name.endswith(".tfstate.backup")
+                    or (lowered_name.startswith("pulumi.") and lowered_name.endswith(".yaml"))
+                    or path.suffix.casefold() in PRIVATE_SUFFIXES):
                 continue
             try:
                 relative = path.relative_to(base).as_posix()
