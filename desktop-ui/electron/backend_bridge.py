@@ -675,14 +675,12 @@ def dispatch(method, args):
                     continue
                 try:
                     size = path.stat().st_size
-                    files.append({"path": path.relative_to(root).as_posix(), "size": size, "readable": size <= 1_000_000})
                 except OSError:
                     continue
                 if len(files) >= 500:
                     truncated = True
                     break
-            if len(files) >= 500:
-                break
+                files.append({"path": path.relative_to(root).as_posix(), "size": size, "readable": size <= 1_000_000})
         return {"root": str(root), "files": files, "truncated": truncated, "context": inspect_project(str(root))}
 
     if method == "workspace.read":
