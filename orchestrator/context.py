@@ -39,7 +39,9 @@ JWT_RE = re.compile(r'\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]
 COMMON_TOKEN_RE = re.compile(
     r'\b(?:sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|'
     r'github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20,}|'
-    r'AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,})\b'
+    r'sk_(?:live|test)_[A-Za-z0-9]{16,}|rk_(?:live|test)_[A-Za-z0-9]{16,}|' +
+    r'npm_[A-Za-z0-9]{30,}|AIza[0-9A-Za-z_-]{35}|AKIA[0-9A-Z]{16}|' +
+    r'xox[baprs]-[A-Za-z0-9-]{10,})\b'
 )
 PRIVATE_KEY_BLOCK_RE = re.compile(
     r'-----BEGIN [^-]*PRIVATE KEY-----.*?-----END [^-]*PRIVATE KEY-----',
