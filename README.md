@@ -44,6 +44,7 @@ Each provider uses its official API endpoint or SDK integration. Configure a key
 - Master Orchestrator planning with specialist coding, testing, review and research worker roles.
 - Bounded parallel worker execution, including per-provider concurrency limits and retry tracking.
 - Project-context inspection with bounded traversal and credential redaction before excerpts are sent to a provider.
+- Read-only local workspace browsing with symlink exclusion, sensitive-file filtering, UTF-8 text previews, and a clearly reported 500-file inventory cap.
 - Isolated worker workspaces that produce proposed artifacts rather than modifying the selected source project.
 - Review Center run history, task status, artifacts and proposal review.
 - Explicit user approval for applying proposals, with guarded apply/rollback operations.
