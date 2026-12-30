@@ -1025,7 +1025,7 @@ def _parse_request_line(line):
 def _encode_response(response):
     try:
         encoded = json.dumps(
-            response, ensure_ascii=False, separators=(",", ":"), allow_nan=False
+            response, ensure_ascii=True, separators=(",", ":"), allow_nan=False
         )
         if len(encoded.encode("utf-8")) > MAX_RESPONSE_CHARS:
             raise ValueError("Backend response exceeds the size limit.")
@@ -1041,7 +1041,7 @@ def _encode_response(response):
             "ok": False,
             "error": message,
         }
-        return json.dumps(fallback, ensure_ascii=False, separators=(",", ":"))
+        return json.dumps(fallback, ensure_ascii=True, separators=(",", ":"))
 
 
 def main():
