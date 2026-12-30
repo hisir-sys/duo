@@ -10,7 +10,7 @@ MAX_TOTAL_CHARS = 16000
 MAX_FILE_CHARS = 3000
 SENSITIVE_DIRS = {
     ".ssh", ".aws", ".azure", ".gnupg", ".kube", ".docker",
-    ".terraform", ".vercel", ".supabase", ".npm", ".pulumi", ".pulumi",
+    ".terraform", ".vercel", ".supabase", ".npm", ".pulumi",
 }
 IGNORED_DIRS = {
     ".git", ".hg", ".svn", ".venv", "venv", "env", "node_modules",
@@ -18,6 +18,7 @@ IGNORED_DIRS = {
     "dist", "build", "target", ".idea", ".vscode",
     ".ssh", ".aws", ".azure", ".gnupg", ".kube", ".docker",
     ".terraform", ".vercel", ".supabase", ".npm",
+    ".pulumi",
 }
 SENSITIVE_NAMES = {
     ".env", ".envrc", ".env.local", ".env.production", ".netrc", ".npmrc", ".pypirc",
