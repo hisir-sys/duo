@@ -1663,7 +1663,7 @@ def test_bridge_response_fallback_escapes_lone_surrogate_request_id():
 
 
 
-@pytest.mark.parametrize("relative", ["CON.txt", "src/bad:name.py", "src/trailing./file.py", "src/COM¹.log"])
+@pytest.mark.parametrize("relative", ["CON.txt", "src/bad:name.py", "src/trailing./file.py", "src/COM¹.log", ".aws/credentials", ".ssh/authorized_keys"])
 def test_proposal_apply_rejects_cross_platform_invalid_paths(tmp_path, monkeypatch, relative):
     import core
 
@@ -1693,7 +1693,7 @@ def test_proposal_apply_rejects_cross_platform_invalid_paths(tmp_path, monkeypat
     assert not (project / Path(relative)).exists()
 
 
-@pytest.mark.parametrize("relative", ["NUL.log", "src/bad?name.py", "src/trailing./file.py", "src/LPT².txt"])
+@pytest.mark.parametrize("relative", ["NUL.log", "src/bad?name.py", "src/trailing./file.py", "src/LPT².txt", ".aws/credentials", ".ssh/authorized_keys"])
 def test_proposal_rollback_rejects_cross_platform_invalid_paths(tmp_path, monkeypatch, relative):
     import core
 
