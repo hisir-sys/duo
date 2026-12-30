@@ -1376,7 +1376,7 @@ def test_proposal_rollback_rejects_symlinked_agents_root(tmp_path, monkeypatch):
     project_agents.parent.mkdir(parents=True)
     outside = tmp_path / "outside-agents"
     run_dir = outside / run_id
-    task_dir.mkdir(parents=True)
+    run_dir.mkdir(parents=True)
     (run_dir / "run.json").write_text(json.dumps({
         "run_id": run_id, "results": [],
     }), encoding="utf-8")
@@ -1672,7 +1672,7 @@ def test_proposal_apply_rejects_cross_platform_invalid_paths(tmp_path, monkeypat
     work = tmp_path / "duo-work"
     run_dir = work / "adhoc" / "agents" / run_id
     task_dir = run_dir / task_id
-    run_dir.mkdir(parents=True)
+    task_dir.mkdir(parents=True)
     (run_dir / "run.json").write_text(json.dumps({
         "run_id": run_id,
         "results": [{
