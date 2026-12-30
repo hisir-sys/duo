@@ -172,7 +172,7 @@ def test_inspect_project_keeps_truncation_notice_at_response_limit(tmp_path):
 
 
 def test_inspect_project_excludes_common_secret_files(tmp_path):
-    private_names = [".npmrc", ".pypirc", ".netrc", ".git-credentials", "token.json", "auth.json", "service-account.json", "secrets.yaml", "credentials.yml", "id_ecdsa"]
+    private_names = [".npmrc", ".pypirc", ".netrc", ".git-credentials", "token", "token.json", "auth.json", "service-account.json", "secrets.yaml", "credentials", "credentials.db", "credentials.yml", "authorized_keys", "id_ecdsa"]
     for name in private_names:
         (tmp_path / name).write_text("secret-value", encoding="utf-8")
     (tmp_path / "firebase-adminsdk-test.json").write_text("firebase-secret", encoding="utf-8")
