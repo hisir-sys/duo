@@ -86,12 +86,19 @@ def _is_safe_project_path(path: str) -> bool:
     """Reject traversal, sensitive targets, and names invalid on Windows."""
     parts = path.split("/")
     sensitive = {
-        ".env", ".env.local", ".env.production", ".npmrc", ".pypirc", ".netrc",
-        "secrets.json", "credentials", "credentials.json", "credentials.db",
-        "key.json", "keys.json", "token", "token.json", "auth.json",
-        "service-account.json", "id_rsa", "id_ed25519", "authorized_keys",
+        ".env", ".envrc", ".env.local", ".env.production", ".npmrc", ".pypirc",
+        ".netrc", ".dockercfg", ".git-credentials", "secrets.json", "credentials",
+        "credentials.json", "credentials.db", "key.json", "keys.json", "token",
+        "token.json", "auth.json", "service-account.json",
+        "application_default_credentials.json", "service-account-key.json",
+        "id_rsa", "id_ed25519", "id_ecdsa", "id_dsa", "authorized_keys",
     }
-    sensitive_directories = {".ssh", ".aws", ".azure", ".gnupg", ".kube"}
+    sensitive_directories = {
+        ".ssh", ".aws", ".azure", ".gnupg", ".kube", ".docker",
+        ".terraform", ".vercel", ".supabase", ".npm", ".pulumi",
+    }
+    private_suffixes = {".pem", ".key", ".p12", ".pfx", ".p8", ".jks",
+                        ".keystore", ".kdbx", ".gpg", ".asc"}
     reserved = {"CON", "PRN", "AUX", "NUL"}
     reserved.update(f"{prefix}{number}" for prefix in ("COM", "LPT") for number in range(1, 10))
     reserved.update(f"{prefix}{number}" for prefix in ("COM", "LPT") for number in "¹²³")
@@ -107,7 +114,8 @@ def _is_safe_project_path(path: str) -> bool:
             or part.casefold() in sensitive
             or part.casefold() in sensitive_directories
             or part.casefold().startswith(".env.")
-            or part.casefold().endswith((".pem", ".key", ".p12", ".pfx"))
+            or (part.casefold().startswith("firebase-adminsdk-"))
+            or any(part.casefold().endswith(suffix) for suffix in private_suffixes)
             for part in parts
         )
     )
