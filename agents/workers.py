@@ -124,16 +124,7 @@ def _safe_artifact_path(root: Path, relative: str) -> Path:
            or part.split(".", 1)[0].upper() in reserved
            for part in candidate.parts):
         raise ValueError("Generated artifact path contains an invalid Windows filename.")
-    sensitive = {
-        ".env", ".env.local", ".env.production", ".npmrc", ".pypirc", ".netrc",
-        "secrets.json", "credentials", "credentials.json", "credentials.db",
-        "key.json", "keys.json", "token", "token.json", "auth.json",
-        "service-account.json", "id_rsa", "id_ed25519", "authorized_keys",
-    }
-    sensitive_directories = {".ssh", ".aws", ".azure", ".gnupg", ".kube", ".docker"}
-    if any(part.casefold() in sensitive or part.casefold() in sensitive_directories
-           or part.casefold().startswith(".env.")
-           or part.casefold().endswith((".pem", ".key", ".p12", ".pfx")) for part in candidate.parts):
+    if not _is_safe_project_path("/".join(candidate.parts)):
         raise ValueError("Generated artifact path cannot target sensitive files.")
     resolved_root = root.resolve()
     current = resolved_root
