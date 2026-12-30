@@ -44,12 +44,15 @@ def test_inspect_project_ignores_case_variant_generated_directories(tmp_path):
 def test_inspect_project_excludes_uppercase_private_key_files(tmp_path):
     (tmp_path / "server.PEM").write_text("PRIVATE KEY", encoding="utf-8")
     (tmp_path / "backup.KEY").write_text("PRIVATE KEY", encoding="utf-8")
+    for name in ["store.p12", "signing.p8", "release.jks", "vault.keystore", "archive.kdbx", "backup.gpg", "identity.asc"]:
+        (tmp_path / name).write_text("PRIVATE MATERIAL", encoding="utf-8")
     (tmp_path / "safe.py").write_text("print('safe')", encoding="utf-8")
     context = inspect_project(tmp_path)
     assert "safe.py" in context
-    assert "server.PEM" not in context
-    assert "backup.KEY" not in context
+    for name in ["server.PEM", "backup.KEY", "store.p12", "signing.p8", "release.jks", "vault.keystore", "archive.kdbx", "backup.gpg", "identity.asc"]:
+        assert name not in context
     assert "PRIVATE KEY" not in context
+    assert "PRIVATE MATERIAL" not in context
 
 
 def test_inspect_project_ignores_symlinked_files(tmp_path):
@@ -244,3 +247,19 @@ def test_inspect_project_redacts_credentials_before_including_source(tmp_path):
     assert secret not in context
     assert "API_KEY = [REDACTED]" in context
     assert 'print("safe")' in context
+
+
+def test_inspect_project_excludes_hard_linked_files(tmp_path):
+    outside = tmp_path.parent / "outside-hardlink-context.txt"
+    outside.write_text("external credential material", encoding="utf-8")
+    linked = tmp_path / "ordinary-notes.txt"
+    try:
+        linked.hardlink_to(outside)
+    except OSError:
+        pytest.skip("Hard links are unavailable on this platform.")
+    (tmp_path / "safe.py").write_text("local source", encoding="utf-8")
+
+    context = inspect_project(tmp_path)
+    assert "safe.py" in context
+    assert "ordinary-notes.txt" not in context
+    assert "external credential material" not in context
