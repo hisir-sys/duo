@@ -716,21 +716,34 @@ export default function App() {
   }, []);
   useEffect(() => {
     let active=true;
-    const ping=()=>window.duoDesktop.backend.invoke("health").then(()=>{if(active)setBackendStatus("online");}).catch(()=>{if(active)setBackendStatus("offline");});
+    let inFlight=false;
+    const ping=()=>{
+      if(inFlight)return;
+      inFlight=true;
+      void window.duoDesktop.backend.invoke("health")
+        .then(()=>{if(active)setBackendStatus("online");})
+        .catch(()=>{if(active)setBackendStatus("offline");})
+        .finally(()=>{inFlight=false;});
+    };
     ping();
     const timer=window.setInterval(ping,15000);
     return ()=>{active=false;window.clearInterval(timer);};
   }, []);
   useEffect(()=>{
     let active=true;
-    const load=()=>window.duoDesktop.backend.invoke("projects.list").then(data=>{
-      if(!active)return;
-      const projects=data.projects||[];
-      setProjectRecords(projects);
-      const tasks=projects.reduce((sum:number,p:any)=>sum+(p.tasks?.length||0),0);
-      const outputs=projects.reduce((sum:number,p:any)=>sum+(p.tasks||[]).filter((t:any)=>!!t.output).length,0);
-      setProjectStats({projects:projects.length,tasks,outputs});
-    }).catch(()=>{});
+    let inFlight=false;
+    const load=()=>{
+      if(inFlight)return;
+      inFlight=true;
+      void window.duoDesktop.backend.invoke("projects.list").then(data=>{
+        if(!active)return;
+        const projects=Array.isArray(data?.projects)?data.projects:[];
+        setProjectRecords(projects);
+        const tasks=projects.reduce((sum:number,p:any)=>sum+(Array.isArray(p.tasks)?p.tasks.length:0),0);
+        const outputs=projects.reduce((sum:number,p:any)=>sum+(Array.isArray(p.tasks)?p.tasks:[]).filter((t:any)=>!!t?.output).length,0);
+        setProjectStats({projects:projects.length,tasks,outputs});
+      }).catch(()=>{}).finally(()=>{inFlight=false;});
+    };
     load();
     const timer=window.setInterval(load,12000);
     return ()=>{active=false;window.clearInterval(timer);};
