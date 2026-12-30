@@ -2,7 +2,7 @@ name: DuoAI CI and Windows installer
 
 on:
   push:
-    branches: [main, feat/duoai-reliability-release]
+    branches: [main, feat/duoai-reliability-release, 'work/**']
     tags: ["v*"]
   pull_request:
     branches: [main]

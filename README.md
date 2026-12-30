@@ -44,6 +44,7 @@ Each provider uses its official API endpoint or SDK integration. Configure a key
 - Master Orchestrator planning with specialist coding, testing, review and research worker roles.
 - Bounded parallel worker execution, including per-provider concurrency limits and retry tracking.
 - Project-context inspection with bounded traversal and credential redaction before excerpts are sent to a provider.
+- Read-only local workspace browsing with symlink exclusion, sensitive-file filtering, UTF-8 text previews, and a clearly reported 500-file inventory cap.
 - Isolated worker workspaces that produce proposed artifacts rather than modifying the selected source project.
 - Review Center run history, task status, artifacts and proposal review.
 - Explicit user approval for applying proposals, with guarded apply/rollback operations.
@@ -75,7 +76,7 @@ npm ci
 npm run build
 ```
 
-The Electron/Python bridge uses JSON-lines protocol version 1. Backend diagnostics record operation names, duration and error types; request arguments and credential values are not written to the operation log.
+The Electron/Python bridge uses JSON-lines protocol version 1. Each request is one UTF-8 JSON object per line with an `id`, an allow-listed `method`, and an optional object-valued `args`. The bridge rejects malformed JSON, duplicate object keys, non-finite numeric constants, control characters in method names or string IDs, unsafe numeric IDs, and requests larger than 1 MB. Responses are also bounded to 8 MB in UTF-8 bytes. Electron limits outstanding requests to 128 and applies a 15-minute operation timeout. Backend diagnostics record operation names, duration and error types; request arguments and credential values are not written to the operation log.
 
 For Windows packaging and release validation, follow the [desktop release checklist](docs/release-checklist.md). The GitHub Actions workflow builds the Windows installers and publishes downloadable workflow artifacts. Push a version tag only when a release is intentionally approved; a successful CI build is not itself a release.
 

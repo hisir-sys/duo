@@ -71,7 +71,7 @@ async function callBackend(method,args={}){
   if(!args||typeof args!=="object"||Array.isArray(args))throw new Error("Backend arguments must be a plain object.");
   let serialized;
   try{serialized=JSON.stringify(args);}catch{throw new Error("Backend arguments must be JSON serializable.");}
-  if(serialized.length>1_000_000)throw new Error("Backend arguments exceed the 1 MB limit.");
+  if(Buffer.byteLength(serialized,"utf8")>1_000_000)throw new Error("Backend arguments exceed the 1 MB limit.");
   await startBackend();
   if(!backend||backend.exitCode!==null)throw new Error("Python backend is not running.");
   if(pending.size>=128)throw new Error("DuoAI is handling too many backend requests. Wait for an operation to finish and try again.");

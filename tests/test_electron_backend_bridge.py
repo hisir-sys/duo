@@ -84,6 +84,15 @@ def test_bridge_response_encoder_bounds_response_size(monkeypatch):
     assert response["ok"] is False
     assert "exceeds the size limit" in response["error"]
 
+def test_bridge_response_encoder_enforces_utf8_byte_limit(monkeypatch):
+    import json
+    monkeypatch.setattr(bridge, "MAX_RESPONSE_CHARS", 48)
+    encoded = bridge._encode_response({"id": 4, "ok": True, "result": "界" * 20})
+    response = json.loads(encoded)
+    assert response["id"] == 4
+    assert response["ok"] is False
+    assert "exceeds the size limit" in response["error"]
+
 def test_bridge_main_writes_one_real_json_line_per_request(monkeypatch):
     import io
     monkeypatch.setattr(bridge.sys, "stdin", io.StringIO(
@@ -133,13 +142,17 @@ def test_bridge_request_parser_rejects_control_characters_in_method():
     with pytest.raises(ValueError, match="printable string"):
         bridge._parse_request_line('{"id":1,"method":"health\\u0001","args":{}}')
 
+def test_bridge_request_parser_rejects_delete_control_character_in_method():
+    with pytest.raises(ValueError, match="printable string"):
+        bridge._parse_request_line('{"id":1,"method":"health\\u007f","args":{}}')
+
 
 def test_bridge_request_parser_requires_request_id():
     with pytest.raises(ValueError, match="request id"):
         bridge._parse_request_line('{"method":"health","args":{}}')
 
 
-@pytest.mark.parametrize("request_id", ["", "   ", "bad\\u0001id", "bad\\u007fid"])
+@pytest.mark.parametrize("request_id", ["", "   ", "bad\u0001id", "bad\u007fid"])
 def test_bridge_request_parser_rejects_empty_or_nonprintable_string_request_ids(request_id):
     payload = json.dumps({"id": request_id, "method": "health"})
     with pytest.raises(ValueError, match="request id"):
@@ -391,6 +404,13 @@ def test_workspace_inventory_reports_when_file_limit_is_reached(tmp_path):
     result = bridge.dispatch("workspace.inspect", {"project_root": str(tmp_path)})
     assert len(result["files"]) == 500
     assert result["truncated"] is True
+
+def test_workspace_inventory_does_not_mark_exact_file_limit_as_truncated(tmp_path):
+    for index in range(500):
+        (tmp_path / f"file_{index:03}.txt").write_text("x", encoding="utf-8")
+    result = bridge.dispatch("workspace.inspect", {"project_root": str(tmp_path)})
+    assert len(result["files"]) == 500
+    assert result["truncated"] is False
 
 
 def test_workspace_read_rejects_path_traversal(tmp_path):
@@ -1600,3 +1620,16 @@ def test_workspace_read_rejects_credential_directories_and_files(tmp_path):
     for relative in [".aws/credentials", ".npmrc", "token.json", "firebase-adminsdk-test.json"]:
         with pytest.raises(ValueError, match="Sensitive files"):
             bridge.dispatch("workspace.read", {"project_root": str(tmp_path), "path": relative})
+
+@pytest.mark.parametrize("character", ["é", "界", "😀"])
+def test_bridge_request_parser_enforces_utf8_byte_size_limit(monkeypatch, character):
+    # The wire limit is measured in UTF-8 bytes, not Python Unicode code points.
+    payload = json.dumps({
+        "id": 1,
+        "method": "health",
+        "args": {"value": character * 12},
+    }, ensure_ascii=False)
+    assert len(payload) < len(payload.encode("utf-8"))
+    monkeypatch.setattr(bridge, "MAX_REQUEST_CHARS", len(payload) + 1)
+    with pytest.raises(ValueError, match="size limit"):
+        bridge._parse_request_line(payload)

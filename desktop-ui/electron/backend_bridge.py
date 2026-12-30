@@ -675,14 +675,12 @@ def dispatch(method, args):
                     continue
                 try:
                     size = path.stat().st_size
-                    files.append({"path": path.relative_to(root).as_posix(), "size": size, "readable": size <= 1_000_000})
                 except OSError:
                     continue
                 if len(files) >= 500:
                     truncated = True
                     break
-            if len(files) >= 500:
-                break
+                files.append({"path": path.relative_to(root).as_posix(), "size": size, "readable": size <= 1_000_000})
         return {"root": str(root), "files": files, "truncated": truncated, "context": inspect_project(str(root))}
 
     if method == "workspace.read":
@@ -980,7 +978,13 @@ def _reject_duplicate_json_keys(pairs):
 
 
 def _parse_request_line(line):
-    if not isinstance(line, str) or len(line) > MAX_REQUEST_CHARS:
+    if not isinstance(line, str):
+        raise ValueError("Backend request exceeds the size limit.")
+    try:
+        request_size = len(line.encode("utf-8"))
+    except UnicodeEncodeError as exc:
+        raise ValueError("Backend request is not valid UTF-8 text.") from exc
+    if request_size > MAX_REQUEST_CHARS:
         raise ValueError("Backend request exceeds the size limit.")
     try:
         request = json.loads(
@@ -988,7 +992,11 @@ def _parse_request_line(line):
             parse_constant=_reject_nonfinite_json_constant,
             object_pairs_hook=_reject_duplicate_json_keys,
         )
-    except (json.JSONDecodeError, ValueError) as exc:
+    except ValueError as exc:
+        if "duplicate JSON key" in str(exc):
+            raise
+        raise ValueError("Backend request is not valid JSON.") from exc
+    except json.JSONDecodeError as exc:
         raise ValueError("Backend request is not valid JSON.") from exc
     if not isinstance(request, dict):
         raise ValueError("Backend request must be a JSON object.")
@@ -1006,7 +1014,7 @@ def _parse_request_line(line):
         raise ValueError("Numeric backend request id exceeds JavaScript's safe integer range.")
     method = request.get("method")
     if (not isinstance(method, str) or not method.strip() or len(method) > MAX_METHOD_CHARS
-            or any(ord(char) < 32 for char in method)):
+            or any(ord(char) < 32 or ord(char) == 127 for char in method)):
         raise ValueError("Backend method must be a non-empty, printable string.")
     args = request.get("args", {})
     if not isinstance(args, dict):
@@ -1019,7 +1027,7 @@ def _encode_response(response):
         encoded = json.dumps(
             response, ensure_ascii=False, separators=(",", ":"), allow_nan=False
         )
-        if len(encoded) > MAX_RESPONSE_CHARS:
+        if len(encoded.encode("utf-8")) > MAX_RESPONSE_CHARS:
             raise ValueError("Backend response exceeds the size limit.")
         return encoded
     except (TypeError, ValueError) as exc:

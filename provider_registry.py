@@ -8,6 +8,10 @@ from typing import Mapping
 from types import MappingProxyType
 
 
+class ProviderResponseLimitError(ValueError):
+    """Raised when a provider response exceeds a local safety limit."""
+
+
 @dataclass(frozen=True)
 class ProviderSpec:
     key_name: str
@@ -119,7 +123,7 @@ def list_models(provider: str, client, *, fallback: bool = True) -> list[str]:
         if not isinstance(data, (list, tuple)):
             raise ValueError("Provider returned an invalid model-list response.")
         if len(data) > 5000:
-            raise ValueError("Provider returned too many models.")
+            raise ProviderResponseLimitError("Provider returned too many models.")
         models = []
         for item in data:
             raw_id = getattr(item, "id", None)
@@ -139,6 +143,8 @@ def list_models(provider: str, client, *, fallback: bool = True) -> list[str]:
             ]
         if models:
             return sorted(set(models))
+    except ProviderResponseLimitError:
+        raise
     except Exception:
         if not fallback:
             raise

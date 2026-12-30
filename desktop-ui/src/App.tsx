@@ -2,12 +2,11 @@ import { Component, useEffect, useMemo, useRef, useState } from "react";
 import type { ErrorInfo, ReactNode } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { agents, controlNodes } from "./data/agentCatalog";
-import { workspaceProjects, workspaceFiles, workspaceTasks } from "./data/workspacePreview";
 import type { ProviderInfo } from "./types/providers";
 import type { AppPage } from "./types/app";
 import { settingsSections } from "./data/settingsSections";
 import { filterReviewRuns, formatRunTimestamp, summarizeReviewRun } from "./utils/review";
-import { Activity, Bell, BookOpen, Check, ChevronDown, Copy, Trash2, Code2, FolderKanban, GitPullRequest, LayoutDashboard, Moon, Search, Settings2, ShieldCheck, Sun, Users, Workflow, Bot, BrainCircuit, FlaskConical, Sparkles, ArrowUpRight, CircleDot, GitBranch, Radio, ListChecks, FileCode2, FileText, Folder, ChevronRight, Plus, Play, Terminal, CircleCheck, CircleDashed, GitCommit, RefreshCw, LoaderCircle, LockKeyhole } from "lucide-react";
+import { Activity, Bell, BookOpen, Check, ChevronDown, Copy, Trash2, Code2, FolderKanban, GitPullRequest, LayoutDashboard, Moon, Search, Settings2, ShieldCheck, Sun, Users, Workflow, Bot, BrainCircuit, FlaskConical, Sparkles, ArrowUpRight, CircleDot, Radio, ListChecks, FileCode2, Folder, ChevronRight, Plus, Play, Terminal, GitCommit, RefreshCw, LoaderCircle, LockKeyhole } from "lucide-react";
 
 function readLocalPreference<T extends Record<string, boolean>>(key:string, fallback:T):T {
   try {
@@ -56,11 +55,26 @@ function AgentsScreen({ query }: { query: string }) {
   const [liveRuns,setLiveRuns] = useState<any[]>([]);
   useEffect(()=>{
     let active=true;
-    const refresh=()=>Promise.all([window.duoDesktop.backend.invoke("health"),window.duoDesktop.backend.invoke("runs.list_all")])
-      .then(([health,runData])=>{if(!active)return;setBackendHealth(health);setLiveRuns(runData.runs||[]);})
-      .catch(()=>{if(active){setBackendHealth({ok:false});setLiveRuns([]);}});
-    refresh();
-    const timer=window.setInterval(refresh,15000);
+    let inFlight=false;
+    const refresh=async()=>{
+      if(inFlight)return;
+      inFlight=true;
+      try{
+        const [health,runData]=await Promise.all([
+          window.duoDesktop.backend.invoke("health"),
+          window.duoDesktop.backend.invoke("runs.list_all")
+        ]);
+        if(!active)return;
+        setBackendHealth(health);
+        setLiveRuns(Array.isArray(runData?.runs)?runData.runs:[]);
+      }catch{
+        if(active){setBackendHealth({ok:false});setLiveRuns([]);}
+      }finally{
+        inFlight=false;
+      }
+    };
+    void refresh();
+    const timer=window.setInterval(()=>{void refresh();},15000);
     return ()=>{active=false;window.clearInterval(timer);};
   },[]);
   const filters = ["All profiles", "Coordination", "Build", "Quality", "Research"];
@@ -108,7 +122,7 @@ function AgentsScreen({ query }: { query: string }) {
         <div className="detail-model"><span>MODEL CONFIGURATION</span><strong>{selected.model}</strong><small>Actual provider and model are managed by the existing backend.</small></div>
       </aside>
     </div>
-    <section className="agent-flow-note"><span><Workflow size={17}/></span><div><strong>One coordinator. Four specialists.</strong><p>The Orchestrator plans and delegates; worker profiles describe the specialist roles. Live execution, logs, and configuration will appear after the gradual backend connection is implemented.</p></div></section>
+    <section className="agent-flow-note"><span><Workflow size={17}/></span><div><strong>One coordinator. Four specialists.</strong><p>The Orchestrator plans and delegates work to specialist roles. This directory describes those roles; start and monitor actual worker execution in Master Control Room, then inspect task outputs and proposals in Review Center.</p></div></section>
     <footer className="page-foot"><span>DuoAI Studio · Worker directory</span><span>{liveRuns.length} persisted worker runs · Python core {backendHealth?.ok?"connected":"not connected"}</span></footer>
   </div>;
 }
@@ -202,9 +216,6 @@ function MasterControlRoom({ query }: { query:string }) {
 
 
 function WorkspaceScreen({ query }: { query: string }) {
-  const [projectId, setProjectId] = useState("desktop");
-  const [fileId, setFileId] = useState("app");
-  const [taskFilter, setTaskFilter] = useState("All");
   const [liveRoot,setLiveRoot] = useState("");
   const [liveFiles,setLiveFiles] = useState<any[]>([]);
   const [liveTruncated,setLiveTruncated] = useState(false);
@@ -239,51 +250,16 @@ function WorkspaceScreen({ query }: { query: string }) {
       if(request===liveRequestRef.current)setLiveBusy(false);
     }
   };
-  const project = workspaceProjects.find(item => item.id === projectId) ?? workspaceProjects[0];
-  const file = workspaceFiles.find(item => item.id === fileId) ?? workspaceFiles[0];
-  const filteredFiles = workspaceFiles.filter(item => [item.name, item.path, item.language].join(" ").toLowerCase().includes(query.toLowerCase()));
-  const filteredTasks = workspaceTasks.filter(item => (taskFilter === "All" || item.status === taskFilter) && [item.title, item.detail, item.agent, item.status].join(" ").toLowerCase().includes(query.toLowerCase()));
-  const doneCount = workspaceTasks.filter(item => item.status === "Done").length;
   return <div className="content workspace-content">
-    <section className="welcome workspace-welcome"><div><label>— PROJECT WORKSPACE</label><h1>Make space for good work.</h1><p>Your project files, tasks and agent hand-offs in one organised view.</p></div><span className="preview">{liveRoot?"● LIVE LOCAL PROJECT":"● CONNECT A PROJECT FOLDER"}</span></section>
+    <section className="welcome workspace-welcome"><div><label>— PROJECT WORKSPACE</label><h1>Make space for good work.</h1><p>Your project files, tasks and agent hand-offs in one organised view.</p></div><span className="preview">{liveFiles.length?"● LIVE LOCAL PROJECT":"● CONNECT A PROJECT FOLDER"}</span></section>
     <section className="master-console">
       <div className="master-console-head"><div><span className="section-kicker">LIVE LOCAL FILES</span><h2>Connect your real project</h2><p>Inspect up to 500 local files and open UTF-8 text files in read-only mode.</p></div><span className="master-console-mark"><FolderKanban size={21}/></span></div>
-      <input className="master-path-input" value={liveRoot} onChange={e=>setLiveRoot(e.target.value)} placeholder="Absolute project folder path"/><button type="button" className="master-path-browse" onClick={chooseLiveFolder}>Browse folders…</button>
+      <input className="master-path-input" value={liveRoot} onChange={e=>{setLiveRoot(e.target.value);setLiveFiles([]);setLiveSelected("");setLiveContent("");setLiveTruncated(false);setLiveError("");}} placeholder="Absolute project folder path"/><button type="button" className="master-path-browse" onClick={chooseLiveFolder}>Browse folders…</button>
       <div className="master-console-actions"><small><LockKeyhole size={13}/> Read-only file access · symlinks skipped</small><button onClick={connectLive} disabled={liveBusy||!liveRoot.trim()}>{liveBusy?<LoaderCircle size={14} className="spin"/>:<Folder size={14}/>} Connect folder</button></div>
       {liveError&&<p className="master-error">{liveError}</p>}
       {liveFiles.length>0&&<div className="workspace-main-grid"><section className="workspace-files-panel"><div className="workspace-panel-heading"><div><label>LIVE FILE INVENTORY</label><h2>Files <span>{liveFiles.length}</span></h2></div></div>{liveTruncated&&<p className="workspace-inventory-note">Showing the first 500 files. Some project files may not be listed.</p>}<div className="workspace-file-list">{liveFiles.filter(file=>file.path.toLowerCase().includes(query.toLowerCase())).map(file=><button key={file.path} disabled={!file.readable} aria-pressed={liveSelected===file.path} aria-label={file.readable?"Open "+file.path:file.path+" is too large to preview"} className={liveSelected===file.path?"workspace-file active":"workspace-file"} onClick={()=>openLiveFile(file.path)}><span className="workspace-file-icon"><FileCode2 size={15}/></span><span><strong>{file.path}</strong><small>{file.size.toLocaleString()} bytes{file.readable?"":" · Too large to preview"}</small></span><ChevronRight size={14}/></button>)}</div></section><section className="workspace-editor-panel"><div className="workspace-editor-top"><span className="workspace-editor-tab">{liveSelected||"Select a file"}</span><span className="workspace-readonly">READ ONLY</span></div><div className="workspace-code-area"><pre><code>{liveBusy?"Loading…":liveContent||"Choose a file from the live inventory."}</code></pre></div></section></div>}
     </section>
-    {!liveRoot&&<>
-    <section className="workspace-project-strip">
-      <div className="workspace-project-picker"><span className={"workspace-project-mark " + project.color}>{project.initials}</span><div><small>ACTIVE PROJECT</small><strong>{project.name}</strong><em>{project.language}</em></div><ChevronDown size={15}/></div>
-      <div className="workspace-project-meta"><span><GitBranch size={14}/>{project.branch}</span><span><CircleDot size={13}/>{project.tasks}</span></div>
-      <div className="workspace-progress"><div><span>Project progress</span><b>{project.progress}%</b></div><i><span style={{width: project.progress + "%"}}/></i></div>
-    </section>
-    <div className="workspace-project-tabs" role="group" aria-label="Choose sample project">
-      {workspaceProjects.map(item => <button key={item.id} className={projectId === item.id ? "active" : ""} onClick={() => { setProjectId(item.id); setFileId("app"); }}>{item.name}</button>)}
-    </div>
-    <div className="workspace-main-grid">
-      <section className="workspace-files-panel">
-        <div className="workspace-panel-heading"><div><label>PROJECT EXPLORER</label><h2>Files <span>{filteredFiles.length}</span></h2></div><button className="workspace-quiet-action" aria-label="Add file (preview only)" title="Preview only"><Plus size={16}/></button></div>
-        <div className="workspace-root"><Folder size={15}/><strong>{project.id === "desktop" ? "desktop-experience" : project.id === "api" ? "api-integration" : "website-refresh"}</strong><ChevronDown size={14}/></div>
-        <div className="workspace-file-list">
-          {filteredFiles.map(item => <button key={item.id} className={fileId === item.id ? "workspace-file active" : "workspace-file"} onClick={() => setFileId(item.id)}><span className="workspace-file-icon">{item.kind === "code" ? <FileCode2 size={15}/> : <FileText size={15}/>}</span><span><strong>{item.name}</strong><small>{item.path}</small></span><ChevronRight size={14}/></button>)}
-          {!filteredFiles.length && <p className="workspace-no-results">No files match this search.</p>}
-        </div>
-        <div className="workspace-explorer-foot"><span>4 sample files</span><span>Read-only preview</span></div>
-      </section>
-      <section className="workspace-editor-panel">
-        <div className="workspace-editor-top"><div className="workspace-editor-tabs"><span className="workspace-editor-tab"><FileCode2 size={14}/>{file.name}<i/></span></div><span className="workspace-readonly"><CircleCheck size={13}/> Preview file</span></div>
-        <div className="workspace-file-path">{project.name} <ChevronRight size={12}/> {file.path}</div>
-        <div className="workspace-code-area"><div className="workspace-line-numbers">{file.content.split("\n").map((_,index)=><span key={index}>{index+1}</span>)}</div><pre><code>{file.content}</code></pre></div>
-        <div className="workspace-editor-foot"><span>{file.language.toUpperCase()}</span><span>Sample content · Not connected to disk</span></div>
-      </section>
-    </div>
-    <section className="workspace-tasks-panel">
-      <div className="workspace-panel-heading"><div><label>EXECUTION PLAN</label><h2>Task board <span>{doneCount}/{workspaceTasks.length} complete</span></h2></div><div className="workspace-task-filters">{["All","To do","In progress","Done"].map(item=><button key={item} className={taskFilter === item ? "active" : ""} onClick={()=>setTaskFilter(item)}>{item}</button>)}</div></div>
-      <div className="workspace-task-list">{filteredTasks.map(task=><article className="workspace-task" key={task.id}><span className={"workspace-task-status " + task.status.toLowerCase().replace(" ","-")}>{task.status === "Done" ? <CircleCheck size={16}/> : task.status === "In progress" ? <Play size={14}/> : <CircleDashed size={16}/>}</span><div className="workspace-task-copy"><strong>{task.title}</strong><small>{task.detail}</small></div><span className="workspace-task-agent"><Bot size={13}/>{task.agent}</span><span className={"workspace-task-pill " + task.status.toLowerCase().replace(" ","-")}>{task.status}</span></article>)}{!filteredTasks.length && <p className="workspace-no-results">No tasks match this filter or search.</p>}</div>
-    </section>
-    </>}
+    {liveFiles.length===0&&<section className="workspace-empty-state"><span className="workspace-file-icon"><FolderKanban size={20}/></span><h2>{liveRoot?"No eligible project files found":"Connect a project to get started"}</h2><p>{liveRoot?"The folder is connected, but it contains no files available in the read-only viewer. Hidden, sensitive, and unsupported entries are excluded.":"Sample projects and placeholder files have been removed. Choose a real local folder above to inspect its files safely."}</p></section>}
     <section className="workspace-terminal-note"><span><Terminal size={16}/></span><div><strong>Agent changes stay reviewable</strong><p>Use Master Control Room to plan work, inspect isolated coding proposals, run checks and apply changes with backups. Live file browsing here remains read-only.</p></div><span className="workspace-bridge-tag">PROPOSAL WORKFLOW CONNECTED</span></section>
     <footer className="page-foot"><span>DuoAI Studio · Live project workspace</span><span>Live files are read-only · Changes flow through reviewed proposals</span></footer>
   </div>;
