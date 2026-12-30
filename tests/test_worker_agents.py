@@ -112,7 +112,7 @@ def test_worker_rejects_role_mismatch():
                   prior_results=(), workspace=Path("unused"))
 
 
-@pytest.mark.parametrize("path", [".env", "config/credentials.json", "certs/server.PEM", ".aws/credentials", ".ssh/authorized_keys", ".npmrc", "credentials.db"])
+@pytest.mark.parametrize("path", [".env", ".envrc", ".env.staging", ".dockercfg", ".git-credentials", "config/credentials.json", "application_default_credentials.json", "service-account-key.json", "certs/server.PEM", "certs/signing.p8", "certs/archive.jks", "certs/key.kdbx", ".aws/credentials", ".ssh/authorized_keys", ".docker/config.json", ".terraform/terraform.tfstate", ".pulumi/secrets.yaml", ".vercel/project.json", ".supabase/access-token", ".npmrc", "credentials.db", "firebase-adminsdk-prod.json"])
 def test_artifact_path_rejects_sensitive_targets(tmp_path, path):
     with pytest.raises(ValueError, match="sensitive"):
         _safe_artifact_path(tmp_path, path)
