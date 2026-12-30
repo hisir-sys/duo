@@ -110,5 +110,6 @@ function createBoundedLineReader(maxLineBytes, onLine, onOverflow) {
 module.exports = {
   MAX_BACKEND_REQUEST_BYTES,
   serializeBackendRequest,
+  serializeBackendArguments,
   createBoundedLineReader,
 };
