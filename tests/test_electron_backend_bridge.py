@@ -1794,3 +1794,54 @@ def test_run_history_rejects_integers_outside_javascript_safe_range():
     assert full["duration_ms"] is None
     assert full["results"][0]["duration_ms"] is None
     assert full["plan_schema_version"] == bridge.MASTER_PLAN_SCHEMA_VERSION
+
+
+def test_full_run_restores_applied_proposal_state(tmp_path):
+    run_root = tmp_path / "adhoc" / "agents" / ("a" * 32)
+    task_root = run_root / "coding_task"
+    task_root.mkdir(parents=True)
+    project_root = tmp_path / "project"
+    project_root.mkdir()
+    (task_root / "applied.json").write_text(json.dumps({
+        "project_root": str(project_root),
+        "files": [{"path": "app.py", "existed_before": False, "backup": None}],
+    }), encoding="utf-8")
+    run = {
+        "run_id": "a" * 32,
+        "workspace": str(run_root),
+        "results": [{
+            "task_id": "coding_task", "role": "coding", "provider": "gemini",
+            "status": "completed", "workspace": str(task_root),
+            "artifacts": ["proposals/app.py"], "output": "proposal",
+        }],
+    }
+
+    restored = bridge._full_run_for_renderer(run, "adhoc")
+
+    assert restored["results"][0]["proposal_applied"] is True
+    assert restored["results"][0]["applied_project_root"] == str(project_root)
+
+
+def test_full_run_ignores_symlinked_applied_manifest(tmp_path):
+    run_root = tmp_path / "adhoc" / "agents" / ("b" * 32)
+    task_root = run_root / "coding_task"
+    task_root.mkdir(parents=True)
+    outside = tmp_path / "outside-manifest.json"
+    outside.write_text(json.dumps({"project_root": str(tmp_path), "files": []}), encoding="utf-8")
+    try:
+        (task_root / "applied.json").symlink_to(outside)
+    except OSError:
+        pytest.skip("File symlinks are unavailable on this platform.")
+    run = {
+        "run_id": "b" * 32,
+        "workspace": str(run_root),
+        "results": [{
+            "task_id": "coding_task", "role": "coding", "status": "completed",
+            "workspace": str(task_root), "artifacts": ["proposals/app.py"],
+        }],
+    }
+
+    restored = bridge._full_run_for_renderer(run, "adhoc")
+
+    assert restored["results"][0]["proposal_applied"] is False
+    assert restored["results"][0]["applied_project_root"] == ""
