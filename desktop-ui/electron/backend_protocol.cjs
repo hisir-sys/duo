@@ -36,7 +36,7 @@ function createBoundedLineReader(maxLineBytes, onLine, onOverflow) {
     onOverflow(reason);
   }
 
-  return function consume(chunk) {
+  function consume(chunk) {
     if (stopped) return;
     if (!Buffer.isBuffer(chunk)) {
       throw new TypeError("Line reader chunks must be Buffers.");
@@ -63,7 +63,18 @@ function createBoundedLineReader(maxLineBytes, onLine, onOverflow) {
     if (Buffer.byteLength(pending, "utf8") >= maxLineBytes) {
       fail("oversized");
     }
+  }
+
+  consume.finish = function finish() {
+    if (stopped) return;
+    try {
+      pending += decoder.decode();
+    } catch {
+      fail("invalid-utf8");
+    }
   };
+
+  return consume;
 }
 
 module.exports = {
