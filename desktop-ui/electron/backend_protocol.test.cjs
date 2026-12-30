@@ -43,3 +43,16 @@ test("allows multibyte payloads within the UTF-8 byte limit", () => {
   const line = serializeBackendRequest(1, "health", { value: "界".repeat(100) });
   assert.ok(Buffer.byteLength(line, "utf8") <= MAX_BACKEND_REQUEST_BYTES);
 });
+
+
+test("reserves one byte for the terminating protocol newline", () => {
+  const emptyValue = serializeBackendRequest(1, "health", { value: "" });
+  const valueBytes = MAX_BACKEND_REQUEST_BYTES - Buffer.byteLength(emptyValue, "utf8");
+  const args = { value: "x".repeat(valueBytes) };
+  const serialized = JSON.stringify({ id: 1, method: "health", args });
+  assert.equal(Buffer.byteLength(serialized, "utf8"), MAX_BACKEND_REQUEST_BYTES);
+  assert.throws(
+    () => serializeBackendRequest(1, "health", args),
+    /1 MB limit/,
+  );
+});
