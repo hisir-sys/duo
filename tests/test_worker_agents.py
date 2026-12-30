@@ -112,7 +112,7 @@ def test_worker_rejects_role_mismatch():
                   prior_results=(), workspace=Path("unused"))
 
 
-@pytest.mark.parametrize("path", [".env", "config/credentials.json", "certs/server.PEM"])
+@pytest.mark.parametrize("path", [".env", "config/credentials.json", "certs/server.PEM", ".aws/credentials", ".ssh/authorized_keys", ".npmrc", "credentials.db"])
 def test_artifact_path_rejects_sensitive_targets(tmp_path, path):
     with pytest.raises(ValueError, match="sensitive"):
         _safe_artifact_path(tmp_path, path)
@@ -391,3 +391,31 @@ def test_worker_rejects_windows_invalid_file_references(tmp_path, path):
     with pytest.raises(ValueError, match="file references are invalid or unsafe"):
         agent.run(task, goal="Goal", provider="gemini", cfg={}, project_context="",
                   prior_results=(), workspace=tmp_path)
+
+
+def test_artifact_limit_uses_utf8_bytes_not_character_count(tmp_path):
+    fence = chr(96) * 3
+    output = fence + "python path=src/emoji.py\n" + ("😀" * 250_001) + "\n" + fence
+    with pytest.raises(ValueError, match="UTF-8 byte limit"):
+        workers._save_artifacts(output, tmp_path)
+    assert not (tmp_path / "proposals" / "src" / "emoji.py").exists()
+
+
+def test_artifact_total_limit_uses_utf8_bytes(tmp_path):
+    fence = chr(96) * 3
+    body = "😀" * 250_000
+    output = "\n".join(
+        fence + f"python path=src/file_{index}.py\n" + body + "\n" + fence
+        for index in range(6)
+    )
+    with pytest.raises(ValueError, match="total UTF-8 byte limit"):
+        workers._save_artifacts(output, tmp_path)
+    assert not (tmp_path / "proposals" / "src").exists()
+
+
+def test_artifact_rejects_unpaired_surrogate_before_writing(tmp_path):
+    fence = chr(96) * 3
+    output = fence + "python path=src/bad.py\n" + chr(0xD800) + "\n" + fence
+    with pytest.raises(ValueError, match="cannot be encoded as UTF-8"):
+        workers._save_artifacts(output, tmp_path)
+    assert not (tmp_path / "proposals" / "src" / "bad.py").exists()
