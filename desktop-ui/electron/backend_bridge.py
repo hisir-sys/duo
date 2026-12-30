@@ -25,7 +25,7 @@ if str(ROOT) not in sys.path:
 
 import core
 import provider_registry
-from orchestrator.master import MASTER_PLAN_SCHEMA_VERSION, validate_master_plan
+from orchestrator.master import MASTER_PLAN_SCHEMA_VERSION, validate_master_plan, _is_safe_project_path
 
 
 def _provider_state():
@@ -353,7 +353,9 @@ def _apply_proposals(run_id, task_id, project_root):
         if "\\" in relative:
             raise ValueError("Proposed file paths must use forward slashes.")
         rel = Path(relative)
-        if rel.is_absolute() or rel.drive or not rel.parts or any(p in ("", ".", "..") for p in rel.parts):
+        if (rel.is_absolute() or rel.drive or not rel.parts
+                or any(p in ("", ".", "..") for p in rel.parts)
+                or not _is_safe_project_path(rel.as_posix())):
             raise ValueError("Unsafe proposed file path.")
         normalized = rel.as_posix().casefold()
         if normalized in seen_artifacts:
@@ -782,7 +784,9 @@ def dispatch(method, args):
             if "\\" in relative:
                 raise ValueError("Rollback paths must use forward slashes.")
             rel = Path(relative)
-            if rel.is_absolute() or rel.drive or not rel.parts or any(p in ("", ".", "..") for p in rel.parts):
+            if (rel.is_absolute() or rel.drive or not rel.parts
+                    or any(p in ("", ".", "..") for p in rel.parts)
+                    or not _is_safe_project_path(rel.as_posix())):
                 raise ValueError("Unsafe rollback path.")
             normalized = rel.as_posix().casefold()
             if normalized in seen_paths:
