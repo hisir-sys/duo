@@ -81,7 +81,7 @@ def test_master_plan_rejects_duplicate_file_paths():
         validate_master_plan([item], goal="Inspect", provider="gemini")
 
 
-@pytest.mark.parametrize("path", ["/etc/passwd", "../outside.py", "src/../outside.py", "C:/Windows/system.ini", "src\\\\secret.py", "src/file:stream.py", "src/bad<name>.py", "src/trailing. ", "src/NUL.txt", "src/COM1.log", "src/COM¹.log", "src/LPT².txt", "src/COM³", ".aws/credentials", ".ssh/authorized_keys", ".npmrc", "token.json"])
+@pytest.mark.parametrize("path", ["/etc/passwd", "../outside.py", "src/../outside.py", "C:/Windows/system.ini", "src\\\\secret.py", "src/file:stream.py", "src/bad<name>.py", "src/trailing. ", "src/NUL.txt", "src/COM1.log", "src/COM¹.log", "src/LPT².txt", "src/COM³", ".aws/credentials", ".ssh/authorized_keys", ".npmrc", "token.json", ".pulumi/secrets.yaml", ".terraform/terraform.tfstate", ".docker/config.json", "firebase-adminsdk-prod.json"])
 def test_master_plan_rejects_unsafe_file_paths(path):
     item = task("inspect")
     item["files"] = [path]
@@ -90,7 +90,7 @@ def test_master_plan_rejects_unsafe_file_paths(path):
 
 
 def test_master_plan_rejects_sensitive_file_paths():
-    for path in [".env", "config/credentials.json", "certs/private.PEM"]:
+    for path in [".env", ".envrc", ".dockercfg", ".git-credentials", "config/credentials.json", "application_default_credentials.json", "service-account-key.json", "certs/private.PEM", "certs/signing.p8", "certs/archive.jks", "certs/key.kdbx"]:
         item = task("inspect")
         item["files"] = [path]
         with pytest.raises(ValueError, match="non-sensitive"):
