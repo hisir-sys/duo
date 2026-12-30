@@ -1672,9 +1672,6 @@ def test_proposal_apply_rejects_cross_platform_invalid_paths(tmp_path, monkeypat
     work = tmp_path / "duo-work"
     run_dir = work / "adhoc" / "agents" / run_id
     task_dir = run_dir / task_id
-    proposal = task_dir / "proposals" / Path(relative)
-    proposal.parent.mkdir(parents=True)
-    proposal.write_text("new", encoding="utf-8")
     (run_dir / "run.json").write_text(json.dumps({
         "run_id": run_id,
         "results": [{
