@@ -20,11 +20,11 @@ IGNORED_DIRS = {
     ".terraform", ".vercel", ".supabase", ".npm",
 }
 SENSITIVE_NAMES = {
-    ".env", ".env.local", ".env.production", "secrets.json",
-    "credentials.json", "key.json", "keys.json", "id_rsa", "id_ed25519",
-    "id_ecdsa", "id_dsa", ".netrc", ".npmrc", ".pypirc",
-    ".dockercfg", "dockerconfig.json", ".git-credentials",
-    "token.json", "auth.json", "service-account.json",
+    ".env", ".env.local", ".env.production", ".netrc", ".npmrc", ".pypirc",
+    ".dockercfg", ".git-credentials", "secrets.json", "credentials",
+    "credentials.json", "credentials.db", "key.json", "keys.json",
+    "id_rsa", "id_ed25519", "id_ecdsa", "id_dsa", "authorized_keys",
+    "token", "token.json", "auth.json", "service-account.json",
     "secrets.yaml", "secrets.yml", "credentials.yaml", "credentials.yml",
 }
 SECRET_ASSIGNMENT_RE = re.compile(
