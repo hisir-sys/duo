@@ -405,6 +405,13 @@ def test_workspace_inventory_reports_when_file_limit_is_reached(tmp_path):
     assert len(result["files"]) == 500
     assert result["truncated"] is True
 
+def test_workspace_inventory_does_not_mark_exact_file_limit_as_truncated(tmp_path):
+    for index in range(500):
+        (tmp_path / f"file_{index:03}.txt").write_text("x", encoding="utf-8")
+    result = bridge.dispatch("workspace.inspect", {"project_root": str(tmp_path)})
+    assert len(result["files"]) == 500
+    assert result["truncated"] is False
+
 
 def test_workspace_read_rejects_path_traversal(tmp_path):
     outside = tmp_path.parent / "outside-duo-test.txt"
