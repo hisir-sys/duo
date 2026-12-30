@@ -108,7 +108,7 @@ function AgentsScreen({ query }: { query: string }) {
         <div className="detail-model"><span>MODEL CONFIGURATION</span><strong>{selected.model}</strong><small>Actual provider and model are managed by the existing backend.</small></div>
       </aside>
     </div>
-    <section className="agent-flow-note"><span><Workflow size={17}/></span><div><strong>One coordinator. Four specialists.</strong><p>The Orchestrator plans and delegates; worker profiles describe the specialist roles. Live execution, logs, and configuration will appear after the gradual backend connection is implemented.</p></div></section>
+    <section className="agent-flow-note"><span><Workflow size={17}/></span><div><strong>One coordinator. Four specialists.</strong><p>The Orchestrator plans and delegates work to specialist roles. This directory describes those roles; start and monitor actual worker execution in Master Control Room, then inspect task outputs and proposals in Review Center.</p></div></section>
     <footer className="page-foot"><span>DuoAI Studio · Worker directory</span><span>{liveRuns.length} persisted worker runs · Python core {backendHealth?.ok?"connected":"not connected"}</span></footer>
   </div>;
 }
