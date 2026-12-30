@@ -356,6 +356,11 @@ def _apply_proposals(run_id, task_id, project_root):
     task_dir = Path(item.get("workspace", "")).resolve(strict=True)
     if task_dir.parent != run_dir or task_dir.name != task_id:
         raise ValueError("Invalid proposal workspace.")
+    manifest_path = task_dir / "applied.json"
+    if manifest_path.is_symlink():
+        raise ValueError("Proposal application manifest cannot be a symlink.")
+    if manifest_path.exists():
+        raise ValueError("Proposal has already been applied; roll it back before applying again.")
     prepared = []
     seen_artifacts = set()
     for artifact in item["artifacts"]:
