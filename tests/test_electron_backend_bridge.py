@@ -1600,3 +1600,16 @@ def test_workspace_read_rejects_credential_directories_and_files(tmp_path):
     for relative in [".aws/credentials", ".npmrc", "token.json", "firebase-adminsdk-test.json"]:
         with pytest.raises(ValueError, match="Sensitive files"):
             bridge.dispatch("workspace.read", {"project_root": str(tmp_path), "path": relative})
+
+@pytest.mark.parametrize("character", ["é", "界", "😀"])
+def test_bridge_request_parser_enforces_utf8_byte_size_limit(monkeypatch, character):
+    # The wire limit is measured in UTF-8 bytes, not Python Unicode code points.
+    payload = json.dumps({
+        "id": 1,
+        "method": "health",
+        "args": {"value": character * 12},
+    }, ensure_ascii=False)
+    assert len(payload) < len(payload.encode("utf-8"))
+    monkeypatch.setattr(bridge, "MAX_REQUEST_CHARS", len(payload) + 1)
+    with pytest.raises(ValueError, match="size limit"):
+        bridge._parse_request_line(payload)
