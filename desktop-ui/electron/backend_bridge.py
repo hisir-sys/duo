@@ -994,7 +994,11 @@ def _parse_request_line(line):
             parse_constant=_reject_nonfinite_json_constant,
             object_pairs_hook=_reject_duplicate_json_keys,
         )
-    except (json.JSONDecodeError, ValueError) as exc:
+    except ValueError as exc:
+        if "duplicate JSON key" in str(exc):
+            raise
+        raise ValueError("Backend request is not valid JSON.") from exc
+    except json.JSONDecodeError as exc:
         raise ValueError("Backend request is not valid JSON.") from exc
     if not isinstance(request, dict):
         raise ValueError("Backend request must be a JSON object.")
