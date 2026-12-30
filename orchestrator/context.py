@@ -31,7 +31,7 @@ SECRET_ASSIGNMENT_RE = re.compile(
     r'''(?i)(\b(?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|secret|auth[_-]?token|token|credential|private[_-]?key|secret[_-]?key)\b\s*[:=]\s*)(["'])([^"'\r\n]*)\2'''
 )
 BEARER_TOKEN_RE = re.compile(r'(?i)(\bBearer\s+)[A-Za-z0-9._~+/=-]{12,}')
-AUTH_SCHEME_TOKEN_RE = re.compile(r'(?i)(\\bAuthorization\\s*:\\s*(?:Token|OAuth)\\s+)[A-Za-z0-9._~+/=-]{12,}')
+AUTH_SCHEME_TOKEN_RE = re.compile(r'(?i)(\bAuthorization\s*:\s*(?:Token|OAuth)\s+)[A-Za-z0-9._~+/=-]{12,}')
 SECRET_ASSIGNMENT_BARE_RE = re.compile(
     r'(?im)(\b(?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|secret|auth[_-]?token|token|credential|private[_-]?key|secret[_-]?key)\b\s*[:=]\s*)(?![\"\'])([A-Za-z0-9_+/=-]{12,})(?![A-Za-z0-9_./-])(?!\s*\()'
 )
