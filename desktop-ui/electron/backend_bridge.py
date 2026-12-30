@@ -148,7 +148,8 @@ def _compact_run_history_item(item, project_id):
             else:
                 run_completed_at = None
     run_duration_ms = item.get("duration_ms")
-    if isinstance(run_duration_ms, bool) or not isinstance(run_duration_ms, int) or run_duration_ms < 0:
+    if (isinstance(run_duration_ms, bool) or not isinstance(run_duration_ms, int)
+            or not 0 <= run_duration_ms <= MAX_SAFE_JSON_INTEGER):
         run_duration_ms = None
     schema_version = item.get("plan_schema_version", MASTER_PLAN_SCHEMA_VERSION)
     if (isinstance(schema_version, bool) or not isinstance(schema_version, int)
@@ -205,7 +206,8 @@ def _full_run_for_renderer(item, project_id):
         if not isinstance(artifacts, list):
             artifacts = []
         duration = result.get("duration_ms")
-        if isinstance(duration, bool) or not isinstance(duration, int) or duration < 0:
+        if (isinstance(duration, bool) or not isinstance(duration, int)
+                or not 0 <= duration <= MAX_SAFE_JSON_INTEGER):
             duration = None
         results.append({
             "task_id": text_value(result.get("task_id"), 120),
@@ -363,18 +365,18 @@ def _apply_proposals(run_id, task_id, project_root):
         if "\\" in relative:
             raise ValueError("Proposed file paths must use forward slashes.")
         rel = Path(relative)
-        if (rel.is_absolute() or rel.drive or not rel.parts
-                or any(p in ("", ".", "..") for p in rel.parts)
-                or not _is_safe_project_path(rel.as_posix())):
+        if rel.is_absolute() or rel.drive or not rel.parts or any(p in ("", ".", "..") for p in rel.parts):
+            raise ValueError("Unsafe proposed file path.")
+        sensitive = {".env", ".env.local", ".env.production", "secrets.json", "credentials.json", "key.json", "keys.json", "id_rsa", "id_ed25519"}
+        if any(part.casefold() in sensitive or part.casefold().startswith(".env.")
+               or part.casefold().endswith((".pem", ".key", ".p12", ".pfx")) for part in rel.parts):
+            raise ValueError("Proposals cannot target sensitive project files.")
+        if not _is_safe_project_path(rel.as_posix()):
             raise ValueError("Unsafe proposed file path.")
         normalized = rel.as_posix().casefold()
         if normalized in seen_artifacts:
             raise ValueError("Proposal artifact list contains duplicate paths.")
         seen_artifacts.add(normalized)
-        sensitive = {".env", ".env.local", ".env.production", "secrets.json", "credentials.json", "key.json", "keys.json", "id_rsa", "id_ed25519"}
-        if any(part.casefold() in sensitive or part.casefold().startswith(".env.")
-               or part.casefold().endswith((".pem", ".key", ".p12", ".pfx")) for part in rel.parts):
-            raise ValueError("Proposals cannot target sensitive project files.")
         proposal = task_dir
         for part in ("proposals", *rel.parts):
             proposal = proposal / part
@@ -794,18 +796,18 @@ def dispatch(method, args):
             if "\\" in relative:
                 raise ValueError("Rollback paths must use forward slashes.")
             rel = Path(relative)
-            if (rel.is_absolute() or rel.drive or not rel.parts
-                    or any(p in ("", ".", "..") for p in rel.parts)
-                    or not _is_safe_project_path(rel.as_posix())):
+            if rel.is_absolute() or rel.drive or not rel.parts or any(p in ("", ".", "..") for p in rel.parts):
+                raise ValueError("Unsafe rollback path.")
+            sensitive = {".env", ".env.local", ".env.production", "secrets.json", "credentials.json", "key.json", "keys.json", "id_rsa", "id_ed25519"}
+            if any(part.casefold() in sensitive or part.casefold().startswith(".env.")
+                   or part.casefold().endswith((".pem", ".key", ".p12", ".pfx")) for part in rel.parts):
+                raise ValueError("Rollback cannot target sensitive project files.")
+            if not _is_safe_project_path(rel.as_posix()):
                 raise ValueError("Unsafe rollback path.")
             normalized = rel.as_posix().casefold()
             if normalized in seen_paths:
                 raise ValueError("Rollback manifest contains duplicate file paths.")
             seen_paths.add(normalized)
-            sensitive = {".env", ".env.local", ".env.production", "secrets.json", "credentials.json", "key.json", "keys.json", "id_rsa", "id_ed25519"}
-            if any(part.casefold() in sensitive or part.casefold().startswith(".env.")
-                   or part.casefold().endswith((".pem", ".key", ".p12", ".pfx")) for part in rel.parts):
-                raise ValueError("Rollback cannot target sensitive project files.")
             current = root
             for part in rel.parts:
                 current = current / part
