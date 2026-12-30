@@ -196,6 +196,14 @@ def test_project_context_redacts_embedded_credential_literals():
     assert "Authorization: Bearer [REDACTED]" in redacted
 
 
+def test_project_context_redacts_token_and_oauth_authorization_schemes():
+    token = "opaque-" + "token-value-123456"
+    source = "Authorization: Token " + token + "\nAuthorization: OAuth " + token
+    redacted = context_module.redact_sensitive_text(source)
+    assert token not in redacted
+    assert redacted.count("[REDACTED]") == 2
+
+
 def test_project_context_redacts_credentials_embedded_in_urls():
     source = "registry = https://build:" + "url-secret-value" + "@packages.example.test/simple"
     redacted = context_module.redact_sensitive_text(source)
