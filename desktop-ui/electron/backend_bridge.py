@@ -980,7 +980,13 @@ def _reject_duplicate_json_keys(pairs):
 
 
 def _parse_request_line(line):
-    if not isinstance(line, str) or len(line) > MAX_REQUEST_CHARS:
+    if not isinstance(line, str):
+        raise ValueError("Backend request exceeds the size limit.")
+    try:
+        request_size = len(line.encode("utf-8"))
+    except UnicodeEncodeError as exc:
+        raise ValueError("Backend request is not valid UTF-8 text.") from exc
+    if request_size > MAX_REQUEST_CHARS:
         raise ValueError("Backend request exceeds the size limit.")
     try:
         request = json.loads(
