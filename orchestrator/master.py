@@ -82,17 +82,36 @@ def _string_list(value, field: str, *, limit: int, item_limit: int,
     return result
 
 
+def _is_safe_project_path(path: str) -> bool:
+    """Reject traversal, sensitive targets, and names invalid on Windows."""
+    parts = path.split("/")
+    sensitive = {
+        ".env", ".env.local", ".env.production", "secrets.json",
+        "credentials.json", "key.json", "keys.json", "id_rsa", "id_ed25519",
+    }
+    reserved = {"CON", "PRN", "AUX", "NUL"}
+    reserved.update(f"{prefix}{number}" for prefix in ("COM", "LPT") for number in range(1, 10))
+    invalid_windows = '<>:"|?*'
+    return not (
+        path.startswith("/") or "\\" in path or ":" in path
+        or any(ord(char) < 32 for char in path)
+        or any(
+            part in ("", ".", "..")
+            or any(ord(char) < 32 or char in invalid_windows for char in part)
+            or part.endswith((" ", "."))
+            or part.split(".", 1)[0].upper() in reserved
+            or part.casefold() in sensitive
+            or part.casefold().startswith(".env.")
+            or part.casefold().endswith((".pem", ".key", ".p12", ".pfx"))
+            for part in parts
+        )
+    )
+
+
 def _file_list(value, field: str) -> tuple[str, ...]:
     paths = _string_list(value, field, limit=50, item_limit=300)
-    for path in paths:
-        parts = path.split("/")
-        sensitive = {".env", ".env.local", ".env.production", "secrets.json", "credentials.json", "key.json", "keys.json", "id_rsa", "id_ed25519"}
-        if (path.startswith("/") or "\\" in path or ":" in path
-                or any(ord(char) < 32 for char in path)
-                or any(part in ("", ".", "..") for part in parts)
-                or any(part.casefold() in sensitive or part.casefold().startswith(".env.")
-                       or part.casefold().endswith((".pem", ".key", ".p12", ".pfx")) for part in parts)):
-            raise ValueError(f"{field} must contain safe, non-sensitive project-relative paths.")
+    if any(not _is_safe_project_path(path) for path in paths):
+        raise ValueError(f"{field} must contain safe, non-sensitive project-relative paths.")
     return paths
 
 
