@@ -4,6 +4,7 @@ const fs=require("node:fs");
 const {spawn}=require("node:child_process");
 const readline=require("node:readline");
 const {pathToFileURL}=require("node:url");
+const {serializeBackendRequest}=require("./backend_protocol.cjs");
 
 const dev=!app.isPackaged;
 let backend=null;
@@ -78,8 +79,7 @@ async function callBackend(method,args={}){
   if(nextId>=Number.MAX_SAFE_INTEGER)nextId=1;
   while(pending.has(nextId))nextId++;
   const id=nextId++;
-  const requestLine=JSON.stringify({id,method,args});
-  if(Buffer.byteLength(requestLine,"utf8")>1_000_000)throw new Error("Backend request exceeds the 1 MB limit.");
+  const requestLine=serializeBackendRequest(id,method,args);
   return new Promise((resolve,reject)=>{
     const timer=setTimeout(()=>{
       pending.delete(id);
