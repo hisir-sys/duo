@@ -20,7 +20,7 @@ IGNORED_DIRS = {
     ".terraform", ".vercel", ".supabase", ".npm",
 }
 SENSITIVE_NAMES = {
-    ".env", ".env.local", ".env.production", ".netrc", ".npmrc", ".pypirc",
+    ".env", ".envrc", ".env.local", ".env.production", ".netrc", ".npmrc", ".pypirc",
     ".dockercfg", ".git-credentials", "secrets.json", "credentials",
     "credentials.json", "credentials.db", "key.json", "keys.json",
     "id_rsa", "id_ed25519", "id_ecdsa", "id_dsa", "authorized_keys",
