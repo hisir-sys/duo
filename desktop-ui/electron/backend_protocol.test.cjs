@@ -168,3 +168,11 @@ test("measures backend argument limits in UTF-8 bytes", () => {
     /1 MB limit/,
   );
 });
+
+
+test("request serialization rejects invalid argument envelopes", () => {
+  assert.throws(() => serializeBackendRequest(1, "health", []), /plain object/);
+  const circular = {};
+  circular.self = circular;
+  assert.throws(() => serializeBackendRequest(1, "health", circular), /JSON serializable/);
+});
