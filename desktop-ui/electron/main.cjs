@@ -78,13 +78,15 @@ async function callBackend(method,args={}){
   if(nextId>=Number.MAX_SAFE_INTEGER)nextId=1;
   while(pending.has(nextId))nextId++;
   const id=nextId++;
+  const requestLine=JSON.stringify({id,method,args});
+  if(Buffer.byteLength(requestLine,"utf8")>1_000_000)throw new Error("Backend request exceeds the 1 MB limit.");
   return new Promise((resolve,reject)=>{
     const timer=setTimeout(()=>{
       pending.delete(id);
       reject(new Error("Backend request timed out. The operation may still finish; check its run history before retrying."));
     },15*60*1000);
     pending.set(id,{resolve,reject,timer});
-    backend.stdin.write(JSON.stringify({id,method,args})+"\n",error=>{
+    backend.stdin.write(requestLine+"\n",error=>{
       if(error){
         const item=pending.get(id);
         if(item){clearTimeout(item.timer);pending.delete(id);reject(error);}
