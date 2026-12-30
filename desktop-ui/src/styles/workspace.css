@@ -80,3 +80,8 @@
 @media(prefers-reduced-motion:reduce) { .workspace-file { transition:none; } }
 
 .workspace-inventory-note{margin:0 0 9px;padding:9px 11px;border:1px solid var(--border);border-radius:8px;background:var(--surface-muted);color:var(--muted);font-size:9px;line-height:1.5}
+
+.workspace-empty-state{display:grid;justify-items:center;gap:9px;margin-top:13px;padding:34px 20px;border:1px dashed var(--border);border-radius:var(--radius);background:var(--surface-muted);text-align:center}
+.workspace-empty-state .workspace-file-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--blue-soft);color:var(--blue)}
+.workspace-empty-state h2{margin:0;color:var(--text);font-size:13px;font-weight:650}
+.workspace-empty-state p{max-width:430px;margin:0;color:var(--muted);font-size:10px;line-height:1.6}
