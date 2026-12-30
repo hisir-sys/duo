@@ -103,3 +103,29 @@ test("rejects a completed line whose newline-inclusive size is too large", () =>
   consume(Buffer.from("1234\n"));
   assert.equal(overflowed, true);
 });
+
+
+test("rejects malformed UTF-8 backend output", () => {
+  let failure = "";
+  const lines = [];
+  const consume = createBoundedLineReader(100, line => lines.push(line), reason => {
+    failure = reason;
+  });
+  consume(Buffer.from([0x7b, 0x22, 0x76, 0x22, 0x3a, 0x22, 0xc3, 0x28, 0x22, 0x7d, 0x0a]));
+  assert.equal(failure, "invalid-utf8");
+  assert.deepEqual(lines, []);
+});
+
+test("accepts a multibyte UTF-8 sequence split across chunks", () => {
+  const lines = [];
+  let failure = "";
+  const consume = createBoundedLineReader(100, line => lines.push(line), reason => {
+    failure = reason;
+  });
+  const bytes = Buffer.from('{"value":"😀"}\n', "utf8");
+  const split = bytes.indexOf(0xf0) + 2;
+  consume(bytes.subarray(0, split));
+  consume(bytes.subarray(split));
+  assert.deepEqual(lines, ['{"value":"😀"}']);
+  assert.equal(failure, "");
+});
