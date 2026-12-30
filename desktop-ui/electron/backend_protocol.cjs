@@ -32,6 +32,7 @@ function serializeBackendArguments(args) {
 }
 
 function serializeBackendRequest(id, method, args) {
+  serializeBackendArguments(args);
   const serialized = JSON.stringify({ id, method, args });
   if (typeof serialized !== "string") {
     throw new Error("Backend request could not be serialized.");
