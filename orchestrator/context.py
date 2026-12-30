@@ -66,6 +66,8 @@ def redact_sensitive_text(value: str) -> str:
     return COMMON_TOKEN_RE.sub("[REDACTED TOKEN]", value)
 
 
+PRIVATE_SUFFIXES = {".pem", ".key", ".p12", ".pfx", ".p8", ".jks", ".keystore", ".kdbx", ".gpg", ".asc"}
+
 TEXT_SUFFIXES = {
     ".py", ".pyi", ".js", ".jsx", ".ts", ".tsx", ".json", ".toml",
     ".yaml", ".yml", ".md", ".rst", ".txt", ".ini", ".cfg", ".css",
@@ -114,8 +116,12 @@ def inspect_project(root) -> str:
                 continue
             try:
                 relative = path.relative_to(base).as_posix()
-                size = path.stat().st_size
+                file_stat = path.stat(follow_symlinks=False)
+                size = file_stat.st_size
             except (OSError, ValueError):
+                continue
+            # A benign-looking hard link can expose a credential file from elsewhere.
+            if file_stat.st_nlink > 1 or path.suffix.casefold() in PRIVATE_SUFFIXES:
                 continue
             if size > 2_000_000:
                 continue
