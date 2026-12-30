@@ -140,3 +140,31 @@ test("rejects a truncated UTF-8 sequence when the stream ends", () => {
   consume.finish();
   assert.equal(failure, "invalid-utf8");
 });
+
+
+test("accepts plain JSON backend arguments", () => {
+  assert.equal(serializeBackendArguments({ task: "build", count: 2 }), '{"task":"build","count":2}');
+  assert.equal(serializeBackendArguments(Object.assign(Object.create(null), { safe: true })), '{"safe":true}');
+});
+
+test("rejects non-plain backend argument values", () => {
+  for (const value of [null, [], "text", 7, new Date(), new Map()]) {
+    assert.throws(() => serializeBackendArguments(value), /plain object/);
+  }
+});
+
+test("rejects circular and non-serializable backend arguments", () => {
+  const circular = {};
+  circular.self = circular;
+  assert.throws(() => serializeBackendArguments(circular), /JSON serializable/);
+  assert.throws(() => serializeBackendArguments({
+    toJSON() { return undefined; },
+  }), /JSON serializable/);
+});
+
+test("measures backend argument limits in UTF-8 bytes", () => {
+  assert.throws(
+    () => serializeBackendArguments({ value: "😀".repeat(250_000) }),
+    /1 MB limit/,
+  );
+});
