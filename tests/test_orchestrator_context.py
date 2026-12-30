@@ -210,6 +210,20 @@ def test_project_context_redacts_database_connection_url_credentials():
     assert "postgresql://app:[REDACTED]@db.example.test:5432/app" in redacted
 
 
+def test_project_context_redacts_mongodb_srv_credentials():
+    source = "MONGO_URL=mongodb+srv://service:" + "mongo-password" + "@cluster.example.test/db"
+    redacted = context_module.redact_sensitive_text(source)
+    assert "mongo-password" not in redacted
+    assert "mongodb+srv://service:[REDACTED]@cluster.example.test/db" in redacted
+
+
+def test_project_context_redacts_ssh_url_credentials():
+    source = "REMOTE=ssh://deploy:" + "ssh-password" + "@host.example.test/repo"
+    redacted = context_module.redact_sensitive_text(source)
+    assert "ssh-password" not in redacted
+    assert "ssh://deploy:[REDACTED]@host.example.test/repo" in redacted
+
+
 def test_project_context_preserves_nonsecret_environment_lookups():
     source = 'api_key = os.environ.get("API_KEY")\npassword = load_password()\n'
     assert context_module.redact_sensitive_text(source) == source
