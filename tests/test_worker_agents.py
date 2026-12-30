@@ -84,7 +84,7 @@ def test_worker_rejects_case_variant_duplicate_artifact_paths(tmp_path):
                   project_context="", prior_results=(), workspace=tmp_path)
 
 
-@pytest.mark.parametrize("path", ["CON", "src/NUL.txt", "src/trailing. ", "src/invalid\x00name.py"])
+@pytest.mark.parametrize("path", ["CON", "src/NUL.txt", "src/trailing. ", "src/invalid\x00name.py", "src/file:stream.py", "src/bad<name>.py", "src/question?.py"])
 def test_artifact_path_rejects_invalid_windows_names(tmp_path, path):
     with pytest.raises(ValueError, match="invalid Windows filename"):
         _safe_artifact_path(tmp_path, path)
