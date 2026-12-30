@@ -114,7 +114,7 @@ def _safe_artifact_path(root: Path, relative: str) -> Path:
     if candidate.is_absolute() or candidate.drive or PureWindowsPath(normalized).drive or PureWindowsPath(normalized).is_absolute() or not candidate.parts:
         raise ValueError("Generated artifact path must be relative.")
     reserved = {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)), *(f"LPT{i}" for i in range(1, 10))}
-    if any(any(ord(char) < 32 for char in part)
+    if any(any(ord(char) < 32 or char in '<>:"|?*' for char in part)
            or part.endswith((" ", "."))
            or part.split(".", 1)[0].upper() in reserved
            for part in candidate.parts):
