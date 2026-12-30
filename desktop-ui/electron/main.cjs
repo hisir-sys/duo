@@ -69,9 +69,14 @@ function startBackend(){
     clearTimeout(item.timer);
     if(message.ok)item.resolve(message.result);
     else item.reject(new Error(message.error||"Backend request failed."));
-  },()=>{
-    console.error("[DuoAI] Python backend response exceeded the 8 MB protocol limit.");
-    rejectPending("Python backend sent an oversized response.");
+  },reason=>{
+    const invalidEncoding=reason==="invalid-utf8";
+    console.error(invalidEncoding
+      ? "[DuoAI] Python backend sent invalid UTF-8 protocol output."
+      : "[DuoAI] Python backend response exceeded the 8 MB protocol limit.");
+    rejectPending(invalidEncoding
+      ? "Python backend sent invalid UTF-8 output."
+      : "Python backend sent an oversized response.");
     child.kill();
   });
   child.stdout.on("data",consumeResponseChunk);
