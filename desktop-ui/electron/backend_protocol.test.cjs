@@ -129,3 +129,14 @@ test("accepts a multibyte UTF-8 sequence split across chunks", () => {
   assert.deepEqual(lines, ['{"value":"😀"}']);
   assert.equal(failure, "");
 });
+
+
+test("rejects a truncated UTF-8 sequence when the stream ends", () => {
+  let failure = "";
+  const consume = createBoundedLineReader(100, () => {}, reason => {
+    failure = reason;
+  });
+  consume(Buffer.from([0x7b, 0x22, 0x76, 0x22, 0x3a, 0x22, 0xc3]));
+  consume.finish();
+  assert.equal(failure, "invalid-utf8");
+});
