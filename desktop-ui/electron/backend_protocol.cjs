@@ -15,7 +15,7 @@ function serializeBackendRequest(id, method, args) {
 }
 
 
-const { StringDecoder } = require("node:string_decoder");
+const { TextDecoder } = require("node:util");
 
 function createBoundedLineReader(maxLineBytes, onLine, onOverflow) {
   if (!Number.isSafeInteger(maxLineBytes) || maxLineBytes < 1) {
@@ -25,15 +25,15 @@ function createBoundedLineReader(maxLineBytes, onLine, onOverflow) {
     throw new TypeError("Line reader callbacks are required.");
   }
 
-  const decoder = new StringDecoder("utf8");
+  const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
   let pending = "";
   let stopped = false;
 
-  function overflow() {
+  function fail(reason) {
     if (stopped) return;
     stopped = true;
     pending = "";
-    onOverflow();
+    onOverflow(reason);
   }
 
   return function consume(chunk) {
@@ -42,13 +42,18 @@ function createBoundedLineReader(maxLineBytes, onLine, onOverflow) {
       throw new TypeError("Line reader chunks must be Buffers.");
     }
 
-    pending += decoder.write(chunk);
+    try {
+      pending += decoder.decode(chunk, { stream: true });
+    } catch {
+      fail("invalid-utf8");
+      return;
+    }
     let newline;
     while ((newline = pending.indexOf("\n")) !== -1) {
       const line = pending.slice(0, newline);
       pending = pending.slice(newline + 1);
       if (Buffer.byteLength(line, "utf8") + 1 > maxLineBytes) {
-        overflow();
+        fail("oversized");
         return;
       }
       onLine(line);
@@ -56,7 +61,7 @@ function createBoundedLineReader(maxLineBytes, onLine, onOverflow) {
     }
 
     if (Buffer.byteLength(pending, "utf8") >= maxLineBytes) {
-      overflow();
+      fail("oversized");
     }
   };
 }
