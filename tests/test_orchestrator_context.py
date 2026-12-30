@@ -105,7 +105,7 @@ def test_inspect_project_bounds_context_size(tmp_path):
 
 
 def test_inspect_project_excludes_common_credential_directories(tmp_path):
-    for dirname in [".ssh", ".aws", ".azure", ".gnupg", ".kube", ".docker", ".terraform", ".vercel", ".supabase", ".npm"]:
+    for dirname in [".ssh", ".aws", ".azure", ".gnupg", ".kube", ".docker", ".terraform", ".vercel", ".supabase", ".npm", ".pulumi"]:
         folder = tmp_path / dirname
         folder.mkdir()
         (folder / "config.json").write_text("credential-value", encoding="utf-8")
@@ -263,3 +263,16 @@ def test_inspect_project_excludes_hard_linked_files(tmp_path):
     assert "safe.py" in context
     assert "ordinary-notes.txt" not in context
     assert "external credential material" not in context
+
+
+def test_inspect_project_excludes_infrastructure_state_files(tmp_path):
+    private_files = ["terraform.tfstate", "prod.tfstate", "terraform.tfstate.backup", "Pulumi.production.yaml"]
+    for name in private_files:
+        (tmp_path / name).write_text("infrastructure-secret-value", encoding="utf-8")
+    (tmp_path / "main.tf").write_text('resource "example" "safe" {}', encoding="utf-8")
+
+    context = inspect_project(tmp_path)
+    assert "main.tf" in context
+    for name in private_files:
+        assert name not in context
+    assert "infrastructure-secret-value" not in context
