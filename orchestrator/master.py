@@ -91,6 +91,7 @@ def _is_safe_project_path(path: str) -> bool:
     }
     reserved = {"CON", "PRN", "AUX", "NUL"}
     reserved.update(f"{prefix}{number}" for prefix in ("COM", "LPT") for number in range(1, 10))
+    reserved.update(f"{prefix}{number}" for prefix in ("COM", "LPT") for number in "¹²³")
     invalid_windows = '<>:"|?*'
     return not (
         path.startswith("/") or "\\" in path or ":" in path
