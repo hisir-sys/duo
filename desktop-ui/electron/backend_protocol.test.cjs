@@ -5,6 +5,7 @@ const assert = require("node:assert/strict");
 const {
   MAX_BACKEND_REQUEST_BYTES,
   serializeBackendRequest,
+  serializeBackendArguments,
   createBoundedLineReader,
 } = require("./backend_protocol.cjs");
 
