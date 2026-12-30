@@ -203,6 +203,13 @@ def test_project_context_redacts_credentials_embedded_in_urls():
     assert "https://build:[REDACTED]@packages.example.test/simple" in redacted
 
 
+def test_project_context_redacts_database_connection_url_credentials():
+    source = "DATABASE_URL=postgresql://app:" + "db-password" + "@db.example.test:5432/app"
+    redacted = context_module.redact_sensitive_text(source)
+    assert "db-password" not in redacted
+    assert "postgresql://app:[REDACTED]@db.example.test:5432/app" in redacted
+
+
 def test_project_context_preserves_nonsecret_environment_lookups():
     source = 'api_key = os.environ.get("API_KEY")\npassword = load_password()\n'
     assert context_module.redact_sensitive_text(source) == source
