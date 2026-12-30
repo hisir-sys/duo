@@ -1660,3 +1660,68 @@ def test_bridge_response_fallback_escapes_lone_surrogate_request_id():
     response = json.loads(encoded)
     assert response["id"] == value
     assert response["ok"] is False
+
+
+
+@pytest.mark.parametrize("relative", ["CON.txt", "src/bad:name.py", "src/trailing./file.py"])
+def test_proposal_apply_rejects_cross_platform_invalid_paths(tmp_path, monkeypatch, relative):
+    import core
+
+    run_id = "e" * 32
+    task_id = "coding_task"
+    work = tmp_path / "duo-work"
+    run_dir = work / "adhoc" / "agents" / run_id
+    task_dir = run_dir / task_id
+    proposal = task_dir / "proposals" / Path(relative)
+    proposal.parent.mkdir(parents=True)
+    proposal.write_text("new", encoding="utf-8")
+    (run_dir / "run.json").write_text(json.dumps({
+        "run_id": run_id,
+        "results": [{
+            "task_id": task_id, "role": "coding", "status": "completed",
+            "workspace": str(task_dir),
+            "artifacts": ["proposals/" + relative],
+        }],
+    }), encoding="utf-8")
+    monkeypatch.setattr(core, "WORK", work)
+    monkeypatch.setattr(core, "list_projects", lambda: [])
+    project = tmp_path / "selected-project"
+    project.mkdir()
+
+    with pytest.raises(ValueError, match="Unsafe proposed file path"):
+        bridge.dispatch("proposals.apply", {
+            "run_id": run_id, "task_id": task_id, "project_root": str(project),
+        })
+    assert not (project / Path(relative)).exists()
+
+
+@pytest.mark.parametrize("relative", ["NUL.log", "src/bad?name.py", "src/trailing./file.py"])
+def test_proposal_rollback_rejects_cross_platform_invalid_paths(tmp_path, monkeypatch, relative):
+    import core
+
+    run_id = "f" * 32
+    task_id = "coding_task"
+    work = tmp_path / "duo-work"
+    run_dir = work / "adhoc" / "agents" / run_id
+    task_dir = run_dir / task_id
+    task_dir.mkdir(parents=True)
+    (run_dir / "run.json").write_text(json.dumps({
+        "run_id": run_id,
+        "results": [{
+            "task_id": task_id, "role": "coding",
+            "workspace": str(task_dir),
+        }],
+    }), encoding="utf-8")
+    (task_dir / "applied.json").write_text(json.dumps({
+        "project_root": str(tmp_path / "selected-project"),
+        "files": [{"path": relative, "existed_before": False, "backup": None}],
+    }), encoding="utf-8")
+    monkeypatch.setattr(core, "WORK", work)
+    monkeypatch.setattr(core, "list_projects", lambda: [])
+    project = tmp_path / "selected-project"
+    project.mkdir()
+
+    with pytest.raises(ValueError, match="Unsafe rollback path"):
+        bridge.dispatch("proposals.rollback", {
+            "run_id": run_id, "task_id": task_id, "project_root": str(project),
+        })
