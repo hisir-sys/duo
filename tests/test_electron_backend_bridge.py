@@ -1470,6 +1470,41 @@ def test_proposal_rollback_rejects_non_object_manifest(tmp_path, monkeypatch):
         })
 
 
+def test_proposal_apply_refuses_to_replace_existing_rollback_manifest(tmp_path, monkeypatch):
+    import core
+
+    run_id = "a" * 32
+    task_id = "coding_task"
+    work = tmp_path / "duo-work"
+    run_dir = work / "adhoc" / "agents" / run_id
+    task_dir = run_dir / task_id
+    proposal = task_dir / "proposals" / "app.py"
+    proposal.parent.mkdir(parents=True)
+    proposal.write_text("new proposal", encoding="utf-8")
+    manifest = task_dir / "applied.json"
+    manifest.write_text('{"original":"rollback data"}', encoding="utf-8")
+    (run_dir / "run.json").write_text(json.dumps({
+        "run_id": run_id,
+        "results": [{
+            "task_id": task_id, "role": "coding", "status": "completed",
+            "workspace": str(task_dir), "artifacts": ["proposals/app.py"],
+        }],
+    }), encoding="utf-8")
+    monkeypatch.setattr(core, "WORK", work)
+    monkeypatch.setattr(core, "list_projects", lambda: [])
+    project = tmp_path / "selected-project"
+    project.mkdir()
+    target = project / "app.py"
+    target.write_text("current project content", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="already been applied"):
+        bridge.dispatch("proposals.apply", {
+            "run_id": run_id, "task_id": task_id, "project_root": str(project),
+        })
+    assert target.read_text(encoding="utf-8") == "current project content"
+    assert manifest.read_text(encoding="utf-8") == '{"original":"rollback data"}'
+
+
 def test_proposal_apply_rejects_symlinked_backup_directory(tmp_path, monkeypatch):
     import core
 
