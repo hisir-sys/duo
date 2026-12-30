@@ -56,11 +56,26 @@ function AgentsScreen({ query }: { query: string }) {
   const [liveRuns,setLiveRuns] = useState<any[]>([]);
   useEffect(()=>{
     let active=true;
-    const refresh=()=>Promise.all([window.duoDesktop.backend.invoke("health"),window.duoDesktop.backend.invoke("runs.list_all")])
-      .then(([health,runData])=>{if(!active)return;setBackendHealth(health);setLiveRuns(runData.runs||[]);})
-      .catch(()=>{if(active){setBackendHealth({ok:false});setLiveRuns([]);}});
-    refresh();
-    const timer=window.setInterval(refresh,15000);
+    let inFlight=false;
+    const refresh=async()=>{
+      if(inFlight)return;
+      inFlight=true;
+      try{
+        const [health,runData]=await Promise.all([
+          window.duoDesktop.backend.invoke("health"),
+          window.duoDesktop.backend.invoke("runs.list_all")
+        ]);
+        if(!active)return;
+        setBackendHealth(health);
+        setLiveRuns(Array.isArray(runData?.runs)?runData.runs:[]);
+      }catch{
+        if(active){setBackendHealth({ok:false});setLiveRuns([]);}
+      }finally{
+        inFlight=false;
+      }
+    };
+    void refresh();
+    const timer=window.setInterval(()=>{void refresh();},15000);
     return ()=>{active=false;window.clearInterval(timer);};
   },[]);
   const filters = ["All profiles", "Coordination", "Build", "Quality", "Research"];
