@@ -1730,7 +1730,7 @@ def test_run_history_rejects_integers_outside_javascript_safe_range():
     huge = 10 ** 10000
     run = {
         "run_id": "a" * 32,
-        "created_at": 1,
+        "created_at": huge,
         "completed": huge,
         "failed": huge,
         "blocked": huge,
@@ -1740,6 +1740,7 @@ def test_run_history_rejects_integers_outside_javascript_safe_range():
         "results": [{"duration_ms": huge}],
     }
     compact = bridge._compact_run_history_item(run, "adhoc")
+    assert compact["created_at"] is None
     assert compact["completed"] == 0
     assert compact["failed"] == 0
     assert compact["blocked"] == 0
@@ -1754,4 +1755,5 @@ def test_run_history_rejects_integers_outside_javascript_safe_range():
     assert full["blocked"] == 0
     assert full["task_count"] == 0
     assert full["duration_ms"] is None
+    assert full["results"][0]["duration_ms"] is None
     assert full["plan_schema_version"] == bridge.MASTER_PLAN_SCHEMA_VERSION
