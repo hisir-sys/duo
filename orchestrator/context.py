@@ -36,7 +36,7 @@ SECRET_ASSIGNMENT_BARE_RE = re.compile(
 )
 BASIC_TOKEN_RE = re.compile(r'(?i)(\bBasic\s+)[A-Za-z0-9+/=]{16,}')
 URL_CREDENTIAL_RE = re.compile(
-    r'(?i)((?:https?|ftp|ssh|postgres(?:ql)?|mongodb(?:\\+srv)?|redis)://[^:/\\s@]+:)[^@\\s/]+(@)'
+    r'(?i)((?:https?|ftp|ssh|postgres(?:ql)?|mongodb(?:\+srv)?|redis)://[^:/\s@]+:)[^@\s/]+(@)'
 )
 JWT_RE = re.compile(r'\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b')
 COMMON_TOKEN_RE = re.compile(
