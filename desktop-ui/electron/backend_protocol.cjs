@@ -2,6 +2,35 @@
 
 const MAX_BACKEND_REQUEST_BYTES = 1_000_000;
 
+function serializeBackendArguments(args) {
+  if (args === null || typeof args !== "object" || Array.isArray(args)) {
+    throw new TypeError("Backend arguments must be a plain object.");
+  }
+  let prototype;
+  try {
+    prototype = Object.getPrototypeOf(args);
+  } catch {
+    throw new TypeError("Backend arguments must be a plain object.");
+  }
+  if (prototype !== Object.prototype && prototype !== null) {
+    throw new TypeError("Backend arguments must be a plain object.");
+  }
+
+  let serialized;
+  try {
+    serialized = JSON.stringify(args);
+  } catch {
+    throw new Error("Backend arguments must be JSON serializable.");
+  }
+  if (typeof serialized !== "string") {
+    throw new Error("Backend arguments must be JSON serializable.");
+  }
+  if (Buffer.byteLength(serialized, "utf8") > MAX_BACKEND_REQUEST_BYTES) {
+    throw new Error("Backend arguments exceed the 1 MB limit.");
+  }
+  return serialized;
+}
+
 function serializeBackendRequest(id, method, args) {
   const serialized = JSON.stringify({ id, method, args });
   if (typeof serialized !== "string") {
