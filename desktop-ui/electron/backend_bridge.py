@@ -135,18 +135,18 @@ def _compact_run_history_item(item, project_id):
     goal = item.get("goal", "")
     status = item.get("status", "unknown")
     master_provider = item.get("master_provider", "")
-    run_started_at = item.get("started_at")
-    run_completed_at = item.get("completed_at")
-    for name, value in (("started_at", run_started_at), ("completed_at", run_completed_at)):
+    def timestamp(value):
         try:
-            valid = not isinstance(value, bool) and isinstance(value, (int, float)) and math.isfinite(value)
+            if (isinstance(value, bool) or not isinstance(value, (int, float))
+                    or not math.isfinite(value)):
+                return None
+            return value
         except (OverflowError, TypeError, ValueError):
-            valid = False
-        if not valid:
-            if name == "started_at":
-                run_started_at = None
-            else:
-                run_completed_at = None
+            return None
+
+    run_created_at = timestamp(item.get("created_at", 0))
+    run_started_at = timestamp(item.get("started_at"))
+    run_completed_at = timestamp(item.get("completed_at"))
     run_duration_ms = item.get("duration_ms")
     if (isinstance(run_duration_ms, bool) or not isinstance(run_duration_ms, int)
             or not 0 <= run_duration_ms <= MAX_SAFE_JSON_INTEGER):
@@ -162,7 +162,7 @@ def _compact_run_history_item(item, project_id):
         "completed": count("completed"),
         "failed": count("failed"),
         "blocked": count("blocked"),
-        "created_at": item.get("created_at", 0),
+        "created_at": run_created_at,
         "started_at": run_started_at,
         "completed_at": run_completed_at,
         "duration_ms": run_duration_ms,
