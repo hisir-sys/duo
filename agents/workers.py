@@ -23,8 +23,8 @@ from orchestrator.master import MASTER_PLAN_SCHEMA_VERSION, MAX_INSTRUCTIONS, MA
 MAX_OUTPUT_CHARS = 100_000
 MAX_PRIOR_CONTEXT_CHARS = 24_000
 MAX_ARTIFACTS = 30
-MAX_ARTIFACT_CHARS = 1_000_000
-MAX_TOTAL_ARTIFACT_CHARS = 5_000_000
+MAX_ARTIFACT_BYTES = 1_000_000
+MAX_TOTAL_ARTIFACT_BYTES = 5_000_000
 MAX_PARALLEL_WORKERS = 3
 MAX_PARALLEL_PER_PROVIDER = 2
 MAX_WORKER_ATTEMPTS = 2
@@ -124,8 +124,15 @@ def _safe_artifact_path(root: Path, relative: str) -> Path:
            or part.split(".", 1)[0].upper() in reserved
            for part in candidate.parts):
         raise ValueError("Generated artifact path contains an invalid Windows filename.")
-    sensitive = {".env", ".env.local", ".env.production", "secrets.json", "credentials.json", "key.json", "keys.json", "id_rsa", "id_ed25519"}
-    if any(part.casefold() in sensitive or part.casefold().startswith(".env.")
+    sensitive = {
+        ".env", ".env.local", ".env.production", ".npmrc", ".pypirc", ".netrc",
+        "secrets.json", "credentials", "credentials.json", "credentials.db",
+        "key.json", "keys.json", "token", "token.json", "auth.json",
+        "service-account.json", "id_rsa", "id_ed25519", "authorized_keys",
+    }
+    sensitive_directories = {".ssh", ".aws", ".azure", ".gnupg", ".kube", ".docker"}
+    if any(part.casefold() in sensitive or part.casefold() in sensitive_directories
+           or part.casefold().startswith(".env.")
            or part.casefold().endswith((".pem", ".key", ".p12", ".pfx")) for part in candidate.parts):
         raise ValueError("Generated artifact path cannot target sensitive files.")
     resolved_root = root.resolve()
@@ -155,11 +162,15 @@ def _save_artifacts(output: str, workspace: Path) -> tuple[str, ...]:
             content = content[:-2]
         elif content.endswith("\n"):
             content = content[:-1]
-        if len(content) > MAX_ARTIFACT_CHARS:
-            raise ValueError("A proposed file exceeds the 1 MB limit.")
-        total += len(content)
-        if total > MAX_TOTAL_ARTIFACT_CHARS:
-            raise ValueError("Proposed files exceed the 5 MB total limit.")
+        try:
+            content_bytes = content.encode("utf-8")
+        except UnicodeEncodeError as exc:
+            raise ValueError("A proposed file contains text that cannot be encoded as UTF-8.") from exc
+        if len(content_bytes) > MAX_ARTIFACT_BYTES:
+            raise ValueError("A proposed file exceeds the 1 MB UTF-8 byte limit.")
+        total += len(content_bytes)
+        if total > MAX_TOTAL_ARTIFACT_BYTES:
+            raise ValueError("Proposed files exceed the 5 MB total UTF-8 byte limit.")
         path = _safe_artifact_path(workspace / "proposals", relative)
         normalized_path = relative.strip().replace("\\", "/").casefold()
         if normalized_path in seen:
