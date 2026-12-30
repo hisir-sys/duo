@@ -80,6 +80,7 @@ function startBackend(){
     child.kill();
   });
   child.stdout.on("data",consumeResponseChunk);
+  child.stdout.on("end",()=>consumeResponseChunk.finish());
   child.stderr.on("data",data=>console.warn("[DuoAI Python]",String(data).slice(0,2000)));
   child.stdin.on("error",error=>rejectPending("Python backend input stream failed: "+error.message));
   child.on("exit",(code,signal)=>{
