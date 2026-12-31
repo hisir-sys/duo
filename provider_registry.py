@@ -27,11 +27,17 @@ def is_valid_model_id(value: object) -> bool:
     """Return whether a provider model identifier is safe to persist and send."""
     import re
 
-    return (
-        isinstance(value, str)
-        and 1 <= len(value) <= 200
-        and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]*", value) is not None
-    )
+    if not isinstance(value, str) or not 1 <= len(value) <= 200:
+        return False
+    if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]*", value) is None:
+        return False
+    # Provider namespaces use single slashes (for example, "meta-llama/model").
+    # Reject empty or traversal-like namespace segments before persisting an ID.
+    if "//" in value or value.endswith(("/", ":")):
+        return False
+    if any(segment in {".", ".."} for segment in value.split("/")):
+        return False
+    return True
 
 
 PROVIDERS: Mapping[str, ProviderSpec] = MappingProxyType({
