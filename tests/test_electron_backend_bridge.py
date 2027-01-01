@@ -1845,3 +1845,26 @@ def test_full_run_ignores_symlinked_applied_manifest(tmp_path):
 
     assert restored["results"][0]["proposal_applied"] is False
     assert restored["results"][0]["applied_project_root"] == ""
+
+
+
+@pytest.mark.parametrize("malformed_results", [None, 7, {"task": "value"}])
+def test_runs_list_normalizes_non_list_results(tmp_path, monkeypatch, malformed_results):
+    import core
+
+    run_id = "9" * 32
+    agents = tmp_path / "work" / "adhoc" / "agents"
+    run_dir = agents / run_id
+    run_dir.mkdir(parents=True)
+    (run_dir / "run.json").write_text(json.dumps({
+        "run_id": run_id,
+        "created_at": 100,
+        "results": malformed_results,
+    }), encoding="utf-8")
+
+    monkeypatch.setattr(core, "WORK", tmp_path / "work")
+    runs = bridge.dispatch("runs.list", {"project_id": "adhoc"})["runs"]
+
+    assert len(runs) == 1
+    assert runs[0]["run_id"] == run_id
+    assert runs[0]["results"] == []
