@@ -1,6 +1,7 @@
 """Read-only, bounded project context collection for the Master Orchestrator."""
 import os
 import re
+import stat
 from pathlib import Path
 
 MAX_FILES = 120
@@ -127,8 +128,9 @@ def inspect_project(root) -> str:
                 size = file_stat.st_size
             except (OSError, ValueError):
                 continue
-            # A benign-looking hard link can expose a credential file from elsewhere.
-            if file_stat.st_nlink > 1 or path.suffix.casefold() in PRIVATE_SUFFIXES:
+            # Only ordinary, single-link files are safe to inventory. In particular,
+            # opening a FIFO can otherwise block the entire context scan indefinitely.
+            if not stat.S_ISREG(file_stat.st_mode) or file_stat.st_nlink > 1:
                 continue
             if size > 2_000_000:
                 continue
@@ -137,9 +139,15 @@ def inspect_project(root) -> str:
             if path.suffix.lower() not in TEXT_SUFFIXES or total_chars >= MAX_TOTAL_CHARS:
                 continue
             try:
-                if path.is_symlink():
-                    continue
-                with path.open("r", encoding="utf-8") as handle:
+                # O_NOFOLLOW closes the symlink-swap window between the lstat above
+                # and opening the file. O_NONBLOCK prevents special-file hangs on
+                # platforms that expose it; fstat below still requires a regular file.
+                flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+                descriptor = os.open(path, flags)
+                with os.fdopen(descriptor, "r", encoding="utf-8") as handle:
+                    opened_stat = os.fstat(handle.fileno())
+                    if not stat.S_ISREG(opened_stat.st_mode) or opened_stat.st_nlink > 1:
+                        continue
                     text = redact_sensitive_text(handle.read(MAX_FILE_CHARS + 1))
             except (OSError, UnicodeError):
                 continue
