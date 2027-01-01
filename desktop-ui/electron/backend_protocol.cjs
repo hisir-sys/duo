@@ -32,15 +32,22 @@ function serializeBackendArguments(args) {
 }
 
 function serializeBackendRequest(id, method, args) {
+  if (typeof id === "boolean" ||
+      !(typeof id === "string" || Number.isSafeInteger(id))) {
+    throw new TypeError("Backend request id must be a string or safe integer.");
+  }
+  if (typeof id === "string" &&
+      (id.trim().length === 0 || id.length > 128 || /[\\x00-\\x1f\\x7f]/.test(id))) {
+    throw new TypeError("Backend request id must be non-empty printable text of at most 128 characters.");
+  }
+  if (typeof method !== "string" || method.trim().length === 0 ||
+      method.length > 128 || /[\\x00-\\x1f\\x7f]/.test(method)) {
+    throw new TypeError("Backend method must be non-empty printable text of at most 128 characters.");
+  }
   // Serialize arguments exactly once: JSON.stringify can invoke getters and
   // toJSON hooks, so validating one snapshot and sending another is unsafe.
   const serializedArgs = serializeBackendArguments(args);
-  const serializedId = JSON.stringify(id);
-  const serializedMethod = JSON.stringify(method);
-  if (typeof serializedId !== "string" || typeof serializedMethod !== "string") {
-    throw new Error("Backend request could not be serialized.");
-  }
-  const serialized = `{"id":${serializedId},"method":${serializedMethod},"args":${serializedArgs}}`;
+  const serialized = `{"id":${JSON.stringify(id)},"method":${JSON.stringify(method)},"args":${serializedArgs}}`;
   // Python reads the terminating newline as part of the protocol line.
   if (Buffer.byteLength(serialized, "utf8") + 1 > MAX_BACKEND_REQUEST_BYTES) {
     throw new Error("Backend request exceeds the 1 MB limit.");
