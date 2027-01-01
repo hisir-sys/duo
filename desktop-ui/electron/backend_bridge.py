@@ -82,6 +82,8 @@ def _run_project_ids():
 def _compact_run_history_item(item, project_id):
     """Keep dashboard history bounded and safe for renderer consumption."""
     results = item.get("results", [])
+    if not isinstance(results, list):
+        results = []
     compact_results = []
     for result in results[:200]:
         if not isinstance(result, dict):
