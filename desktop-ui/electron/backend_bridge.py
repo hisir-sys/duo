@@ -325,7 +325,7 @@ def _list_runs(project_id):
                     continue
                 results = data.get("results", [])
                 if not isinstance(results, list):
-                    continue
+                    data["results"] = []
                 created_at = data.get("created_at")
                 if (
                     isinstance(created_at, bool)
