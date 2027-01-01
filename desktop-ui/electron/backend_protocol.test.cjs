@@ -18,6 +18,25 @@ test("serializes a valid request envelope", () => {
   });
 });
 
+test("serializes getter-backed request arguments only once", () => {
+  let reads = 0;
+  const args = {
+    get value() {
+      reads += 1;
+      return "stable";
+    },
+  };
+
+  const line = serializeBackendRequest(9, "health", args);
+
+  assert.deepEqual(JSON.parse(line), {
+    id: 9,
+    method: "health",
+    args: { value: "stable" },
+  });
+  assert.equal(reads, 1);
+});
+
 test("measures the complete request envelope in UTF-8 bytes", () => {
   const args = { value: "x".repeat(MAX_BACKEND_REQUEST_BYTES - 32) };
   const argsBytes = Buffer.byteLength(JSON.stringify(args), "utf8");
