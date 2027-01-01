@@ -37,11 +37,11 @@ function serializeBackendRequest(id, method, args) {
     throw new TypeError("Backend request id must be a string or safe integer.");
   }
   if (typeof id === "string" &&
-      (id.trim().length === 0 || id.length > 128 || /[\\x00-\\x1f\\x7f]/.test(id))) {
+      (id.trim().length === 0 || id.length > 128 || /[\x00-\x1f\x7f]/.test(id))) {
     throw new TypeError("Backend request id must be non-empty printable text of at most 128 characters.");
   }
   if (typeof method !== "string" || method.trim().length === 0 ||
-      method.length > 128 || /[\\x00-\\x1f\\x7f]/.test(method)) {
+      method.length > 128 || /[\x00-\x1f\x7f]/.test(method)) {
     throw new TypeError("Backend method must be non-empty printable text of at most 128 characters.");
   }
   // Serialize arguments exactly once: JSON.stringify can invoke getters and

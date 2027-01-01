@@ -19,14 +19,21 @@ test("serializes a valid request envelope", () => {
 });
 
 test("rejects request ids that Python cannot safely accept", () => {
-  for (const id of [true, 1.5, Number.NaN, Number.MAX_SAFE_INTEGER + 1, "", "x".repeat(129), "bad\\nvalue"]) {
+  for (const id of [true, 1.5, Number.NaN, Number.MAX_SAFE_INTEGER + 1, "", "x".repeat(129), "bad\nvalue"]) {
     assert.throws(() => serializeBackendRequest(id, "health", {}), /request id/);
   }
 });
 
 test("rejects invalid backend method names before serialization", () => {
-  for (const method of [null, "", "   ", "x".repeat(129), "bad\\nmethod"]) {
+  for (const method of [null, "", "   ", "x".repeat(129), "bad\nmethod"]) {
     assert.throws(() => serializeBackendRequest(1, method, {}), /Backend method/);
+  }
+});
+
+test("rejects ASCII control characters in request ids and methods", () => {
+  for (const value of ["line\nbreak", "tab\tvalue", "nul\0byte", "delete\u007f"]) {
+    assert.throws(() => serializeBackendRequest(value, "health", {}), /request id/);
+    assert.throws(() => serializeBackendRequest(1, value, {}), /Backend method/);
   }
 });
 
