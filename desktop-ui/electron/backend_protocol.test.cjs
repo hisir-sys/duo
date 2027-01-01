@@ -18,6 +18,18 @@ test("serializes a valid request envelope", () => {
   });
 });
 
+test("rejects request ids that Python cannot safely accept", () => {
+  for (const id of [true, 1.5, Number.NaN, Number.MAX_SAFE_INTEGER + 1, "", "x".repeat(129), "bad\\nvalue"]) {
+    assert.throws(() => serializeBackendRequest(id, "health", {}), /request id/);
+  }
+});
+
+test("rejects invalid backend method names before serialization", () => {
+  for (const method of [null, "", "   ", "x".repeat(129), "bad\\nmethod"]) {
+    assert.throws(() => serializeBackendRequest(1, method, {}), /Backend method/);
+  }
+});
+
 test("serializes getter-backed request arguments only once", () => {
   let reads = 0;
   const args = {
