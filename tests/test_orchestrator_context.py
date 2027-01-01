@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 import pytest
@@ -68,6 +69,24 @@ def test_inspect_project_ignores_symlinked_files(tmp_path):
     assert "linked.py" not in context
     assert "external content" not in context
 
+
+
+
+def test_inspect_project_skips_fifo_without_blocking(tmp_path):
+    if not hasattr(os, "mkfifo"):
+        pytest.skip("Named pipes are unavailable on this platform.")
+    fifo = tmp_path / "stream.py"
+    try:
+        os.mkfifo(fifo)
+    except OSError:
+        pytest.skip("Named pipes cannot be created in this environment.")
+    (tmp_path / "safe.py").write_text("local source", encoding="utf-8")
+
+    context = inspect_project(tmp_path)
+
+    assert "safe.py" in context
+    assert "stream.py" not in context
+    assert "local source" in context
 
 def test_inspect_project_rejects_non_directory(tmp_path):
     file_path = tmp_path / "file.txt"
