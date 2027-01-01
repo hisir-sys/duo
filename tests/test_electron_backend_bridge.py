@@ -981,7 +981,7 @@ def test_workspace_read_rejects_sensitive_files(tmp_path):
         })
 
 
-def test_runs_list_skips_malformed_records_and_normalizes_timestamps(tmp_path, monkeypatch):
+def test_runs_list_skips_invalid_records_and_normalizes_timestamps_and_results(tmp_path, monkeypatch):
     import core
 
     agents = tmp_path / "work" / "adhoc" / "agents"
@@ -1000,7 +1000,9 @@ def test_runs_list_skips_malformed_records_and_normalizes_timestamps(tmp_path, m
     monkeypatch.setattr(core, "WORK", tmp_path / "work")
     result = bridge.dispatch("runs.list", {"project_id": "adhoc"})["runs"]
 
-    assert {item["run_id"] for item in result} == {"a" * 32, "b" * 32, "c" * 32}
+    assert {item["run_id"] for item in result} == {"a" * 32, "b" * 32, "c" * 32, "d" * 32}
+    normalized = next(item for item in result if item["run_id"] == "d" * 32)
+    assert normalized["results"] == []
     timestamps = [item["created_at"] for item in result]
     assert all(isinstance(value, (int, float)) for value in timestamps)
     assert all(value == value for value in timestamps)
