@@ -1,5 +1,7 @@
 # DuoAI
 
+[![DuoAI CI](https://github.com/hisir-sys/duo/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/hisir-sys/duo/actions/workflows/build.yml)
+
 DuoAI is a desktop workspace for coordinating AI-assisted project work. The repository contains the Python desktop application and the newer Electron-based **DuoAI Studio** client.
 
 ## Applications
