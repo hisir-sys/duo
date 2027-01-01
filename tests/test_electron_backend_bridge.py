@@ -1870,3 +1870,17 @@ def test_runs_list_normalizes_non_list_results(tmp_path, monkeypatch, malformed_
     assert len(runs) == 1
     assert runs[0]["run_id"] == run_id
     assert runs[0]["results"] == []
+
+
+
+def test_compact_run_history_skips_non_object_result_entries():
+    run = {
+        "run_id": "b" * 32,
+        "created_at": 1,
+        "results": [None, "invalid", {"task_id": "valid_task"}, 7],
+    }
+
+    compact = bridge._compact_run_history_item(run, "adhoc")
+
+    assert [item["task_id"] for item in compact["results"]] == ["valid_task"]
+    assert compact["results_truncated"] is False
